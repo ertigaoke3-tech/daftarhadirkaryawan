@@ -42,22 +42,35 @@ export const DataSiswaLengkapModule: React.FC<DataSiswaLengkapModuleProps> = ({
   }, [students, search]);
 
   const handleUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0];
-    if (!file) return;
+    const fileList = e.target.files;
+    if (!fileList || fileList.length === 0) return;
+    const files = Array.from(fileList).slice(0, 30);
     setLoading(true);
     setError(null);
     try {
-      const parsed = await parseStudentExcelFile(file);
-      if (parsed.students.length === 0) {
-        setError('Tidak ditemukan baris data siswa pada sheet pertama file Excel.');
+      const allStudents = [];
+      const fileNames: string[] = [];
+      const sheetNames: string[] = [];
+      let headers: string[] = [];
+      for (const file of files) {
+        const parsed = await parseStudentExcelFile(file);
+        if (parsed.students.length > 0) {
+          allStudents.push(...parsed.students);
+          fileNames.push(file.name);
+          sheetNames.push(parsed.sheetName);
+          if (headers.length === 0) headers = parsed.headers;
+        }
+      }
+      if (allStudents.length === 0) {
+        setError('Tidak ditemukan baris data siswa pada file Excel yang dipilih.');
         return;
       }
       onUpdateDatabase({
-        fileName: file.name,
-        sheetName: parsed.sheetName,
+        fileName: fileNames.join(', '),
+        sheetName: sheetNames.join(', '),
         uploadedAt: new Date().toLocaleString('id-ID'),
-        headers: parsed.headers,
-        students: parsed.students,
+        headers,
+        students: allStudents,
       });
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Gagal membaca file Excel.');
@@ -84,7 +97,7 @@ export const DataSiswaLengkapModule: React.FC<DataSiswaLengkapModuleProps> = ({
             <label className="px-4 py-2.5 bg-emerald-700 hover:bg-emerald-800 text-white text-xs sm:text-sm font-semibold rounded-xl flex items-center gap-2 shadow-xs cursor-pointer">
               <Upload className="w-4 h-4" />
               <span>{loading ? 'Membaca Excel...' : 'Upload File Excel (.xlsx)'}</span>
-              <input type="file" accept=".xlsx" onChange={handleUpload} className="hidden" />
+              <input type="file" accept=".xlsx" multiple onChange={handleUpload} className="hidden" />
             </label>
           )}
           {editMode && database && students.length > 0 && (

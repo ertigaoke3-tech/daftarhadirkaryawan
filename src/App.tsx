@@ -360,18 +360,20 @@ export function App() {
     setState((prev) => ({ ...prev, settings: next }));
   };
 
-  const handleAddEmployeeFile = (
-    item: EmployeeFileItem,
+  const handleAddEmployeeFiles = (
+    items: EmployeeFileItem[],
     options?: { isKp?: boolean; newGolongan?: string },
   ) => {
+    if (items.length === 0) return;
     setState((prev) => {
       let nextCategories = prev.categories;
+      const targetKey = items[0].employeeKey;
       if (options?.isKp) {
         nextCategories = prev.categories.map((cat) => {
           const updated = cat.employees.map((emp) => {
             if (
               options.newGolongan &&
-              emp.nama.trim().toLowerCase() === item.employeeKey
+              emp.nama.trim().toLowerCase() === targetKey
             ) {
               return { ...emp, golongan: options.newGolongan };
             }
@@ -386,9 +388,9 @@ export function App() {
       const nextState: AppState = {
         ...prev,
         categories: nextCategories,
-        employeeFiles: [item, ...(prev.employeeFiles || [])],
+        employeeFiles: [...items, ...(prev.employeeFiles || [])],
       };
-      void persistState(nextState, 'File otomatis tersimpan!');
+      void persistState(nextState, `${items.length} file otomatis tersimpan!`);
       return nextState;
     });
   };
@@ -642,7 +644,7 @@ export function App() {
             eventEmployees={state.eventAttendance.employees}
             files={state.employeeFiles || []}
             editMode={editMode}
-            onAddFile={handleAddEmployeeFile}
+            onAddFiles={handleAddEmployeeFiles}
             onDeleteFile={handleDeleteEmployeeFile}
           />
         )}

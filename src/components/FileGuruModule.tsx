@@ -3,12 +3,14 @@ import { Award, Download, FileText, FolderOpen, Search, Trash2, Upload, User } f
 import { CategoryGroup, EmployeeFileItem, EventEmployee } from '../types';
 import { GOLONGAN_OPTIONS, isKpFileName, isKepalaSekolah } from '../utils/rankSort';
 
+const MAX_FILES_LIMIT = 30;
+
 interface FileGuruModuleProps {
   categories: CategoryGroup[];
   eventEmployees: EventEmployee[];
   files: EmployeeFileItem[];
   editMode: boolean;
-  onAddFile: (item: EmployeeFileItem, options?: { isKp?: boolean; newGolongan?: string }) => void;
+  onAddFiles: (items: EmployeeFileItem[], options?: { isKp?: boolean; newGolongan?: string }) => void;
   onDeleteFile: (id: string) => void;
 }
 
@@ -45,7 +47,7 @@ export const FileGuruModule: React.FC<FileGuruModuleProps> = ({
   eventEmployees,
   files,
   editMode,
-  onAddFile,
+  onAddFiles,
   onDeleteFile,
 }) => {
   const people = useMemo<UnifiedPerson[]>(() => {
@@ -129,11 +131,23 @@ export const FileGuruModule: React.FC<FileGuruModuleProps> = ({
   const handleFileUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const fileList = e.target.files;
     if (!fileList || fileList.length === 0 || !selectedPerson) return;
+
+    const remainingSlots = Math.max(0, MAX_FILES_LIMIT - personFiles.length);
+    if (remainingSlots === 0) {
+      setKpNotice(`Batas maksimal ${MAX_FILES_LIMIT} file untuk ${selectedPerson.nama} sudah tercapai.`);
+      e.target.value = '';
+      return;
+    }
+
+    const selectedArray = Array.from(fileList).slice(0, Math.min(MAX_FILES_LIMIT, remainingSlots));
+    const truncated = fileList.length > selectedArray.length;
+
     setUploading(true);
     setKpNotice(null);
     try {
       let triggeredKp = false;
-      for (const file of Array.from(fileList)) {
+      const newItems: EmployeeFileItem[] = [];
+      for (const file of selectedArray) {
         const dataUrl = await new Promise<string>((resolve, reject) => {
           const reader = new FileReader();
           reader.onload = () => resolve(String(reader.result || ''));
@@ -142,30 +156,38 @@ export const FileGuruModule: React.FC<FileGuruModuleProps> = ({
         });
         const detectedKp = isKpUpload || isKpFileName(file.name);
         if (detectedKp) triggeredKp = true;
-        onAddFile(
-          {
-            id: `file-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
-            employeeKey: selectedPerson.key,
-            employeeName: selectedPerson.nama,
-            fileName: file.name,
-            fileType: file.type || 'application/octet-stream',
-            fileSize: file.size,
-            uploadedAt: new Date().toLocaleDateString('id-ID'),
-            dataUrl,
-          },
-          {
-            isKp: detectedKp,
-            newGolongan: isKpUpload ? kpGolongan : undefined,
-          },
-        );
+        newItems.push({
+          id: `file-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+          employeeKey: selectedPerson.key,
+          employeeName: selectedPerson.nama,
+          fileName: file.name,
+          fileType: file.type || 'application/octet-stream',
+          fileSize: file.size,
+          uploadedAt: new Date().toLocaleDateString('id-ID'),
+          dataUrl,
+        });
       }
+
+      if (newItems.length > 0) {
+        onAddFiles(newItems, {
+          isKp: triggeredKp,
+          newGolongan: isKpUpload ? kpGolongan : undefined,
+        });
+      }
+
       if (triggeredKp) {
         const isKepsek = isKepalaSekolah({ jabatanBaris1: selectedPerson.info });
         setKpNotice(
           isKepsek
-            ? 'Berkas KP diunggah. Kepala Sekolah tetap berada di posisi paling atas.'
-            : 'Berkas KP diunggah. Urutan daftar guru otomatis diperbarui sesuai golongan tertinggi (IV/d, IV/c, dst).',
+            ? `${newItems.length} file diunggah (KP). Kepala Sekolah tetap berada di posisi paling atas.`
+            : `${newItems.length} file diunggah (KP). Urutan daftar guru otomatis diperbarui sesuai golongan tertinggi (IV/d, IV/c, dst).`,
         );
+      } else if (truncated) {
+        setKpNotice(
+          `Berhasil mengunggah ${newItems.length} file (batas maksimal ${MAX_FILES_LIMIT} file per orang).`,
+        );
+      } else {
+        setKpNotice(`Berhasil mengunggah ${newItems.length} file dan tersimpan otomatis.`);
       }
     } finally {
       setUploading(false);
@@ -292,7 +314,11 @@ export const FileGuruModule: React.FC<FileGuruModuleProps> = ({
                     )}
                     <label className="px-4 py-2 bg-emerald-700 hover:bg-emerald-800 text-white text-xs sm:text-sm font-semibold rounded-xl flex items-center gap-2 cursor-pointer shadow-xs">
                       <Upload className="w-4 h-4" />
-                      <span>{uploading ? 'Mengunggah...' : 'Upload File'}</span>
+                      <span>
+                        {uploading
+                          ? 'Mengunggah...'
+                          : `Upload File (${personFiles.length}/${MAX_FILES_LIMIT})`}
+                      </span>
                       <input
                         type="file"
                         multiple

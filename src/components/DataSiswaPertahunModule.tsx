@@ -130,20 +130,24 @@ export const DataSiswaPertahunModule: React.FC<DataSiswaPertahunModuleProps> = (
   };
 
   const handleUploadExcel = async (e: React.ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0];
-    if (!file || !activeYear) return;
+    const fileList = e.target.files;
+    if (!fileList || fileList.length === 0 || !activeYear) return;
+    const files = Array.from(fileList).slice(0, 30);
     setUploading(true);
     setError(null);
     try {
-      const parsed = await parseYearlyClassRosterExcel(file);
-      if (parsed.length === 0) {
+      const allParsed: YearlyStudent[] = [];
+      for (const file of files) {
+        const parsed = await parseYearlyClassRosterExcel(file);
+        allParsed.push(...parsed);
+      }
+      if (allParsed.length === 0) {
         setError('Tidak ditemukan data siswa pada file Excel yang diunggah.');
         return;
       }
-      const detectedTingkat = new Set(parsed.map((p) => p.tingkat));
-      // Replace students of the same tingkat if already present, or append
+      const detectedTingkat = new Set(allParsed.map((p) => p.tingkat));
       const kept = activeYear.students.filter((s) => !detectedTingkat.has(s.tingkat));
-      const merged = [...kept, ...parsed];
+      const merged = [...kept, ...allParsed];
       onChangeYears(
         years.map((y) => (y.id === activeYear.id ? { ...y, students: merged } : y)),
       );
@@ -253,7 +257,7 @@ export const DataSiswaPertahunModule: React.FC<DataSiswaPertahunModuleProps> = (
               <label className="px-3.5 py-2 bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-semibold rounded-xl flex items-center gap-1.5 shadow-xs cursor-pointer">
                 <Upload className="w-4 h-4" />
                 <span>{uploading ? 'Membaca Excel...' : 'Upload Excel'}</span>
-                <input type="file" accept=".xlsx" onChange={handleUploadExcel} className="hidden" />
+                <input type="file" accept=".xlsx" multiple onChange={handleUploadExcel} className="hidden" />
               </label>
             )}
             {editMode && activeYear && (
