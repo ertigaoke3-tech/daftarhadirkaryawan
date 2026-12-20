@@ -1437,13 +1437,13 @@ export const LettersModule: React.FC<LettersModuleProps> = ({
           } bg-white rounded-2xl border border-slate-200 p-6 sm:p-10 shadow-xs text-slate-900 print:border-0 print:shadow-none`}
         >
           <div style={{ fontFamily: 'Arial, Helvetica, sans-serif' }} className="text-[13.5px] leading-relaxed">
-            <div className="flex items-center gap-4 pb-3 border-b-4 border-double border-slate-900 mb-5">
+            <div className="relative flex items-center justify-center pb-3 border-b-4 border-double border-slate-900 mb-5 min-h-[96px]">
               <img
                 src="/logo-kediri.png"
                 alt="Logo Kabupaten Kediri"
-                className="w-20 h-20 object-contain shrink-0"
+                className="w-20 h-22 object-contain sm:absolute sm:left-0"
               />
-              <div className="flex-1 text-center leading-snug">
+              <div className="text-center leading-snug">
                 <p className="font-bold text-sm uppercase">{settings.schoolHeaderLine1}</p>
                 <p className="font-bold text-base uppercase">{settings.schoolHeaderLine2}</p>
                 <p className="font-bold text-lg uppercase">{settings.schoolName}</p>
@@ -1499,36 +1499,39 @@ export const LettersModule: React.FC<LettersModuleProps> = ({
                 </div>
                 {stGuru.dasarSurat && (
                   <div className="mb-3">
-                    <p className="font-bold">Dasar :</p>
-                    <p className="pl-6">{stGuru.dasarSurat}</p>
+                    <p>Dasar &nbsp;&nbsp;&nbsp;:</p>
+                    <p className="pl-16">{stGuru.dasarSurat}</p>
                   </div>
                 )}
-                <p className="mb-2">
+                <p className="pl-16 mb-2">
                   Yang bertanda tangan di bawah ini Kepala {settings.schoolName} Kabupaten Kediri,
                   dengan ini memberi tugas kepada :
                 </p>
-                {stGuru.teachers.map((t) => (
-                  <div key={t.id} className="mb-2">
-                    <PreviewRows
-                      rows={[
-                        ['N a m a', t.nama],
-                        ['N I P', t.nip],
-                        ['Pangkat/Gol.Ruang', t.pangkatGolongan],
-                        ['Jabatan', t.jabatan],
-                      ]}
-                    />
-                  </div>
-                ))}
-                <PreviewRows rows={[['Unit kerja', stGuru.unitKerja]]} />
-                <p className="mt-3 font-bold">U n t u k :</p>
-                <p
-                  className={`pl-4 mt-1 ${stGuru.boldTugas ? 'font-bold' : ''} ${
-                    stGuru.centerTugas ? 'text-center pl-0' : ''
+                <div className="pl-12">
+                  {stGuru.teachers.map((t) => (
+                    <div key={t.id} className="mb-2">
+                      <PreviewRows
+                        rows={[
+                          ['N a m a', t.nama],
+                          ['N I P', t.nip],
+                          ['Pangkat/Gol.Ruang', t.pangkatGolongan],
+                          ['Jabatan', t.jabatan],
+                        ]}
+                      />
+                    </div>
+                  ))}
+                  <PreviewRows rows={[['Unit kerja', stGuru.unitKerja]]} />
+                </div>
+                <p className="mt-3">U n t u k &nbsp;&nbsp;:</p>
+                <div
+                  className={`pl-10 mt-1 flex gap-2 ${stGuru.boldTugas ? 'font-bold' : ''} ${
+                    stGuru.centerTugas ? 'justify-center text-center pl-0' : ''
                   }`}
                 >
-                  1. {stGuru.tugas}
-                </p>
-                <div className="pl-4 my-2">
+                  <span>1.</span>
+                  <span>{stGuru.tugas}</span>
+                </div>
+                <div className="pl-14 my-2">
                   <PreviewRows
                     rows={[
                       ['Hari / Tanggal', stGuru.hariTanggal],
@@ -1537,8 +1540,8 @@ export const LettersModule: React.FC<LettersModuleProps> = ({
                     ]}
                   />
                 </div>
-                <p className="pl-4">2. Melaksanakan tugas ini dengan penuh tanggung jawab</p>
-                <p className="pl-4">3. Melaporkan Hasil Kegiatan</p>
+                <p className="pl-10">2. Melaksanakan tugas ini dengan penuh tanggung jawab</p>
+                <p className="pl-10">3. Melaporkan Hasil Kegiatan</p>
                 <p className="mt-4">
                   Demikian Surat Tugas ini dibuat untuk dilaksanakan dan dipergunakan sebagaimana
                   mestinya. Apabila dikemudian hari terdapat kekeliruan dalam Surat ini, akan

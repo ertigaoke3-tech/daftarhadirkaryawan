@@ -289,29 +289,31 @@ async function drawLetterHeader(
   const pageWidth = doc.internal.pageSize.getWidth();
   const logo = await getLogoDataUrl('kediri');
   if (logo) {
-    doc.addImage(logo, 'PNG', 18, 12, 22, 22);
+    doc.addImage(logo, 'PNG', 18, 11, 22, 24);
   }
 
-  const centerX = pageWidth / 2 + 6;
+  // Center Kop text on full page width so it aligns precisely with the letter title below
+  const centerX = pageWidth / 2;
   doc.setFont('helvetica', 'bold');
   doc.setFontSize(12);
-  doc.text(settings.schoolHeaderLine1, centerX, 16, { align: 'center' });
+  doc.text(settings.schoolHeaderLine1, centerX, 15.5, { align: 'center' });
   doc.setFontSize(13);
-  doc.text(settings.schoolHeaderLine2, centerX, 21.5, { align: 'center' });
+  doc.text(settings.schoolHeaderLine2, centerX, 21, { align: 'center' });
   doc.setFontSize(15);
-  doc.text(settings.schoolName, centerX, 27.5, { align: 'center' });
+  doc.text(settings.schoolName, centerX, 27, { align: 'center' });
 
   doc.setFont('helvetica', 'normal');
   doc.setFontSize(9.5);
-  doc.text(settings.schoolAddress, centerX, 32.5, { align: 'center' });
-  doc.text(settings.schoolContact, centerX, 36.5, { align: 'center' });
+  doc.text(settings.schoolAddress, centerX, 32, { align: 'center' });
+  doc.text(settings.schoolNssNpsn, centerX, 36, { align: 'center' });
+  doc.text(settings.schoolContact, centerX, 40, { align: 'center' });
 
   doc.setLineWidth(0.9);
-  doc.line(18, 39.5, pageWidth - 18, 39.5);
+  doc.line(18, 42.5, pageWidth - 18, 42.5);
   doc.setLineWidth(0.3);
-  doc.line(18, 40.7, pageWidth - 18, 40.7);
+  doc.line(18, 43.7, pageWidth - 18, 43.7);
 
-  return 48;
+  return 51;
 }
 
 function drawLetterTitle(doc: jsPDF, y: number, title: string, nomorSurat: string): number {
@@ -442,43 +444,61 @@ export async function exportSuratTugasGuruPdf(
   doc.setFontSize(11);
 
   if (data.dasarSurat.trim()) {
-    doc.text('Dasar :', 20, y);
+    doc.text('Dasar', 20, y);
+    doc.text(':', 38, y);
     y += 5.5;
-    const dasar = doc.splitTextToSize(data.dasarSurat, maxW - 10);
-    doc.text(dasar, 28, y);
+    const dasar = doc.splitTextToSize(data.dasarSurat, pageWidth - 58);
+    doc.text(dasar, 38, y);
     y += dasar.length * 5.5 + 4;
   }
 
   const intro = doc.splitTextToSize(
     `Yang bertanda tangan di bawah ini Kepala ${settings.schoolName} Kabupaten Kediri, dengan ini memberi tugas kepada :`,
-    maxW,
+    pageWidth - 58,
   );
-  doc.text(intro, 20, y);
+  doc.text(intro, 38, y);
   y += intro.length * 5.5 + 4;
 
   data.teachers.forEach((t) => {
-    y = drawKeyValueRows(doc, y, [
-      ['N a m a', t.nama],
-      ['N I P', t.nip || '-'],
-      ['Pangkat/Gol.Ruang', t.pangkatGolongan || '-'],
-      ['Jabatan', t.jabatan || '-'],
-    ]);
+    y = drawKeyValueRows(
+      doc,
+      y,
+      [
+        ['N a m a', t.nama],
+        ['N I P', t.nip || '-'],
+        ['Pangkat/Gol.Ruang', t.pangkatGolongan || '-'],
+        ['Jabatan', t.jabatan || '-'],
+      ],
+      38,
+      78,
+      82,
+    );
   });
 
-  y = drawKeyValueRows(doc, y - 2, [['Unit kerja', data.unitKerja || settings.schoolName]]);
+  y = drawKeyValueRows(
+    doc,
+    y - 2,
+    [['Unit kerja', data.unitKerja || settings.schoolName]],
+    38,
+    78,
+    82,
+  );
 
-  doc.setFont('helvetica', 'bold');
-  doc.text('U n t u k :', 20, y);
+  doc.setFont('helvetica', 'normal');
+  doc.text('U n t u k', 20, y);
+  doc.text(':', 40, y);
   y += 6;
 
   doc.setFont('helvetica', data.boldTugas ? 'bold' : 'normal');
-  const tugasLines = doc.splitTextToSize(`1. ${data.tugas || '-'}`, maxW - 6);
+  const tugasLines = doc.splitTextToSize(data.tugas || '-', pageWidth - 58);
   if (data.centerTugas) {
-    doc.text(tugasLines, pageWidth / 2, y, { align: 'center' });
+    doc.text(`1. ${data.tugas || '-'}`, pageWidth / 2, y, { align: 'center' });
+    y += Math.max(1, tugasLines.length) * 5.5 + 2;
   } else {
-    doc.text(tugasLines, 24, y);
+    doc.text('1.', 30, y);
+    doc.text(tugasLines, 38, y);
+    y += tugasLines.length * 5.5 + 2;
   }
-  y += tugasLines.length * 5.5 + 2;
 
   doc.setFont('helvetica', 'normal');
   y = drawKeyValueRows(
@@ -489,14 +509,16 @@ export async function exportSuratTugasGuruPdf(
       ['Jam', data.jam],
       ['Tempat', data.tempat],
     ],
-    28,
-    68,
-    72,
+    44,
+    78,
+    82,
   );
 
-  doc.text('2. Melaksanakan tugas ini dengan penuh tanggung jawab', 24, y);
+  doc.text('2.', 30, y);
+  doc.text('Melaksanakan tugas ini dengan penuh tanggung jawab', 38, y);
   y += 5.5;
-  doc.text('3. Melaporkan Hasil Kegiatan', 24, y);
+  doc.text('3.', 30, y);
+  doc.text('Melaporkan Hasil Kegiatan', 38, y);
   y += 8;
 
   const closing = doc.splitTextToSize(
