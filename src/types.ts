@@ -30,6 +30,7 @@ export interface AppSettings {
   city: string;
   principalTitle: string;
   principalName: string;
+  principalRank?: string;
   principalNip: string;
   month: number; // 1 - 12
   year: number;
@@ -101,7 +102,9 @@ export type MenuKey =
   | 'surat-kuasa'
   | 'file-guru'
   | 'surat-tugas-siswa'
-  | 'surat-keterangan-siswa';
+  | 'surat-keterangan-siswa'
+  | 'surat-keterangan-pip'
+  | 'surat-kuasa-pip';
 
 export interface LetterBase {
   nomorSurat: string;
@@ -195,15 +198,121 @@ export interface SuratTugasSiswaData extends LetterBase {
   tempat: string;
 }
 
+export type StudentLetterTemplate =
+  | 'lomba'
+  | 'penerimaan'
+  | 'tidak-ada-skl'
+  | 'kehilangan'
+  | 'penulisan-ijazah';
+
 export interface SuratKeteranganSiswaData extends LetterBase {
+  template: StudentLetterTemplate;
+  pejabatNama: string;
+  pejabatNip: string;
+  pejabatPangkat: string;
+  pejabatJabatan: string;
+  pejabatNuptk: string;
+  unitKerja: string;
   nama: string;
   nisn: string;
+  nomorInduk: string;
+  nomorPeserta: string;
   tempatTanggalLahir: string;
-  jenisKelamin: 'Laki-laki' | 'Perempuan';
+  jenisKelamin: string;
+  agama: string;
   kelas: string;
   namaOrangTua: string;
   alamat: string;
-  keperluan: string;
+  sekolahAsal: string;
+  diterimaDiKelas: string;
+  noKip: string;
+  noRekeningBri: string;
+  tahunLulus: string;
+  ttlIjazah: string;
+  ttlBenar: string;
+  keperluanLomba: string;
+  tandaTanganAn: boolean;
+  tandaTanganWakaJabatan: string;
+  tandaTanganWakaNama: string;
+  tandaTanganWakaNip: string;
+}
+
+export interface PipAktivasiRow {
+  id: string;
+  nama: string;
+  kelas: string;
+  nisn: string;
+  nominal: string;
+  noRekening: string;
+  virtualAccount: string;
+}
+
+export type PipKeteranganTemplate =
+  | 'aktivasi'
+  | 'pembuatan-atm'
+  | 'daftar-sma'
+  | 'perwakilan';
+
+export interface PipKeteranganData extends LetterBase {
+  template: PipKeteranganTemplate;
+  tahunPip: string;
+  satuanPendidikan: string;
+  aktivasiRows: PipAktivasiRow[];
+  nama: string;
+  ttl: string;
+  nisn: string;
+  namaOrangTua: string;
+  alamat: string;
+  kelas: string;
+  noKip: string;
+  namaBank: string;
+  noRekening: string;
+  namaPemilikRekening: string;
+  tahunLulusAjaran: string;
+  wakilNama: string;
+  wakilHubungan: string;
+  wakilAlamat: string;
+  wakilNoKtp: string;
+}
+
+export type PipKuasaTemplate =
+  | 'orangtua'
+  | 'kolektif'
+  | 'perorangan'
+  | 'penerimaan-bantuan';
+
+export interface PipKolektifRow {
+  id: string;
+  nama: string;
+  sekolah: string;
+  kelas: string;
+}
+
+export interface PipKuasaData extends LetterBase {
+  template: PipKuasaTemplate;
+  pemberiNama: string;
+  pemberiTtl: string;
+  pemberiAlamat: string;
+  pemberiNoKtp: string;
+  pemberiNoTelp: string;
+  siswaNama: string;
+  siswaTtl: string;
+  siswaNisn: string;
+  siswaKelas: string;
+  siswaAlamat: string;
+  sekolahNama: string;
+  sekolahAlamat: string;
+  penerimaNama: string;
+  penerimaTtl: string;
+  penerimaJabatan: string;
+  penerimaAlamat: string;
+  penerimaNoKtp: string;
+  penerimaNoTelp: string;
+  noRekening: string;
+  atasNamaRekening: string;
+  namaBank: string;
+  tahunAjaran: string;
+  kolektifRows: PipKolektifRow[];
 }
 
 export interface SuratKuasaData extends LetterBase {

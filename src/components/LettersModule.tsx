@@ -3,16 +3,21 @@ import {
   AlignCenter,
   Bold,
   FileDown,
+  FileSpreadsheet,
   Plus,
   Printer,
   Trash2,
+  Upload,
   UserCheck,
 } from 'lucide-react';
 import {
   AppSettings,
   CategoryGroup,
   MenuKey,
+  PipKeteranganData,
+  PipKuasaData,
   SppdData,
+  StudentLetterTemplate,
   SuratKeteranganGuruData,
   SuratKeteranganSiswaData,
   SuratKuasaData,
@@ -22,6 +27,13 @@ import {
 } from '../types';
 import { BULAN_INDONESIA } from '../utils/dateUtils';
 import {
+  DetectedExcelResult,
+  DetectedStudentRow,
+  parseStudentExcelFile,
+} from '../utils/studentExcelParser';
+import {
+  exportPipKeteranganPdf,
+  exportPipKuasaPdf,
   exportSppdPdf,
   exportSuratKeteranganGuruPdf,
   exportSuratKeteranganSiswaPdf,
@@ -30,6 +42,12 @@ import {
   exportSuratTugasGuruPdf,
   exportSuratTugasSiswaPdf,
 } from '../utils/pdfExport';
+import {
+  PipKeteranganForm,
+  PipKeteranganPreview,
+  PipKuasaForm,
+  PipKuasaPreview,
+} from './PipLettersSection';
 
 export type LetterMenuKey = Exclude<
   MenuKey,
@@ -41,6 +59,7 @@ interface LettersModuleProps {
   settings: AppSettings;
   categories: CategoryGroup[];
   editMode: boolean;
+  onUpdateSettings: (next: AppSettings) => void;
 }
 
 function todayIso(): string {
@@ -68,6 +87,8 @@ const MENU_TITLES: Record<LetterMenuKey, string> = {
   'surat-kuasa': 'Surat Kuasa Guru & Karyawan',
   'surat-tugas-siswa': 'Surat Tugas Siswa',
   'surat-keterangan-siswa': 'Surat Keterangan Siswa',
+  'surat-keterangan-pip': 'Surat Keterangan PIP',
+  'surat-kuasa-pip': 'Surat Kuasa PIP',
 };
 
 export const LettersModule: React.FC<LettersModuleProps> = ({
@@ -75,6 +96,7 @@ export const LettersModule: React.FC<LettersModuleProps> = ({
   settings,
   categories,
   editMode,
+  onUpdateSettings,
 }) => {
   const allEmployees = useMemo(
     () => categories.flatMap((c) => c.employees),
@@ -183,16 +205,204 @@ export const LettersModule: React.FC<LettersModuleProps> = ({
   });
 
   const [skSiswa, setSkSiswa] = useState<SuratKeteranganSiswaData>({
-    nomorSurat: '421.3 /     / 418.20.2.76.04 / 2026',
+    template: 'lomba',
+    nomorSurat: '425 / 681 / 418.20.2.76.04 / 2026',
     tanggalSurat: todayIso(),
-    nama: 'Muhammad Rizky Pratama',
-    nisn: '0123456789',
-    tempatTanggalLahir: 'Kediri, 15 Mei 2012',
+    pejabatNama: settings.principalName,
+    pejabatNip: settings.principalNip.replace(/^NIP\.?\s*/i, ''),
+    pejabatPangkat: 'Pembina, IV/a',
+    pejabatJabatan: 'Kepala Sekolah',
+    pejabatNuptk: '9139749652300003',
+    unitKerja: settings.schoolName,
+    nama: 'SATRIA CONAN',
+    nisn: '0129882925',
+    nomorInduk: '4096',
+    nomorPeserta: '21-002-004-5',
+    tempatTanggalLahir: 'Kediri, 14 Juli 2012',
     jenisKelamin: 'Laki-laki',
-    kelas: 'VIII-A',
-    namaOrangTua: 'Budi Santoso',
-    alamat: 'Jl. Brawijaya No. 12, Pare, Kab. Kediri',
-    keperluan: 'Persyaratan Administrasi Beasiswa / Pendaftaran Lomba',
+    agama: 'Islam',
+    kelas: '9A',
+    namaOrangTua: 'DODI PATRIA',
+    alamat: 'Jl. Agung Puri Sumberbendo Asri Blok 86 RT04 RW 02 Sumberbendo Pare',
+    sekolahAsal: 'YAYASAN PENDIDIK ISLAM SUNAN AMPEL AL-MUHSINI',
+    diterimaDiKelas: 'VII',
+    noKip: '6013 0127 6190 2276',
+    noRekeningBri: '0555 01 05 6688506',
+    tahunLulus: '2008',
+    ttlIjazah: 'Kediri, 10 Maret 1994',
+    ttlBenar: 'Kediri, 10 Maret 1992',
+    keperluanLomba: 'Mengikuti Perlombaan Micros IPS di SMADA.',
+    tandaTanganAn: false,
+    tandaTanganWakaJabatan: 'Waka Kesiswaan SMPN 4 PARE',
+    tandaTanganWakaNama: 'PUJI SRIANI, S.Pd.',
+    tandaTanganWakaNip: 'NIP. 19701124 199703 2 004',
+  });
+
+  const [detectedExcel, setDetectedExcel] = useState<DetectedExcelResult | null>(null);
+  const [excelError, setExcelError] = useState<string | null>(null);
+
+  const handleUploadStudentExcel = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    setExcelError(null);
+    try {
+      const parsed = await parseStudentExcelFile(file);
+      if (parsed.students.length === 0) {
+        setExcelError('Tidak ditemukan baris data siswa pada sheet pertama file Excel.');
+        return;
+      }
+      setDetectedExcel(parsed);
+      applyDetectedStudent(parsed.students[0]);
+      if (menu === 'surat-tugas-siswa') {
+        setStSiswa((prev) => ({
+          ...prev,
+          students: parsed.students.map((s) => ({
+            id: s.id,
+            nama: s.nama,
+            nisn: s.nisn,
+            kelas: s.kelas,
+          })),
+        }));
+      }
+      if (menu === 'surat-keterangan-pip') {
+        setPipKet((prev) => ({
+          ...prev,
+          aktivasiRows: parsed.students.map((s) => ({
+            id: s.id,
+            nama: s.nama,
+            kelas: s.kelas,
+            nisn: s.nisn,
+            nominal: s.nominal || '750000',
+            noRekening: s.noRekening,
+            virtualAccount: s.virtualAccount || s.noKip,
+          })),
+        }));
+      }
+      if (menu === 'surat-kuasa-pip') {
+        setPipKuasa((prev) => ({
+          ...prev,
+          kolektifRows: parsed.students.map((s) => ({
+            id: s.id,
+            nama: s.nama,
+            sekolah: settings.schoolName,
+            kelas: s.kelas,
+          })),
+        }));
+      }
+    } catch (err) {
+      setExcelError(err instanceof Error ? err.message : 'Gagal membaca file Excel.');
+    } finally {
+      e.target.value = '';
+    }
+  };
+
+  const applyDetectedStudent = (s: DetectedStudentRow) => {
+    setSkSiswa((prev) => ({
+      ...prev,
+      nama: s.nama || prev.nama,
+      nisn: s.nisn || prev.nisn,
+      nomorInduk: s.nomorInduk || prev.nomorInduk,
+      nomorPeserta: s.nomorPeserta || prev.nomorPeserta,
+      tempatTanggalLahir: s.ttl || prev.tempatTanggalLahir,
+      jenisKelamin: s.jenisKelamin || prev.jenisKelamin,
+      agama: s.agama || prev.agama,
+      kelas: s.kelas || prev.kelas,
+      diterimaDiKelas: s.kelas || prev.diterimaDiKelas,
+      namaOrangTua: s.namaOrangTua || prev.namaOrangTua,
+      alamat: s.alamat || prev.alamat,
+      sekolahAsal: s.sekolahAsal || prev.sekolahAsal,
+      noKip: s.noKip || prev.noKip,
+      tahunLulus: s.tahunLulus || prev.tahunLulus,
+    }));
+    setPipKet((prev) => ({
+      ...prev,
+      nama: s.nama || prev.nama,
+      ttl: s.ttl || prev.ttl,
+      nisn: s.nisn || prev.nisn,
+      namaOrangTua: s.namaOrangTua || prev.namaOrangTua,
+      alamat: s.alamat || prev.alamat,
+      kelas: s.kelas || prev.kelas,
+      noKip: s.noKip || s.virtualAccount || prev.noKip,
+      noRekening: s.noRekening || prev.noRekening,
+      namaPemilikRekening: s.nama || prev.namaPemilikRekening,
+    }));
+    setPipKuasa((prev) => ({
+      ...prev,
+      siswaNama: s.nama || prev.siswaNama,
+      siswaTtl: s.ttl || prev.siswaTtl,
+      siswaNisn: s.nisn || prev.siswaNisn,
+      siswaKelas: s.kelas || prev.siswaKelas,
+      siswaAlamat: s.alamat || prev.siswaAlamat,
+      pemberiNama: s.namaOrangTua || prev.pemberiNama,
+      pemberiAlamat: s.alamat || prev.pemberiAlamat,
+      noRekening: s.noRekening || prev.noRekening,
+      atasNamaRekening: s.nama || prev.atasNamaRekening,
+    }));
+  };
+
+  const [pipKet, setPipKet] = useState<PipKeteranganData>({
+    template: 'aktivasi',
+    nomorSurat: '422 / 588 / 418.20.2.76.04 / 2026',
+    tanggalSurat: todayIso(),
+    tahunPip: String(settings.year),
+    satuanPendidikan: settings.schoolName,
+    aktivasiRows: [
+      {
+        id: 'pip-1',
+        nama: 'PUJI LESTARI',
+        kelas: '8F',
+        nisn: '0112260975',
+        nominal: '750000',
+        noRekening: '055501074118501',
+        virtualAccount: 'NG201920511931080073PI',
+      },
+    ],
+    nama: 'WENY CHOLISTYANI',
+    ttl: 'KEDIRI, 29 Desember 2011',
+    nisn: '0118625864',
+    namaOrangTua: 'DUNDI PRISTIYANI',
+    alamat: 'Jl. Saroja RT 018 RW 005 Ds. Tulungrejo Kec. Pare',
+    kelas: '8e',
+    noKip: 'NG201920511931080077WI',
+    namaBank: 'BRI',
+    noRekening: '0555 - 01 - 073972 - 50 - 4',
+    namaPemilikRekening: 'WENY CHOLISTYANI',
+    tahunLulusAjaran: '2025/2026',
+    wakilNama: 'LILIS SURYANI',
+    wakilHubungan: 'Bibi',
+    wakilAlamat: 'Jl. Penanggungan LK. V RT 060 RW 017 Ds. Pare Kec. Pare',
+    wakilNoKtp: '3506176311860002',
+  });
+
+  const [pipKuasa, setPipKuasa] = useState<PipKuasaData>({
+    template: 'penerimaan-bantuan',
+    nomorSurat: '',
+    tanggalSurat: todayIso(),
+    pemberiNama: 'ANDI WIBOWO',
+    pemberiTtl: '',
+    pemberiAlamat: 'Jl. Rajawali RT 70 RW 19 LK 5 Kec. Pare',
+    pemberiNoKtp: '3506172509890002',
+    pemberiNoTelp: '0857 8413 6309',
+    siswaNama: 'ARGA PUTRA PRIYAN TAMA',
+    siswaTtl: 'Kediri, 29 Maret 2010',
+    siswaNisn: '0104416842',
+    siswaKelas: '8A',
+    siswaAlamat: 'Jl. Rajawali RT 70 RW 19 LK 5 Kec. Pare',
+    sekolahNama: settings.schoolName,
+    sekolahAlamat: 'Jl. Merbabu Pare',
+    penerimaNama: 'ANDI WIBOWO',
+    penerimaTtl: '',
+    penerimaJabatan: 'Wali Murid',
+    penerimaAlamat: 'Jl. Rajawali RT 70 RW 19 LK 5 Kec. Pare',
+    penerimaNoKtp: '3506172509890002',
+    penerimaNoTelp: '0857 8413 6309',
+    noRekening: '055501061535502',
+    atasNamaRekening: 'ARGA PUTRA PRIYAN TAMA',
+    namaBank: 'BANK RAKYAT INDONESIA',
+    tahunAjaran: '2025/2026',
+    kolektifRows: [
+      { id: 'kol-1', nama: 'ARGA PUTRA PRIYAN TAMA', sekolah: settings.schoolName, kelas: '8A' },
+    ],
   });
 
   const [kuasa, setKuasa] = useState<SuratKuasaData>({
@@ -219,6 +429,8 @@ export const LettersModule: React.FC<LettersModuleProps> = ({
       if (menu === 'sppd') await exportSppdPdf(sppd, settings);
       if (menu === 'surat-tugas-siswa') await exportSuratTugasSiswaPdf(stSiswa, settings);
       if (menu === 'surat-keterangan-siswa') await exportSuratKeteranganSiswaPdf(skSiswa, settings);
+      if (menu === 'surat-keterangan-pip') await exportPipKeteranganPdf(pipKet, settings);
+      if (menu === 'surat-kuasa-pip') await exportPipKuasaPdf(pipKuasa, settings);
       if (menu === 'surat-kuasa') await exportSuratKuasaPdf(kuasa, settings);
     } finally {
       setExporting(false);
@@ -865,8 +1077,87 @@ export const LettersModule: React.FC<LettersModuleProps> = ({
               </>
             )}
 
+            {(menu === 'surat-tugas-siswa' ||
+              menu === 'surat-keterangan-siswa' ||
+              menu === 'surat-keterangan-pip' ||
+              menu === 'surat-kuasa-pip') && (
+              <div className="p-3.5 bg-emerald-50 border border-emerald-200 rounded-xl space-y-2.5">
+                <div className="flex items-center justify-between gap-2">
+                  <div className="flex items-center gap-2 text-emerald-900">
+                    <FileSpreadsheet className="w-4 h-4 shrink-0" />
+                    <span className="text-xs font-bold">
+                      Deteksi Otomatis File Excel Siswa (.xlsx)
+                    </span>
+                  </div>
+                  <label className="px-3 py-1.5 bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-semibold rounded-lg flex items-center gap-1.5 cursor-pointer">
+                    <Upload className="w-3.5 h-3.5" />
+                    Upload Excel
+                    <input
+                      type="file"
+                      accept=".xlsx"
+                      onChange={handleUploadStudentExcel}
+                      className="hidden"
+                    />
+                  </label>
+                </div>
+                {excelError && <p className="text-xs text-rose-700">{excelError}</p>}
+                {detectedExcel && (
+                  <div className="space-y-1.5">
+                    <p className="text-[11px] text-emerald-800">
+                      Terdeteksi <strong>{detectedExcel.students.length} siswa</strong> dari sheet{' '}
+                      <strong>{detectedExcel.sheetName}</strong> (kolom:{' '}
+                      {detectedExcel.headers.slice(0, 6).join(', ')})
+                    </p>
+                    {(menu === 'surat-keterangan-siswa' ||
+                      menu === 'surat-keterangan-pip' ||
+                      menu === 'surat-kuasa-pip') && (
+                      <select
+                        onChange={(e) => {
+                          const found = detectedExcel.students.find((x) => x.id === e.target.value);
+                          if (found) applyDetectedStudent(found);
+                        }}
+                        className="w-full px-2.5 py-1.5 text-xs border border-emerald-300 rounded-lg bg-white"
+                      >
+                        {detectedExcel.students.map((s, idx) => (
+                          <option key={s.id} value={s.id}>
+                            {idx + 1}. {s.nama} {s.kelas ? `(${s.kelas})` : ''}
+                          </option>
+                        ))}
+                      </select>
+                    )}
+                  </div>
+                )}
+              </div>
+            )}
+
             {menu === 'surat-keterangan-siswa' && (
               <>
+                <div>
+                  <label className="block text-xs font-semibold text-slate-600 mb-1">
+                    Pilih Jenis Surat Keterangan Siswa
+                  </label>
+                  <select
+                    value={skSiswa.template}
+                    onChange={(e) => {
+                      const tpl = e.target.value as StudentLetterTemplate;
+                      setSkSiswa((prev) => ({
+                        ...prev,
+                        template: tpl,
+                        tandaTanganAn: tpl === 'kehilangan',
+                      }));
+                    }}
+                    className="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm font-semibold bg-slate-50 focus:outline-none focus:ring-2 focus:ring-emerald-600"
+                  >
+                    <option value="lomba">1. Surat Keterangan Lomba Siswa</option>
+                    <option value="penerimaan">2. Surat Keterangan Penerimaan Siswa</option>
+                    <option value="tidak-ada-skl">3. Surat Keterangan Tidak Ada SKL / SKHUN</option>
+                    <option value="kehilangan">4. Surat Keterangan Kehilangan Buku Tabungan KIP</option>
+                    <option value="penulisan-ijazah">
+                      5. Surat Keterangan Kesalahan Penulisan Ijazah
+                    </option>
+                  </select>
+                </div>
+
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                   <InputField
                     label="Nomor Surat"
@@ -885,58 +1176,134 @@ export const LettersModule: React.FC<LettersModuleProps> = ({
                   value={skSiswa.nama}
                   onChange={(v) => setSkSiswa({ ...skSiswa, nama: v })}
                 />
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                  <InputField
-                    label="NISN"
-                    value={skSiswa.nisn}
-                    onChange={(v) => setSkSiswa({ ...skSiswa, nisn: v })}
-                  />
-                  <InputField
-                    label="Kelas"
-                    value={skSiswa.kelas}
-                    onChange={(v) => setSkSiswa({ ...skSiswa, kelas: v })}
-                  />
-                </div>
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                  <InputField
-                    label="Tempat / Tgl. Lahir"
-                    value={skSiswa.tempatTanggalLahir}
-                    onChange={(v) => setSkSiswa({ ...skSiswa, tempatTanggalLahir: v })}
-                  />
-                  <div>
-                    <label className="block text-xs font-semibold text-slate-600 mb-1">
-                      Jenis Kelamin
-                    </label>
-                    <select
-                      value={skSiswa.jenisKelamin}
-                      onChange={(e) =>
-                        setSkSiswa({
-                          ...skSiswa,
-                          jenisKelamin: e.target.value as 'Laki-laki' | 'Perempuan',
-                        })
-                      }
-                      className="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm"
-                    >
-                      <option value="Laki-laki">Laki-laki</option>
-                      <option value="Perempuan">Perempuan</option>
-                    </select>
-                  </div>
-                </div>
-                <InputField
-                  label="Nama Orang Tua / Wali"
-                  value={skSiswa.namaOrangTua}
-                  onChange={(v) => setSkSiswa({ ...skSiswa, namaOrangTua: v })}
-                />
-                <InputField
-                  label="Alamat"
-                  value={skSiswa.alamat}
-                  onChange={(v) => setSkSiswa({ ...skSiswa, alamat: v })}
-                />
-                <TextAreaField
-                  label="Keperluan"
-                  value={skSiswa.keperluan}
-                  onChange={(v) => setSkSiswa({ ...skSiswa, keperluan: v })}
-                />
+
+                {skSiswa.template === 'penulisan-ijazah' ? (
+                  <>
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                      <InputField
+                        label="Nomor Induk"
+                        value={skSiswa.nomorInduk}
+                        onChange={(v) => setSkSiswa({ ...skSiswa, nomorInduk: v })}
+                      />
+                      <InputField
+                        label="Nomor Peserta"
+                        value={skSiswa.nomorPeserta}
+                        onChange={(v) => setSkSiswa({ ...skSiswa, nomorPeserta: v })}
+                      />
+                    </div>
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                      <InputField
+                        label="Tempat, Tanggal Lahir"
+                        value={skSiswa.tempatTanggalLahir}
+                        onChange={(v) => setSkSiswa({ ...skSiswa, tempatTanggalLahir: v })}
+                      />
+                      <InputField
+                        label="Tahun Lulus"
+                        value={skSiswa.tahunLulus}
+                        onChange={(v) => setSkSiswa({ ...skSiswa, tahunLulus: v })}
+                      />
+                    </div>
+                    <InputField
+                      label="TTL Tercantum pada Ijazah"
+                      value={skSiswa.ttlIjazah}
+                      onChange={(v) => setSkSiswa({ ...skSiswa, ttlIjazah: v })}
+                    />
+                    <InputField
+                      label="TTL Benar Sesuai Arsip Sekolah"
+                      value={skSiswa.ttlBenar}
+                      onChange={(v) => setSkSiswa({ ...skSiswa, ttlBenar: v })}
+                    />
+                  </>
+                ) : (
+                  <>
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                      <InputField
+                        label="NISN"
+                        value={skSiswa.nisn}
+                        onChange={(v) => setSkSiswa({ ...skSiswa, nisn: v })}
+                      />
+                      <InputField
+                        label="Tempat, Tanggal Lahir"
+                        value={skSiswa.tempatTanggalLahir}
+                        onChange={(v) => setSkSiswa({ ...skSiswa, tempatTanggalLahir: v })}
+                      />
+                    </div>
+                    <InputField
+                      label="Nama Orang Tua"
+                      value={skSiswa.namaOrangTua}
+                      onChange={(v) => setSkSiswa({ ...skSiswa, namaOrangTua: v })}
+                    />
+                    <InputField
+                      label="Alamat"
+                      value={skSiswa.alamat}
+                      onChange={(v) => setSkSiswa({ ...skSiswa, alamat: v })}
+                    />
+                  </>
+                )}
+
+                {skSiswa.template === 'lomba' && (
+                  <>
+                    <InputField
+                      label="Kelas"
+                      value={skSiswa.kelas}
+                      onChange={(v) => setSkSiswa({ ...skSiswa, kelas: v })}
+                    />
+                    <TextAreaField
+                      label="Poin 2 (Keperluan Lomba)"
+                      value={skSiswa.keperluanLomba}
+                      onChange={(v) => setSkSiswa({ ...skSiswa, keperluanLomba: v })}
+                    />
+                  </>
+                )}
+
+                {skSiswa.template === 'penerimaan' && (
+                  <>
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                      <InputField
+                        label="Agama"
+                        value={skSiswa.agama}
+                        onChange={(v) => setSkSiswa({ ...skSiswa, agama: v })}
+                      />
+                      <InputField
+                        label="Jenis Kelamin"
+                        value={skSiswa.jenisKelamin}
+                        onChange={(v) => setSkSiswa({ ...skSiswa, jenisKelamin: v })}
+                      />
+                    </div>
+                    <InputField
+                      label="Sekolah Asal"
+                      value={skSiswa.sekolahAsal}
+                      onChange={(v) => setSkSiswa({ ...skSiswa, sekolahAsal: v })}
+                    />
+                    <InputField
+                      label="Diterima di Kelas"
+                      value={skSiswa.diterimaDiKelas}
+                      onChange={(v) => setSkSiswa({ ...skSiswa, diterimaDiKelas: v })}
+                    />
+                  </>
+                )}
+
+                {skSiswa.template === 'kehilangan' && (
+                  <>
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                      <InputField
+                        label="No. KIP"
+                        value={skSiswa.noKip}
+                        onChange={(v) => setSkSiswa({ ...skSiswa, noKip: v })}
+                      />
+                      <InputField
+                        label="No. Rekening BRI"
+                        value={skSiswa.noRekeningBri}
+                        onChange={(v) => setSkSiswa({ ...skSiswa, noRekeningBri: v })}
+                      />
+                    </div>
+                    <InputField
+                      label="Penandatangan (A.n Kepala)"
+                      value={skSiswa.tandaTanganWakaNama}
+                      onChange={(v) => setSkSiswa({ ...skSiswa, tandaTanganWakaNama: v })}
+                    />
+                  </>
+                )}
               </>
             )}
 
@@ -1018,6 +1385,48 @@ export const LettersModule: React.FC<LettersModuleProps> = ({
                 />
               </>
             )}
+
+            {menu === 'surat-keterangan-pip' && (
+              <PipKeteranganForm data={pipKet} onChange={setPipKet} />
+            )}
+
+            {menu === 'surat-kuasa-pip' && <PipKuasaForm data={pipKuasa} onChange={setPipKuasa} />}
+
+            {/* Bagian Kepala Sekolah yang bisa diedit untuk semua surat */}
+            <div className="pt-3 mt-3 border-t border-slate-200 space-y-2.5 bg-slate-50 p-3 rounded-xl">
+              <p className="text-xs font-bold uppercase tracking-wide text-slate-700">
+                Edit Penandatangan / Kepala Sekolah
+              </p>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                <InputField
+                  label="Jabatan Kepala Sekolah"
+                  value={settings.principalTitle}
+                  onChange={(v) => onUpdateSettings({ ...settings, principalTitle: v })}
+                />
+                <InputField
+                  label="Kota Tanda Tangan"
+                  value={settings.city}
+                  onChange={(v) => onUpdateSettings({ ...settings, city: v })}
+                />
+              </div>
+              <InputField
+                label="Nama Kepala Sekolah"
+                value={settings.principalName}
+                onChange={(v) => onUpdateSettings({ ...settings, principalName: v })}
+              />
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                <InputField
+                  label="Pangkat / Golongan"
+                  value={settings.principalRank || ''}
+                  onChange={(v) => onUpdateSettings({ ...settings, principalRank: v })}
+                />
+                <InputField
+                  label="NIP Kepala Sekolah"
+                  value={settings.principalNip}
+                  onChange={(v) => onUpdateSettings({ ...settings, principalNip: v })}
+                />
+              </div>
+            </div>
           </div>
         )}
 
@@ -1027,18 +1436,11 @@ export const LettersModule: React.FC<LettersModuleProps> = ({
             editMode ? 'lg:col-span-7' : 'lg:col-span-12 max-w-4xl mx-auto w-full'
           } bg-white rounded-2xl border border-slate-200 p-6 sm:p-10 shadow-xs text-slate-900 print:border-0 print:shadow-none`}
         >
-          <div style={{ fontFamily: "'Times New Roman', Times, serif" }} className="text-[14px] leading-relaxed">
+          <div style={{ fontFamily: 'Arial, Helvetica, sans-serif' }} className="text-[13.5px] leading-relaxed">
             <div className="flex items-center gap-4 pb-3 border-b-4 border-double border-slate-900 mb-5">
               <img
-                src={
-                  menu === 'surat-tugas-guru' ||
-                  menu === 'surat-tugas-siswa' ||
-                  menu === 'surat-keterangan-guru' ||
-                  menu === 'surat-keterangan-siswa'
-                    ? '/logo-kediri.png'
-                    : '/logo-smpn4pare.jpg'
-                }
-                alt="Logo"
+                src="/logo-kediri.png"
+                alt="Logo Kabupaten Kediri"
                 className="w-20 h-20 object-contain shrink-0"
               />
               <div className="flex-1 text-center leading-snug">
@@ -1394,35 +1796,240 @@ export const LettersModule: React.FC<LettersModuleProps> = ({
               <>
                 <div className="text-center mb-5">
                   <h3 className="font-bold text-base underline uppercase">
-                    SURAT KETERANGAN SISWA
+                    {skSiswa.template === 'penerimaan'
+                      ? 'SURAT KETERANGAN PENERIMAAN SISWA'
+                      : skSiswa.template === 'kehilangan'
+                        ? 'SURAT KETERANGAN KEHILANGAN'
+                        : 'SURAT KETERANGAN'}
                   </h3>
                   <p className="text-sm">Nomor : {skSiswa.nomorSurat}</p>
                 </div>
-                <p className="mb-3">
-                  Yang bertanda tangan di bawah ini Kepala {settings.schoolName}, Kabupaten Kediri,
-                  menerangkan dengan sesungguhnya bahwa:
-                </p>
-                <PreviewRows
-                  rows={[
-                    ['Nama Lengkap', skSiswa.nama],
-                    ['NISN', skSiswa.nisn],
-                    ['Tempat / Tgl. Lahir', skSiswa.tempatTanggalLahir],
-                    ['Jenis Kelamin', skSiswa.jenisKelamin],
-                    ['Kelas', skSiswa.kelas],
-                    ['Nama Orang Tua / Wali', skSiswa.namaOrangTua],
-                    ['Alamat', skSiswa.alamat],
-                  ]}
-                />
-                <p className="mt-3">
-                  Adalah benar-benar siswa aktif yang terdaftar di {settings.schoolName} pada tahun
-                  pelajaran berjalan. Surat keterangan ini dibuat untuk keperluan:{' '}
-                  {skSiswa.keperluan}.
-                </p>
-                <p className="mt-3">
-                  Demikian surat keterangan ini dibuat dengan sebenarnya untuk dapat dipergunakan
-                  sebagaimana mestinya.
-                </p>
-                <PreviewSignature settings={settings} tanggal={skSiswa.tanggalSurat} />
+
+                {skSiswa.template === 'lomba' && (
+                  <>
+                    <p className="mb-2">Yang bertanda tangan dibawah ini :</p>
+                    <PreviewRows
+                      rows={[
+                        ['Nama', skSiswa.pejabatNama],
+                        ['N I P', skSiswa.pejabatNip],
+                        ['Pangkat Gol. Ruang', skSiswa.pejabatPangkat],
+                        ['Jabatan', skSiswa.pejabatJabatan],
+                        ['Unit Kerja', skSiswa.unitKerja],
+                      ]}
+                    />
+                    <p className="mt-3 mb-2">Menerangkan dengan sesungguhnya kepada :</p>
+                    <PreviewRows
+                      rows={[
+                        ['Nama', skSiswa.nama],
+                        ['Tempat, tanggal lahir', skSiswa.tempatTanggalLahir],
+                        ['Nomor Induk Sekolah Nasional', skSiswa.nisn],
+                        ['Nama Orang Tua', skSiswa.namaOrangTua],
+                        ['Alamat', skSiswa.alamat],
+                        ['Kelas', skSiswa.kelas],
+                        ['Asal Sekolah', settings.schoolName],
+                      ]}
+                    />
+                    <p className="mt-3">
+                      1. Benar Merupakan peserta didik berstatus aktif dari {settings.schoolName}
+                    </p>
+                    <p>2. {skSiswa.keperluanLomba}</p>
+                    <p className="mt-3">
+                      Demikian Surat Keterangan ini dibuat dengan sebenarnya tanpa ada paksaan dari
+                      pihak manapun.
+                    </p>
+                  </>
+                )}
+
+                {skSiswa.template === 'penerimaan' && (
+                  <>
+                    <p className="mb-2">
+                      Yang bertanda tangan di bawah ini Kepala Sekolah {settings.schoolName}
+                    </p>
+                    <PreviewRows
+                      rows={[
+                        ['Nama', skSiswa.pejabatNama],
+                        ['NIP', skSiswa.pejabatNip],
+                        ['Jabatan', skSiswa.pejabatJabatan],
+                        ['NUPTK', skSiswa.pejabatNuptk],
+                        ['Pangkat, Gol. Ruang', skSiswa.pejabatPangkat],
+                        ['Unit Kerja', skSiswa.unitKerja],
+                        ['Kabupaten', 'Kediri'],
+                        ['Provinsi', 'Jawa Timur'],
+                      ]}
+                    />
+                    <p className="mt-3 mb-2">Menerangkan dengan sesungguhnya kepada Siswa :</p>
+                    <PreviewRows
+                      rows={[
+                        ['Nama', skSiswa.nama],
+                        ['Tempat, tanggal lahir', skSiswa.tempatTanggalLahir],
+                        ['Nomor Induk Sekolah Nasional', skSiswa.nisn],
+                        ['Agama', skSiswa.agama],
+                        ['Jenis Kelamin', skSiswa.jenisKelamin],
+                        ['Nama Orang Tua', skSiswa.namaOrangTua],
+                        ['Alamat', skSiswa.alamat],
+                        ['Sekolah Asal', skSiswa.sekolahAsal],
+                        ['Diterima dikelas', skSiswa.diterimaDiKelas],
+                      ]}
+                    />
+                    <p className="mt-3">
+                      Sesuai dengan permohonan pindah sekolah orang tua / wali siswa, bahwa yang
+                      bersangkutan telah Diterima sebagai siswa di {settings.schoolName} Kabupaten
+                      Kediri.
+                    </p>
+                    <p className="mt-2">
+                      Demikian surat keterangan ini di buat, untuk dapat dipergunakan sebagaimana
+                      mestinya.
+                    </p>
+                  </>
+                )}
+
+                {skSiswa.template === 'tidak-ada-skl' && (
+                  <>
+                    <p className="mb-2">Yang bertanda tangan dibawah ini :</p>
+                    <PreviewRows
+                      rows={[
+                        ['N a m a', skSiswa.pejabatNama],
+                        ['N I P', skSiswa.pejabatNip],
+                        ['Pangkat Gol.Ruang', skSiswa.pejabatPangkat],
+                        ['Jabatan', skSiswa.pejabatJabatan],
+                        ['Unit Kerja', skSiswa.unitKerja],
+                        ['NPSN', '20511931'],
+                        ['Kabupaten', 'Kediri'],
+                        ['Provinsi', 'Jawa Timur'],
+                      ]}
+                    />
+                    <p className="mt-3 mb-2">Menerangkan dengan sesungguhnya kepada :</p>
+                    <PreviewRows
+                      rows={[
+                        ['N a m a', skSiswa.nama],
+                        ['N I S N', skSiswa.nisn],
+                        ['Tempat dan Tanggal Lahir', skSiswa.tempatTanggalLahir],
+                        ['Nama Orangtua', skSiswa.namaOrangTua],
+                        ['Alamat', skSiswa.alamat],
+                        ['Asal Sekolah', settings.schoolName],
+                      ]}
+                    />
+                    <p className="mt-3">
+                      Bahwa pada tahun Ajaran 2021/2022 Pemerintah meniadakan Ujian Nasional bagi
+                      seluruh pelajar baik SD,SMP,SMA dikarenakan Pandemi COVID-19. Karena hal
+                      tersebut Pemerintah tidak menerbitkan Surat Keterangan Hasil Ujian Nasional
+                      (SKHUN), Pemerintah hanya menerbitkan Ijazah dan Pihak Sekolah hanya
+                      menerbitkan Surat Keterangan Lulus (SKL).
+                    </p>
+                    <p className="mt-3">
+                      Demikian surat keterangan ini dibuat dengan sebenarnya untuk dipergunakan
+                      sebagaimana mestinya.
+                    </p>
+                  </>
+                )}
+
+                {skSiswa.template === 'kehilangan' && (
+                  <>
+                    <p className="mb-2">Yang bertanda tangan dibawah ini :</p>
+                    <PreviewRows
+                      rows={[
+                        ['N a m a', skSiswa.pejabatNama],
+                        ['N I P', skSiswa.pejabatNip],
+                        ['Pangkat Gol.Ruang', skSiswa.pejabatPangkat],
+                        ['Jabatan', skSiswa.pejabatJabatan],
+                        ['Unit Kerja', skSiswa.unitKerja],
+                        ['NPSN', '20511931'],
+                        ['Kabupaten', 'Kediri'],
+                        ['Provinsi', 'Jawa Timur'],
+                      ]}
+                    />
+                    <p className="mt-3 mb-2">Menerangkan dengan sesungguhnya kepada :</p>
+                    <PreviewRows
+                      rows={[
+                        ['N a m a', skSiswa.nama],
+                        ['N I S N', skSiswa.nisn],
+                        ['Tempat dan Tanggal Lahir', skSiswa.tempatTanggalLahir],
+                        ['Nama Orangtua', skSiswa.namaOrangTua],
+                        ['Alamat', skSiswa.alamat],
+                        ['No. KIP', skSiswa.noKip],
+                        ['Asal Sekolah', settings.schoolName],
+                      ]}
+                    />
+                    <p className="mt-3">
+                      Adalah benar siswa {settings.schoolName} yang telah kehilangan Buku Tabungan
+                      Kartu Indonesia Pintar (KIP) dari Bank BRI dengan nomer rekening{' '}
+                      {skSiswa.noRekeningBri}.
+                    </p>
+                    <p className="mt-2">
+                      Sehubungan dengan hal tersebut, Buku Tabungan KIP dinyatakan hilang dan surat
+                      keterangan ini dibuat untuk keperluan pengurusan penggantian Buku Tabungan
+                      serta pencairan dana KIP.
+                    </p>
+                    <p className="mt-2">
+                      Demikian surat keterangan ini dibuat dengan sebenarnya untuk dipergunakan
+                      sebagaimana mestinya.
+                    </p>
+                  </>
+                )}
+
+                {skSiswa.template === 'penulisan-ijazah' && (
+                  <>
+                    <p className="mb-2">Yang bertanda tangan dibawah ini :</p>
+                    <PreviewRows
+                      rows={[
+                        ['Nama', skSiswa.pejabatNama],
+                        ['N I P', skSiswa.pejabatNip],
+                        ['Jabatan', skSiswa.pejabatJabatan],
+                        ['Unit Kerja', skSiswa.unitKerja],
+                      ]}
+                    />
+                    <p className="mt-3 mb-2">Dengan ini menerangkan bahwa :</p>
+                    <PreviewRows
+                      rows={[
+                        ['Nama', skSiswa.nama],
+                        ['Nomor Induk', skSiswa.nomorInduk],
+                        ['Nomor Peserta', skSiswa.nomorPeserta],
+                        ['Tempat, Tanggal Lahir', skSiswa.tempatTanggalLahir],
+                        ['Tahun Lulus', skSiswa.tahunLulus],
+                      ]}
+                    />
+                    <p className="mt-3">
+                      Adalah benar bahwa nama tersebut di atas merupakan lulusan{' '}
+                      {settings.schoolName}. Berdasarkan pemeriksaan terhadap dokumen dan arsip
+                      administrasi sekolah, terdapat kesalahan penulisan tempat dan tanggal lahir
+                      pada ijazah yang bersangkutan.
+                    </p>
+                    <p className="mt-2">Adapun perbedaan data tersebut adalah sebagai berikut:</p>
+                    <p className="font-bold mt-2">Data yang tercantum pada Ijazah :</p>
+                    <p className="pl-4">Tempat, Tanggal Lahir : {skSiswa.ttlIjazah}</p>
+                    <p className="font-bold mt-2">
+                      Data yang benar sesuai dengan arsip/dokumen administrasi sekolah :
+                    </p>
+                    <p className="pl-4">Tempat, Tanggal Lahir : {skSiswa.ttlBenar}</p>
+                    <p className="mt-3">
+                      Surat keterangan ini dibuat untuk digunakan sebagai dokumen pendukung dalam
+                      proses pendaftaran / untuk keperluan melamar pekerjaan, serta untuk keperluan
+                      administrasi lainnya yang memerlukan penjelasan mengenai perbedaan data
+                      tempat dan tanggal lahir pada ijazah.
+                    </p>
+                    <p className="mt-2">
+                      Demikian surat keterangan ini dibuat dengan sebenarnya untuk dapat
+                      dipergunakan sebagaimana mestinya.
+                    </p>
+                  </>
+                )}
+
+                {skSiswa.tandaTanganAn ? (
+                  <div className="mt-8 flex justify-end pr-6">
+                    <div className="w-68 text-sm">
+                      <p>
+                        {settings.city}, {formatIndoDatePreview(skSiswa.tanggalSurat)}
+                      </p>
+                      <p>A.n Kepala {settings.schoolName}</p>
+                      <p>{skSiswa.tandaTanganWakaJabatan}</p>
+                      <div className="h-16" />
+                      <p className="font-bold">{skSiswa.tandaTanganWakaNama}</p>
+                      <p>{skSiswa.tandaTanganWakaNip}</p>
+                    </div>
+                  </div>
+                ) : (
+                  <PreviewSignature settings={settings} tanggal={skSiswa.tanggalSurat} />
+                )}
               </>
             )}
 
@@ -1479,6 +2086,14 @@ export const LettersModule: React.FC<LettersModuleProps> = ({
                   </div>
                 </div>
               </>
+            )}
+
+            {menu === 'surat-keterangan-pip' && (
+              <PipKeteranganPreview data={pipKet} settings={settings} />
+            )}
+
+            {menu === 'surat-kuasa-pip' && (
+              <PipKuasaPreview data={pipKuasa} settings={settings} />
             )}
           </div>
         </div>
@@ -1606,7 +2221,7 @@ const PreviewSignature: React.FC<{ settings: AppSettings; tanggal: string }> = (
       <p>{settings.principalTitle}</p>
       <div className="h-16" />
       <p className="font-bold">{settings.principalName}</p>
-      <p>Pembina, IV/a</p>
+      {settings.principalRank && <p>{settings.principalRank}</p>}
       <p>{settings.principalNip}</p>
     </div>
   </div>

@@ -60,6 +60,8 @@ const SISWA_MENU_ITEMS: Array<{
 }> = [
   { key: 'surat-tugas-siswa', label: 'Surat Tugas Siswa', icon: Users },
   { key: 'surat-keterangan-siswa', label: 'Surat Keterangan Siswa', icon: GraduationCap },
+  { key: 'surat-keterangan-pip', label: 'Surat Keterangan PIP', icon: FileBadge },
+  { key: 'surat-kuasa-pip', label: 'Surat Kuasa PIP', icon: FileSignature },
 ];
 
 export function App() {
@@ -598,6 +600,7 @@ export function App() {
               settings={state.settings}
               categories={state.categories}
               editMode={editMode}
+              onUpdateSettings={handleUpdateSettings}
             />
           )}
       </main>

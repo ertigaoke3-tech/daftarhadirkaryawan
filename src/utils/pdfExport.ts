@@ -6,6 +6,8 @@ import {
   CategoryGroup,
   EventAttendanceConfig,
   PeriodKey,
+  PipKeteranganData,
+  PipKuasaData,
   SppdData,
   SuratKeteranganGuruData,
   SuratKeteranganSiswaData,
@@ -283,16 +285,15 @@ export function exportAllCategoriesToPdf(state: AppState) {
 async function drawLetterHeader(
   doc: jsPDF,
   settings: AppSettings,
-  logoVariant: 'school' | 'kediri' = 'school',
 ): Promise<number> {
   const pageWidth = doc.internal.pageSize.getWidth();
-  const logo = await getLogoDataUrl(logoVariant);
+  const logo = await getLogoDataUrl('kediri');
   if (logo) {
-    doc.addImage(logo, logoVariant === 'kediri' ? 'PNG' : 'JPEG', 18, 12, 22, 22);
+    doc.addImage(logo, 'PNG', 18, 12, 22, 22);
   }
 
   const centerX = pageWidth / 2 + 6;
-  doc.setFont('times', 'bold');
+  doc.setFont('helvetica', 'bold');
   doc.setFontSize(12);
   doc.text(settings.schoolHeaderLine1, centerX, 16, { align: 'center' });
   doc.setFontSize(13);
@@ -300,7 +301,7 @@ async function drawLetterHeader(
   doc.setFontSize(15);
   doc.text(settings.schoolName, centerX, 27.5, { align: 'center' });
 
-  doc.setFont('times', 'normal');
+  doc.setFont('helvetica', 'normal');
   doc.setFontSize(9.5);
   doc.text(settings.schoolAddress, centerX, 32.5, { align: 'center' });
   doc.text(settings.schoolContact, centerX, 36.5, { align: 'center' });
@@ -315,14 +316,14 @@ async function drawLetterHeader(
 
 function drawLetterTitle(doc: jsPDF, y: number, title: string, nomorSurat: string): number {
   const pageWidth = doc.internal.pageSize.getWidth();
-  doc.setFont('times', 'bold');
+  doc.setFont('helvetica', 'bold');
   doc.setFontSize(13);
   doc.text(title, pageWidth / 2, y, { align: 'center' });
   const textWidth = doc.getTextWidth(title);
   doc.setLineWidth(0.4);
   doc.line(pageWidth / 2 - textWidth / 2, y + 1, pageWidth / 2 + textWidth / 2, y + 1);
 
-  doc.setFont('times', 'normal');
+  doc.setFont('helvetica', 'normal');
   doc.setFontSize(11);
   doc.text(`Nomor : ${nomorSurat || '-'}`, pageWidth / 2, y + 6.5, { align: 'center' });
   return y + 16;
@@ -338,14 +339,14 @@ function drawKeyValueRows(
 ): number {
   const maxWidth = doc.internal.pageSize.getWidth() - valueX - 20;
   let y = startY;
-  doc.setFont('times', 'normal');
+  doc.setFont('helvetica', 'normal');
   doc.setFontSize(11);
   rows.forEach(([label, val]) => {
     doc.text(label, labelX, y);
     doc.text(':', colonX, y);
     const lines = doc.splitTextToSize(val || '-', maxWidth);
     doc.text(lines, valueX, y);
-    y += Math.max(1, lines.length) * 5.8 + 0.7;
+    y += Math.max(1, lines.length) * 5.6 + 0.6;
   });
   return y + 3;
 }
@@ -358,16 +359,20 @@ function drawPrincipalSignature(
 ) {
   const pageWidth = doc.internal.pageSize.getWidth();
   const sigX = pageWidth - 78;
-  doc.setFont('times', 'normal');
+  doc.setFont('helvetica', 'normal');
   doc.setFontSize(11);
-  doc.text(`Dikeluarkan di : ${settings.city}`, sigX, y);
-  doc.text(`Pada tanggal   : ${formatIndoDate(tanggalSurat)}`, sigX, y + 5.5);
-  doc.text(settings.principalTitle, sigX, y + 12);
+  doc.text(`${settings.city}, ${formatIndoDate(tanggalSurat)}`, sigX, y);
+  doc.text(settings.principalTitle, sigX, y + 5.5);
 
-  doc.setFont('times', 'bold');
-  doc.text(settings.principalName, sigX, y + 34);
-  doc.setFont('times', 'normal');
-  doc.text(settings.principalNip, sigX, y + 39.5);
+  doc.setFont('helvetica', 'bold');
+  doc.text(settings.principalName, sigX, y + 26);
+  doc.setFont('helvetica', 'normal');
+  if (settings.principalRank) {
+    doc.text(settings.principalRank, sigX, y + 31);
+    doc.text(settings.principalNip, sigX, y + 36);
+  } else {
+    doc.text(settings.principalNip, sigX, y + 31);
+  }
 }
 
 export async function exportSuratKeteranganGuruPdf(
@@ -375,12 +380,12 @@ export async function exportSuratKeteranganGuruPdf(
   settings: AppSettings,
 ) {
   const doc = new jsPDF({ orientation: 'portrait', unit: 'mm', format: 'a4' });
-  let y = await drawLetterHeader(doc, settings, 'kediri');
+  let y = await drawLetterHeader(doc, settings);
   y = drawLetterTitle(doc, y, 'SURAT KETERANGAN', data.nomorSurat);
 
   const pageWidth = doc.internal.pageSize.getWidth();
   const maxW = pageWidth - 40;
-  doc.setFont('times', 'normal');
+  doc.setFont('helvetica', 'normal');
   doc.setFontSize(11);
   doc.text('Yang bertanda tangan dibawah ini :', 20, y);
   y += 6;
@@ -402,7 +407,7 @@ export async function exportSuratKeteranganGuruPdf(
     ['Unit Kerja', data.unitKerja || settings.schoolName],
   ]);
 
-  doc.setFont('times', data.boldBody ? 'bold' : 'normal');
+  doc.setFont('helvetica', data.boldBody ? 'bold' : 'normal');
   const bodyLines = doc.splitTextToSize(data.isiKeterangan || '-', maxW);
   if (data.centerBody) {
     doc.text(bodyLines, pageWidth / 2, y, { align: 'center' });
@@ -411,7 +416,7 @@ export async function exportSuratKeteranganGuruPdf(
   }
   y += bodyLines.length * 5.8 + 5;
 
-  doc.setFont('times', 'normal');
+  doc.setFont('helvetica', 'normal');
   const closing = doc.splitTextToSize(
     'Demikian Surat Keterangan ini dibuat untuk dipergunakan sebagaimana mestinya.',
     maxW,
@@ -428,12 +433,12 @@ export async function exportSuratTugasGuruPdf(
   settings: AppSettings,
 ) {
   const doc = new jsPDF({ orientation: 'portrait', unit: 'mm', format: 'a4' });
-  let y = await drawLetterHeader(doc, settings, 'kediri');
+  let y = await drawLetterHeader(doc, settings);
   y = drawLetterTitle(doc, y, 'SURAT PERINTAH TUGAS', data.nomorSurat);
 
   const pageWidth = doc.internal.pageSize.getWidth();
   const maxW = pageWidth - 40;
-  doc.setFont('times', 'normal');
+  doc.setFont('helvetica', 'normal');
   doc.setFontSize(11);
 
   if (data.dasarSurat.trim()) {
@@ -462,11 +467,11 @@ export async function exportSuratTugasGuruPdf(
 
   y = drawKeyValueRows(doc, y - 2, [['Unit kerja', data.unitKerja || settings.schoolName]]);
 
-  doc.setFont('times', 'bold');
+  doc.setFont('helvetica', 'bold');
   doc.text('U n t u k :', 20, y);
   y += 6;
 
-  doc.setFont('times', data.boldTugas ? 'bold' : 'normal');
+  doc.setFont('helvetica', data.boldTugas ? 'bold' : 'normal');
   const tugasLines = doc.splitTextToSize(`1. ${data.tugas || '-'}`, maxW - 6);
   if (data.centerTugas) {
     doc.text(tugasLines, pageWidth / 2, y, { align: 'center' });
@@ -475,7 +480,7 @@ export async function exportSuratTugasGuruPdf(
   }
   y += tugasLines.length * 5.5 + 2;
 
-  doc.setFont('times', 'normal');
+  doc.setFont('helvetica', 'normal');
   y = drawKeyValueRows(
     doc,
     y,
@@ -513,7 +518,7 @@ export async function exportSuratPengantarPdf(
   let y = await drawLetterHeader(doc, settings);
   const pageWidth = doc.internal.pageSize.getWidth();
 
-  doc.setFont('times', 'normal');
+  doc.setFont('helvetica', 'normal');
   doc.setFontSize(11);
   doc.text(`${settings.city}, ${formatIndoDate(data.tanggalSurat)}`, pageWidth - 78, y);
   y += 6;
@@ -541,7 +546,7 @@ export async function exportSuratPengantarPdf(
     theme: 'grid',
     margin: { left: 18, right: 18 },
     styles: {
-      font: 'times',
+      font: 'helvetica',
       fontSize: 10.5,
       textColor: [15, 23, 42],
       lineColor: [30, 41, 59],
@@ -562,7 +567,7 @@ export async function exportSuratPengantarPdf(
   });
 
   y = ((doc as any).lastAutoTable?.finalY || y + 30) + 8;
-  doc.setFont('times', 'normal');
+  doc.setFont('helvetica', 'normal');
   doc.setFontSize(11);
   doc.text('Dikirim dengan hormat, Terimakasih.', 20, y);
   y += 10;
@@ -575,9 +580,9 @@ export async function exportSuratPengantarPdf(
 
   y += 22;
   doc.text('_______________________', 20, y);
-  doc.setFont('times', 'bold');
+  doc.setFont('helvetica', 'bold');
   doc.text(settings.principalName, pageWidth - 78, y);
-  doc.setFont('times', 'normal');
+  doc.setFont('helvetica', 'normal');
   doc.text(settings.principalNip, pageWidth - 78, y + 5);
 
   doc.save(`Surat_Pengantar_${data.tanggalSurat || 'dokumen'}.pdf`);
@@ -588,7 +593,7 @@ export async function exportSppdPdf(data: SppdData, settings: AppSettings) {
   let y = await drawLetterHeader(doc, settings);
   const pageWidth = doc.internal.pageSize.getWidth();
 
-  doc.setFont('times', 'bold');
+  doc.setFont('helvetica', 'bold');
   doc.setFontSize(13);
   doc.text('SURAT PERINTAH PERJALANAN DINAS', pageWidth / 2, y, { align: 'center' });
   y += 6;
@@ -622,7 +627,7 @@ export async function exportSppdPdf(data: SppdData, settings: AppSettings) {
     theme: 'grid',
     margin: { left: 16, right: 16 },
     styles: {
-      font: 'times',
+      font: 'helvetica',
       fontSize: 9.5,
       cellPadding: 2,
       textColor: [15, 23, 42],
@@ -637,7 +642,7 @@ export async function exportSppdPdf(data: SppdData, settings: AppSettings) {
   });
 
   y = ((doc as any).lastAutoTable?.finalY || 210) + 4;
-  doc.setFont('times', 'italic');
+  doc.setFont('helvetica', 'italic');
   doc.setFontSize(8.5);
   doc.text('*) Coret yang tidak perlu', 16, y);
   y += 6;
@@ -681,7 +686,7 @@ export async function exportSppdPdf(data: SppdData, settings: AppSettings) {
     theme: 'grid',
     margin: { left: 16, right: 16 },
     styles: {
-      font: 'times',
+      font: 'helvetica',
       fontSize: 9,
       cellPadding: 3,
       textColor: [15, 23, 42],
@@ -703,11 +708,11 @@ export async function exportSuratTugasSiswaPdf(
   settings: AppSettings,
 ) {
   const doc = new jsPDF({ orientation: 'portrait', unit: 'mm', format: 'a4' });
-  let y = await drawLetterHeader(doc, settings, 'kediri');
+  let y = await drawLetterHeader(doc, settings);
   y = drawLetterTitle(doc, y, 'SURAT TUGAS SISWA', data.nomorSurat);
 
   const maxW = doc.internal.pageSize.getWidth() - 40;
-  doc.setFont('times', 'normal');
+  doc.setFont('helvetica', 'normal');
   doc.setFontSize(11);
 
   if (data.dasarSurat.trim()) {
@@ -730,7 +735,7 @@ export async function exportSuratTugasSiswaPdf(
     theme: 'grid',
     margin: { left: 20, right: 20 },
     styles: {
-      font: 'times',
+      font: 'helvetica',
       fontSize: 10,
       textColor: [15, 23, 42],
       lineColor: [30, 41, 59],
@@ -775,44 +780,215 @@ export async function exportSuratKeteranganSiswaPdf(
   settings: AppSettings,
 ) {
   const doc = new jsPDF({ orientation: 'portrait', unit: 'mm', format: 'a4' });
-  let y = await drawLetterHeader(doc, settings, 'kediri');
-  y = drawLetterTitle(doc, y, 'SURAT KETERANGAN SISWA', data.nomorSurat);
+  let y = await drawLetterHeader(doc, settings);
+  const pageWidth = doc.internal.pageSize.getWidth();
+  const maxW = pageWidth - 40;
 
-  const maxW = doc.internal.pageSize.getWidth() - 40;
-  doc.setFont('times', 'normal');
-  doc.setFontSize(11);
-  const intro = doc.splitTextToSize(
-    `Yang bertanda tangan di bawah ini Kepala ${settings.schoolName}, Kabupaten Kediri, menerangkan dengan sesungguhnya bahwa:`,
-    maxW,
-  );
-  doc.text(intro, 20, y);
-  y += intro.length * 5.8 + 4;
+  const titleMap: Record<SuratKeteranganSiswaData['template'], string> = {
+    lomba: 'SURAT KETERANGAN',
+    penerimaan: 'SURAT KETERANGAN PENERIMAAN SISWA',
+    'tidak-ada-skl': 'SURAT KETERANGAN',
+    kehilangan: 'SURAT KETERANGAN KEHILANGAN',
+    'penulisan-ijazah': 'SURAT KETERANGAN',
+  };
+  y = drawLetterTitle(doc, y, titleMap[data.template], data.nomorSurat);
 
-  y = drawKeyValueRows(doc, y, [
-    ['Nama Lengkap', data.nama],
-    ['NISN', data.nisn || '-'],
-    ['Tempat / Tgl. Lahir', data.tempatTanggalLahir || '-'],
-    ['Jenis Kelamin', data.jenisKelamin],
-    ['Kelas', data.kelas],
-    ['Nama Orang Tua / Wali', data.namaOrangTua || '-'],
-    ['Alamat', data.alamat || '-'],
-  ]);
+  doc.setFont('helvetica', 'normal');
+  doc.setFontSize(10.5);
 
-  const bodyText = doc.splitTextToSize(
-    `Adalah benar-benar siswa aktif yang terdaftar di ${settings.schoolName} pada tahun pelajaran berjalan. Surat keterangan ini dibuat untuk keperluan: ${data.keperluan || '-'}.`,
-    maxW,
-  );
-  doc.text(bodyText, 20, y);
-  y += bodyText.length * 5.8 + 5;
+  if (data.template === 'lomba') {
+    doc.text('Yang bertanda tangan dibawah ini :', 20, y);
+    y += 6;
+    y = drawKeyValueRows(doc, y, [
+      ['Nama', data.pejabatNama],
+      ['N I P', data.pejabatNip],
+      ['Pangkat Gol. Ruang', data.pejabatPangkat],
+      ['Jabatan', data.pejabatJabatan],
+      ['Unit Kerja', data.unitKerja || settings.schoolName],
+    ]);
+    doc.text('Menerangkan dengan sesungguhnya kepada :', 20, y);
+    y += 6;
+    y = drawKeyValueRows(doc, y, [
+      ['Nama', data.nama],
+      ['Tempat, tanggal lahir', data.tempatTanggalLahir],
+      ['Nomor Induk Sekolah Nasional', data.nisn],
+      ['Nama Orang Tua', data.namaOrangTua],
+      ['Alamat', data.alamat],
+      ['Kelas', data.kelas],
+      ['Asal Sekolah', settings.schoolName],
+    ]);
+    const p1 = doc.splitTextToSize(`1. Benar Merupakan peserta didik berstatus aktif dari ${settings.schoolName}`, maxW);
+    const p2 = doc.splitTextToSize(`2. ${data.keperluanLomba}`, maxW);
+    doc.text(p1, 20, y);
+    y += p1.length * 5.5 + 1;
+    doc.text(p2, 20, y);
+    y += p2.length * 5.5 + 4;
+    const cl = doc.splitTextToSize('Demikian Surat Keterangan ini dibuat dengan sebenarnya tanpa ada paksaan dari pihak manapun.', maxW);
+    doc.text(cl, 20, y);
+    y += cl.length * 5.5 + 10;
+  } else if (data.template === 'penerimaan') {
+    doc.text(`Yang bertanda tangan di bawah ini Kepala Sekolah ${settings.schoolName}`, 20, y);
+    y += 6;
+    y = drawKeyValueRows(doc, y, [
+      ['Nama', data.pejabatNama],
+      ['NIP', data.pejabatNip],
+      ['Jabatan', data.pejabatJabatan],
+      ['NUPTK', data.pejabatNuptk],
+      ['Pangkat, Gol. Ruang', data.pejabatPangkat],
+      ['Unit Kerja', data.unitKerja || settings.schoolName],
+      ['Kabupaten', 'Kediri'],
+      ['Provinsi', 'Jawa Timur'],
+    ]);
+    doc.text('Menerangkan dengan sesungguhnya kepada Siswa :', 20, y);
+    y += 6;
+    y = drawKeyValueRows(doc, y, [
+      ['Nama', data.nama],
+      ['Tempat, tanggal lahir', data.tempatTanggalLahir],
+      ['Nomor Induk Sekolah Nasional', data.nisn],
+      ['Agama', data.agama],
+      ['Jenis Kelamin', data.jenisKelamin],
+      ['Nama Orang Tua', data.namaOrangTua],
+      ['Alamat', data.alamat],
+      ['Sekolah Asal', data.sekolahAsal],
+      ['Diterima dikelas', data.diterimaDiKelas],
+    ]);
+    const body = doc.splitTextToSize(`Sesuai dengan permohonan pindah sekolah orang tua / wali siswa, bahwa yang bersangkutan telah Diterima sebagai siswa di ${settings.schoolName} Kabupaten Kediri.`, maxW);
+    doc.text(body, 20, y);
+    y += body.length * 5.5 + 3;
+    doc.text('Demikian surat keterangan ini di buat, untuk dapat dipergunakan sebagaimana mestinya.', 20, y);
+    y += 10;
+  } else if (data.template === 'tidak-ada-skl') {
+    doc.text('Yang bertanda tangan dibawah ini :', 20, y);
+    y += 6;
+    y = drawKeyValueRows(doc, y, [
+      ['N a m a', data.pejabatNama],
+      ['N I P', data.pejabatNip],
+      ['Pangkat Gol.Ruang', data.pejabatPangkat],
+      ['Jabatan', data.pejabatJabatan],
+      ['Unit Kerja', data.unitKerja || settings.schoolName],
+      ['NPSN', '20511931'],
+      ['Kabupaten', 'Kediri'],
+      ['Provinsi', 'Jawa Timur'],
+    ]);
+    doc.text('Menerangkan dengan sesungguhnya kepada :', 20, y);
+    y += 6;
+    y = drawKeyValueRows(doc, y, [
+      ['N a m a', data.nama],
+      ['N I S N', data.nisn],
+      ['Tempat dan Tanggal Lahir', data.tempatTanggalLahir],
+      ['Nama Orangtua', data.namaOrangTua],
+      ['Alamat', data.alamat],
+      ['Asal Sekolah', settings.schoolName],
+    ]);
+    const body = doc.splitTextToSize(
+      'Bahwa pada tahun Ajaran 2021/2022 Pemerintah meniadakan Ujian Nasional bagi seluruh pelajar baik SD,SMP,SMA dikarenakan Pandemi COVID-19. Karena hal tersebut Pemerintah tidak menerbitkan Surat Keterangan Hasil Ujian Nasional (SKHUN), Pemerintah hanya menerbitkan Ijazah dan Pihak Sekolah hanya menerbitkan Surat Keterangan Lulus (SKL).',
+      maxW,
+    );
+    doc.text(body, 20, y);
+    y += body.length * 5.3 + 4;
+    doc.text('Demikian surat keterangan ini dibuat dengan sebenarnya untuk dipergunakan sebagaimana mestinya.', 20, y);
+    y += 10;
+  } else if (data.template === 'kehilangan') {
+    doc.text('Yang bertanda tangan dibawah ini :', 20, y);
+    y += 6;
+    y = drawKeyValueRows(doc, y, [
+      ['N a m a', data.pejabatNama],
+      ['N I P', data.pejabatNip],
+      ['Pangkat Gol.Ruang', data.pejabatPangkat],
+      ['Jabatan', data.pejabatJabatan],
+      ['Unit Kerja', data.unitKerja || settings.schoolName],
+      ['NPSN', '20511931'],
+      ['Kabupaten', 'Kediri'],
+      ['Provinsi', 'Jawa Timur'],
+    ]);
+    doc.text('Menerangkan dengan sesungguhnya kepada :', 20, y);
+    y += 6;
+    y = drawKeyValueRows(doc, y, [
+      ['N a m a', data.nama],
+      ['N I S N', data.nisn],
+      ['Tempat dan Tanggal Lahir', data.tempatTanggalLahir],
+      ['Nama Orangtua', data.namaOrangTua],
+      ['Alamat', data.alamat],
+      ['No. KIP', data.noKip],
+      ['Asal Sekolah', settings.schoolName],
+    ]);
+    const b1 = doc.splitTextToSize(
+      `Adalah benar siswa ${settings.schoolName} yang telah kehilangan Buku Tabungan Kartu Indonesia Pintar (KIP) dari Bank BRI dengan nomer rekening ${data.noRekeningBri}.`,
+      maxW,
+    );
+    const b2 = doc.splitTextToSize(
+      'Sehubungan dengan hal tersebut, Buku Tabungan KIP dinyatakan hilang dan surat keterangan ini dibuat untuk keperluan pengurusan penggantian Buku Tabungan serta pencairan dana KIP.',
+      maxW,
+    );
+    doc.text(b1, 20, y);
+    y += b1.length * 5.3 + 3;
+    doc.text(b2, 20, y);
+    y += b2.length * 5.3 + 3;
+    doc.text('Demikian surat keterangan ini dibuat dengan sebenarnya untuk dipergunakan sebagaimana mestinya.', 20, y);
+    y += 10;
+  } else {
+    doc.text('Yang bertanda tangan dibawah ini :', 20, y);
+    y += 5.5;
+    y = drawKeyValueRows(doc, y, [
+      ['Nama', data.pejabatNama],
+      ['N I P', data.pejabatNip],
+      ['Jabatan', data.pejabatJabatan],
+      ['Unit Kerja', data.unitKerja || settings.schoolName],
+    ]);
+    doc.text('Dengan ini menerangkan bahwa :', 20, y);
+    y += 5.5;
+    y = drawKeyValueRows(doc, y, [
+      ['Nama', data.nama],
+      ['Nomor Induk', data.nomorInduk],
+      ['Nomor Peserta', data.nomorPeserta],
+      ['Tempat, Tanggal Lahir', data.tempatTanggalLahir],
+      ['Tahun Lulus', data.tahunLulus],
+    ]);
+    const p1 = doc.splitTextToSize(
+      `Adalah benar bahwa nama tersebut di atas merupakan lulusan ${settings.schoolName}. Berdasarkan pemeriksaan terhadap dokumen dan arsip administrasi sekolah, terdapat kesalahan penulisan tempat dan tanggal lahir pada ijazah yang bersangkutan.`,
+      maxW,
+    );
+    doc.text(p1, 20, y);
+    y += p1.length * 5.2 + 3;
+    doc.text('Adapun perbedaan data tersebut adalah sebagai berikut:', 20, y);
+    y += 5.5;
+    doc.setFont('helvetica', 'bold');
+    doc.text('Data yang tercantum pada Ijazah :', 20, y);
+    y += 5;
+    doc.setFont('helvetica', 'normal');
+    doc.text(`Tempat, Tanggal Lahir : ${data.ttlIjazah}`, 24, y);
+    y += 6;
+    doc.setFont('helvetica', 'bold');
+    doc.text('Data yang benar sesuai dengan arsip/dokumen administrasi sekolah :', 20, y);
+    y += 5;
+    doc.setFont('helvetica', 'normal');
+    doc.text(`Tempat, Tanggal Lahir : ${data.ttlBenar}`, 24, y);
+    y += 7;
+    const p2 = doc.splitTextToSize(
+      'Surat keterangan ini dibuat untuk digunakan sebagai dokumen pendukung dalam proses pendaftaran / untuk keperluan melamar pekerjaan, serta untuk keperluan administrasi lainnya yang memerlukan penjelasan mengenai perbedaan data tempat dan tanggal lahir pada ijazah.',
+      maxW,
+    );
+    doc.text(p2, 20, y);
+    y += p2.length * 5.2 + 3;
+    doc.text('Demikian surat keterangan ini dibuat dengan sebenarnya untuk dapat dipergunakan sebagaimana mestinya.', 20, y);
+    y += 10;
+  }
 
-  const closing = doc.splitTextToSize(
-    'Demikian surat keterangan ini dibuat dengan sebenarnya untuk dapat dipergunakan sebagaimana mestinya.',
-    maxW,
-  );
-  doc.text(closing, 20, y);
-  y += closing.length * 5.8 + 12;
+  if (data.tandaTanganAn) {
+    const sigX = pageWidth - 80;
+    doc.setFont('helvetica', 'normal');
+    doc.setFontSize(10.5);
+    doc.text(`${settings.city}, ${formatIndoDate(data.tanggalSurat)}`, sigX, y);
+    doc.text(`A.n Kepala ${settings.schoolName}`, sigX, y + 5);
+    doc.text(data.tandaTanganWakaJabatan, sigX, y + 10);
+    doc.setFont('helvetica', 'bold');
+    doc.text(data.tandaTanganWakaNama, sigX, y + 28);
+    doc.setFont('helvetica', 'normal');
+    doc.text(data.tandaTanganWakaNip, sigX, y + 33);
+  } else {
+    drawPrincipalSignature(doc, y, settings, data.tanggalSurat);
+  }
 
-  drawPrincipalSignature(doc, y, settings, data.tanggalSurat);
   doc.save(`Surat_Keterangan_Siswa_${(data.nama || 'Siswa').replace(/\s+/g, '_')}.pdf`);
 }
 
@@ -822,7 +998,7 @@ export async function exportSuratKuasaPdf(data: SuratKuasaData, settings: AppSet
   y = drawLetterTitle(doc, y, 'SURAT KUASA', data.nomorSurat);
 
   const maxW = doc.internal.pageSize.getWidth() - 40;
-  doc.setFont('times', 'normal');
+  doc.setFont('helvetica', 'normal');
   doc.setFontSize(11);
   doc.text('Yang bertanda tangan di bawah ini:', 20, y);
   y += 6;
@@ -834,11 +1010,11 @@ export async function exportSuratKuasaPdf(data: SuratKuasaData, settings: AppSet
     ['Alamat', data.pemberiAlamat],
   ]);
 
-  doc.setFont('times', 'italic');
+  doc.setFont('helvetica', 'italic');
   doc.text('Selanjutnya disebut sebagai PIHAK PERTAMA (Pemberi Kuasa).', 20, y);
   y += 7;
 
-  doc.setFont('times', 'normal');
+  doc.setFont('helvetica', 'normal');
   doc.text('Dengan ini memberikan kuasa penuh kepada:', 20, y);
   y += 6;
 
@@ -849,11 +1025,11 @@ export async function exportSuratKuasaPdf(data: SuratKuasaData, settings: AppSet
     ['Alamat', data.penerimaAlamat],
   ]);
 
-  doc.setFont('times', 'italic');
+  doc.setFont('helvetica', 'italic');
   doc.text('Selanjutnya disebut sebagai PIHAK KEDUA (Penerima Kuasa).', 20, y);
   y += 8;
 
-  doc.setFont('times', 'normal');
+  doc.setFont('helvetica', 'normal');
   const kuasaBody = doc.splitTextToSize(`Untuk keperluan / urusan: ${data.isiKuasa || '-'}`, maxW);
   doc.text(kuasaBody, 20, y);
   y += kuasaBody.length * 5.8 + 5;
@@ -873,11 +1049,11 @@ export async function exportSuratKuasaPdf(data: SuratKuasaData, settings: AppSet
   doc.text('Pemberi Kuasa,', pageWidth - 78, y);
 
   y += 22;
-  doc.setFont('times', 'bold');
+  doc.setFont('helvetica', 'bold');
   doc.text(data.penerimaNama || '( ........................ )', 25, y);
   doc.text(data.pemberiNama || '( ........................ )', pageWidth - 78, y);
 
-  doc.setFont('times', 'normal');
+  doc.setFont('helvetica', 'normal');
   doc.setFontSize(9.5);
   if (data.penerimaNip) doc.text(data.penerimaNip, 25, y + 4.5);
   if (data.pemberiNip) doc.text(data.pemberiNip, pageWidth - 78, y + 4.5);
@@ -981,4 +1157,407 @@ export async function exportEventAttendanceToPdf(
   doc.text(settings.principalNip, sigX, sigY + 28);
 
   doc.save(`Daftar_Hadir_Guru_dan_Pegawai_${settings.year}.pdf`);
+}
+
+export async function exportPipKeteranganPdf(
+  data: PipKeteranganData,
+  settings: AppSettings,
+) {
+  const doc = new jsPDF({ orientation: 'portrait', unit: 'mm', format: 'a4' });
+  let y = await drawLetterHeader(doc, settings);
+  const pageWidth = doc.internal.pageSize.getWidth();
+  const maxW = pageWidth - 40;
+
+  y = drawLetterTitle(doc, y, 'SURAT KETERANGAN', data.nomorSurat);
+  doc.setFont('helvetica', 'normal');
+  doc.setFontSize(10.5);
+
+  if (data.template === 'aktivasi') {
+    doc.text('Yang bertandatangan di bawah ini:', 20, y);
+    y += 5.5;
+    y = drawKeyValueRows(doc, y, [
+      ['Nama', settings.principalName],
+      ['NIP', settings.principalNip.replace(/^NIP\.?\s*/i, '')],
+      ['Jabatan', settings.principalTitle],
+      ['Satuan Pendidikan', data.satuanPendidikan || settings.schoolName],
+    ]);
+    const intro = doc.splitTextToSize(
+      `Dengan ini menerangkan bahwa nama di bawah ini adalah benar siswa ${settings.schoolName} dan yang bersangkutan sebagai penerima PIP Tahun ${data.tahunPip}:`,
+      maxW,
+    );
+    doc.text(intro, 20, y);
+    y += intro.length * 5.3 + 3;
+
+    autoTable(doc, {
+      startY: y,
+      head: [
+        [
+          'No',
+          'Nama Siswa\nTertera di SK',
+          'Kls',
+          'NISN',
+          'Nominal',
+          'No. Rekening',
+          'PIP ID / Virtual Account',
+        ],
+      ],
+      body: data.aktivasiRows.map((r, idx) => [
+        String(idx + 1),
+        r.nama || '-',
+        r.kelas || '-',
+        r.nisn || '-',
+        r.nominal || '-',
+        r.noRekening || '-',
+        r.virtualAccount || '-',
+      ]),
+      theme: 'grid',
+      margin: { left: 16, right: 16 },
+      styles: {
+        font: 'helvetica',
+        fontSize: 8.5,
+        textColor: [15, 23, 42],
+        lineColor: [30, 41, 59],
+        lineWidth: 0.25,
+        valign: 'middle',
+      },
+      headStyles: {
+        fillColor: [241, 245, 249],
+        textColor: [15, 23, 42],
+        fontStyle: 'bold',
+        halign: 'center',
+      },
+      columnStyles: {
+        0: { cellWidth: 9, halign: 'center' },
+        2: { cellWidth: 12, halign: 'center' },
+        3: { cellWidth: 23, halign: 'center' },
+        4: { cellWidth: 18, halign: 'right' },
+      },
+    });
+
+    y = ((doc as any).lastAutoTable?.finalY || y + 20) + 7;
+    const cl = doc.splitTextToSize(
+      'Demikian surat keterangan ini dibuat untuk digunakan sebagai salah satu persyaratan melakukan aktivasi rekening/pembuatan Buku Tabungan PIP di Bank Penyalur (BRI).',
+      maxW,
+    );
+    doc.text(cl, 20, y);
+    y += cl.length * 5.3 + 10;
+  } else if (data.template === 'pembuatan-atm') {
+    doc.text('Yang bertanda tangan dibawah ini :', 20, y);
+    y += 5.5;
+    y = drawKeyValueRows(doc, y, [
+      ['Nama', settings.principalName],
+      ['N I P', settings.principalNip.replace(/^NIP\.?\s*/i, '')],
+      ['Pangkat Gol. Ruang', settings.principalRank || 'Pembina, IV/a'],
+      ['Jabatan', settings.principalTitle],
+      ['Unit Kerja', settings.schoolName],
+    ]);
+    doc.text('Menerangkan dengan sesungguhnya kepada :', 20, y);
+    y += 5.5;
+    y = drawKeyValueRows(doc, y, [
+      ['Nama', data.nama],
+      ['Tempat, tanggal lahir', data.ttl],
+      ['Nomor Induk Sekolah Nasional', data.nisn],
+      ['Nama Orang Tua', data.namaOrangTua],
+      ['Alamat', data.alamat],
+      ['Kelas', data.kelas],
+    ]);
+    const b1 = doc.splitTextToSize(
+      'Adalah benar siswa aktif pada sekolah kami serta tercatat sebagai penerima bantuan Program Indonesia Pintar (PIP) dengan data sebagai berikut:',
+      maxW,
+    );
+    doc.text(b1, 20, y);
+    y += b1.length * 5.3 + 3;
+    y = drawKeyValueRows(doc, y, [
+      ['Nomor KIP', data.noKip],
+      ['Nama Bank Penyalur', data.namaBank],
+      ['Nomor Rekening', data.noRekening],
+      ['Nama Pemilik Rekening', data.namaPemilikRekening || data.nama],
+    ]);
+    const b2 = doc.splitTextToSize(
+      'Surat keterangan ini dibuat untuk keperluan pembuatan buku rekening PIP pada bank penyalur. Demikian surat keterangan ini dibuat dengan sebenarnya agar dapat dipergunakan sebagaimana mestinya.',
+      maxW,
+    );
+    doc.text(b2, 20, y);
+    y += b2.length * 5.3 + 10;
+  } else if (data.template === 'daftar-sma') {
+    doc.text('Yang bertanda tangan dibawah ini :', 20, y);
+    y += 5.5;
+    y = drawKeyValueRows(doc, y, [
+      ['N a m a', settings.principalName],
+      ['N I P', settings.principalNip.replace(/^NIP\.?\s*/i, '')],
+      ['Pangkat Gol.Ruang', settings.principalRank || 'Pembina, IV/a'],
+      ['Jabatan', settings.principalTitle],
+      ['Unit Kerja', settings.schoolName],
+      ['NPSN', '20511931'],
+      ['Kabupaten', 'Kediri'],
+      ['Provinsi', 'Jawa Timur'],
+    ]);
+    doc.text('Menerangkan dengan sesungguhnya kepada :', 20, y);
+    y += 5.5;
+    y = drawKeyValueRows(doc, y, [
+      ['N a m a', data.nama],
+      ['N I S N', data.nisn],
+      ['Tempat dan Tanggal Lahir', data.ttl],
+      ['Nama Orangtua', data.namaOrangTua],
+      ['Alamat', data.alamat],
+      ['Kelas', data.kelas],
+      ['No. PIP', data.noKip],
+      ['Asal Sekolah', settings.schoolName],
+    ]);
+    const b1 = doc.splitTextToSize(
+      `Adalah benar peserta didik pada ${settings.schoolName} dan tercatat sebagai Penerima Program Indonesia Pintar (PIP) selama menempuh pendidikan di ${settings.schoolName}.`,
+      maxW,
+    );
+    const b2 = doc.splitTextToSize(
+      'Surat keterangan ini dibuat sebagai bukti bahwa yang bersangkutan merupakan penerima bantuan Program Indonesia Pintar (PIP) dan untuk digunakan sebagai salah satu persyaratan pendaftaran Peserta Didik Baru pada jenjang SMA/SMK.',
+      maxW,
+    );
+    doc.text(b1, 20, y);
+    y += b1.length * 5.2 + 3;
+    doc.text(b2, 20, y);
+    y += b2.length * 5.2 + 3;
+    doc.text('Demikian surat keterangan ini dibuat dengan sebenarnya agar dapat dipergunakan sebagaimana mestinya.', 20, y);
+    y += 10;
+  } else {
+    doc.text('Yang bertanda tangan dibawah ini :', 20, y);
+    y += 5.5;
+    y = drawKeyValueRows(doc, y, [
+      ['Nama', settings.principalName],
+      ['N I P', settings.principalNip.replace(/^NIP\.?\s*/i, '')],
+      ['Pangkat Gol. Ruang', settings.principalRank || 'Pembina, IV/a'],
+      ['Jabatan', settings.principalTitle],
+      ['Unit Kerja', settings.schoolName],
+    ]);
+    doc.text('Menerangkan dengan sesungguhnya kepada :', 20, y);
+    y += 5.5;
+    y = drawKeyValueRows(doc, y, [
+      ['Nama', data.nama],
+      ['Tempat, tanggal lahir', data.ttl],
+      ['Nomor Induk Sekolah Nasional', data.nisn],
+      ['Nama Orang Tua', data.namaOrangTua],
+      ['Alamat', data.alamat],
+    ]);
+    const b1 = doc.splitTextToSize(
+      `Adalah benar pernah menjadi peserta didik di ${settings.schoolName} dan telah dinyatakan lulus pada Tahun Ajaran ${data.tahunLulusAjaran}. Sehubungan dengan pencairan dana Program Indonesia Pintar (PIP), orang tua/wali siswa tersebut berhalangan hadir untuk melakukan pengambilan secara langsung karena berada di luar kota.`,
+      maxW,
+    );
+    doc.text(b1, 20, y);
+    y += b1.length * 5.2 + 3;
+    doc.text('Oleh karena itu, pengambilan dana PIP dikuasakan/diwakilkan kepada:', 20, y);
+    y += 5.5;
+    y = drawKeyValueRows(doc, y, [
+      ['Nama', data.wakilNama],
+      ['Hubungan dengan Siswa', data.wakilHubungan],
+      ['Alamat', data.wakilAlamat],
+      ['No. KTP', data.wakilNoKtp],
+    ]);
+    doc.text('Demikian surat keterangan ini dibuat untuk dipergunakan sebagaimana mestinya.', 20, y);
+    y += 10;
+  }
+
+  drawPrincipalSignature(doc, y, settings, data.tanggalSurat);
+  doc.save(`Surat_Keterangan_PIP_${(data.nama || 'Siswa').replace(/\s+/g, '_')}.pdf`);
+}
+
+export async function exportPipKuasaPdf(data: PipKuasaData, settings: AppSettings) {
+  const doc = new jsPDF({ orientation: 'portrait', unit: 'mm', format: 'a4' });
+  const pageWidth = doc.internal.pageSize.getWidth();
+  const maxW = pageWidth - 40;
+  let y = 20;
+
+  if (data.template === 'penerimaan-bantuan') {
+    y = await drawLetterHeader(doc, settings);
+    doc.setFont('helvetica', 'bold');
+    doc.setFontSize(13);
+    doc.text('SURAT KUASA PENERIMAAN BANTUAN PIP', pageWidth / 2, y, { align: 'center' });
+    y += 10;
+    doc.setFont('helvetica', 'normal');
+    doc.setFontSize(10.5);
+    doc.text('Yang bertanda tangan dibawah ini :', 20, y);
+    y += 5.5;
+    y = drawKeyValueRows(doc, y, [
+      ['Nama', settings.principalName],
+      ['N I P', settings.principalNip.replace(/^NIP\.?\s*/i, '')],
+      ['Pangkat Gol. Ruang', settings.principalRank || 'Pembina, IV/a'],
+      ['Jabatan', settings.principalTitle],
+      ['Unit Kerja', settings.schoolName],
+      ['Alamat Sekolah', data.sekolahAlamat],
+    ]);
+    doc.text('Memberikan kuasa kepada :', 20, y);
+    y += 5.5;
+    y = drawKeyValueRows(doc, y, [
+      ['Nama', data.siswaNama],
+      ['Tempat, tanggal lahir', data.siswaTtl],
+      ['Nomor Induk Sekolah Nasional', data.siswaNisn],
+      ['Alamat', data.siswaAlamat],
+      ['Asal Sekolah', settings.schoolName],
+      ['Nama Wali Penerima', data.penerimaNama],
+      ['No. KTP', data.penerimaNoKtp],
+      ['No. Telp.', data.penerimaNoTelp],
+    ]);
+    const body = doc.splitTextToSize(
+      `Melakukan pencairan dana secara kolektif Bantuan Sosial Program Indonesia Pintar dari Kementerian Pendidikan, Kebudayaan, Riset, dan Teknologi dan juga Kementerian Agama Tahun ${data.tahunAjaran}, dengan data rekening sebagai berikut:`,
+      maxW,
+    );
+    doc.text(body, 20, y);
+    y += body.length * 5.2 + 3;
+    y = drawKeyValueRows(doc, y, [
+      ['No. Rekening', data.noRekening],
+      ['Atas Nama', data.atasNamaRekening],
+      ['Nama Bank', data.namaBank],
+    ]);
+    doc.text('Demikian Surat Kuasa ini dibuat dengan sesungguhnya untuk dapat dipergunakan seperlunya.', 20, y);
+    y += 10;
+    doc.text('Penerima Kuasa', 25, y + 6);
+    doc.text(`${settings.city}, ${formatIndoDate(data.tanggalSurat)}`, pageWidth - 78, y);
+    doc.text(settings.principalTitle, pageWidth - 78, y + 5.5);
+    doc.text('Pemberi Kuasa', pageWidth - 78, y + 11);
+    doc.setFont('helvetica', 'bold');
+    doc.text(data.penerimaNama || '-', 25, y + 28);
+    doc.text(settings.principalName, pageWidth - 78, y + 28);
+    doc.setFont('helvetica', 'normal');
+    if (settings.principalRank) doc.text(settings.principalRank, pageWidth - 78, y + 33);
+    doc.text(settings.principalNip, pageWidth - 78, y + 38);
+  } else if (data.template === 'orangtua') {
+    doc.setFont('helvetica', 'bold');
+    doc.setFontSize(13);
+    doc.text('SURAT KUASA ORANGTUA/WALI', pageWidth / 2, y, { align: 'center' });
+    y += 12;
+    doc.setFont('helvetica', 'normal');
+    doc.setFontSize(11);
+    doc.text('Yang bertandatangan di bawah ini :', 20, y);
+    y += 6;
+    y = drawKeyValueRows(doc, y, [
+      ['Nama', data.pemberiNama],
+      ['Alamat', data.pemberiAlamat],
+    ]);
+    doc.text('Adalah orangtua/wali dari :', 20, y);
+    y += 6;
+    y = drawKeyValueRows(doc, y, [
+      ['Nama siswa', data.siswaNama],
+      ['Kelas', data.siswaKelas],
+      ['Nama Sekolah', data.sekolahNama || settings.schoolName],
+      ['Alamat sekolah', data.sekolahAlamat],
+    ]);
+    const body = doc.splitTextToSize(
+      `Menguasakan kepada ${settings.principalTitle} / bendahara ${data.sekolahNama || settings.schoolName} untuk mengambil/mencairkan dana PIP secara kolektif di lembaga penyalur.`,
+      maxW,
+    );
+    doc.text(body, 20, y);
+    y += body.length * 5.8 + 4;
+    doc.text('Demikian surat kuasa ini dibuat untuk digunakan sebagaimana mestinya.', 20, y);
+    y += 14;
+    const sigX = pageWidth - 75;
+    doc.text(`${settings.city}, ${formatIndoDate(data.tanggalSurat)}`, sigX, y);
+    doc.text('Orangtua / Wali,', sigX, y + 6);
+    doc.setFont('helvetica', 'bold');
+    doc.text(data.pemberiNama || '........................', sigX, y + 26);
+  } else if (data.template === 'kolektif') {
+    doc.setFont('helvetica', 'bold');
+    doc.setFontSize(13);
+    doc.text('SURAT KUASA', pageWidth / 2, y, { align: 'center' });
+    y += 10;
+    doc.setFont('helvetica', 'normal');
+    doc.setFontSize(10.5);
+    doc.text('Yang bertanda tangan dibawah ini:', 20, y);
+    y += 4;
+    autoTable(doc, {
+      startY: y,
+      head: [['NO', 'Nama Siswa Penerima', 'Nama Sekolah', 'Kelas', 'Tanda Tangan']],
+      body: data.kolektifRows.map((r, idx) => [
+        String(idx + 1),
+        r.nama || '-',
+        r.sekolah || settings.schoolName,
+        r.kelas || '-',
+        `${idx + 1}.`,
+      ]),
+      theme: 'grid',
+      margin: { left: 20, right: 20 },
+      styles: { font: 'helvetica', fontSize: 9.5, textColor: [15, 23, 42], lineColor: [30, 41, 59], lineWidth: 0.25 },
+      headStyles: { fillColor: [241, 245, 249], textColor: [15, 23, 42], fontStyle: 'bold', halign: 'center' },
+      columnStyles: { 0: { cellWidth: 10, halign: 'center' }, 3: { cellWidth: 18, halign: 'center' }, 4: { cellWidth: 32 } },
+    });
+    y = ((doc as any).lastAutoTable?.finalY || y + 20) + 6;
+    doc.text('Selanjutnya disebut Pemberi Kuasa', 20, y);
+    y += 6;
+    doc.text('Dengan ini memberi kuasa kepada :', 20, y);
+    y += 5.5;
+    y = drawKeyValueRows(doc, y, [
+      ['Nama', data.penerimaNama],
+      ['Nama Sekolah', data.sekolahNama || settings.schoolName],
+      ['Jabatan', data.penerimaJabatan],
+      ['Alamat', data.penerimaAlamat],
+      ['No. KTP', data.penerimaNoKtp],
+    ]);
+    doc.text('Selanjutnya disebut Penerima Kuasa', 20, y);
+    y += 6;
+    const body = doc.splitTextToSize(
+      'Dengan surat ini, saya sebagai pihak Pemberi Kuasa, memberikan Kuasa kepada Penerima Kuasa untuk melakukan pengambilan uang secara tunai pada rekening pemanfaatan dana PIP atas nama saya. Hal-hal dan segala akibat yang disebabkan Surat Kuasa ini adalah tanggungjawab sepenuhnya Pemberi Kuasa.',
+      maxW,
+    );
+    doc.text(body, 20, y);
+    y += body.length * 5.2 + 3;
+    doc.text('Demikian Surat Kuasa ini saya buat dengan kesadaran penuh dan tanpa ada paksaan dari pihak manapun dan semoga dapat digunakan sebagaimana mestinya.', 20, y);
+    y += 12;
+    const sigX = pageWidth - 75;
+    doc.text(`${settings.city}, ${formatIndoDate(data.tanggalSurat)}`, sigX, y);
+    doc.text('Penerima Kuasa,', sigX, y + 6);
+    doc.setFont('helvetica', 'bold');
+    doc.text(data.penerimaNama || '........................', sigX, y + 26);
+  } else {
+    doc.setFont('helvetica', 'bold');
+    doc.setFontSize(13);
+    doc.text('SURAT KUASA', pageWidth / 2, y, { align: 'center' });
+    y += 10;
+    doc.setFont('helvetica', 'normal');
+    doc.setFontSize(10.5);
+    doc.text('Yang bertanda tangan dibawah ini :', 20, y);
+    y += 5.5;
+    y = drawKeyValueRows(doc, y, [
+      ['Nama', data.pemberiNama],
+      ['Tempat Tgl Lahir', data.pemberiTtl],
+      ['Alamat', data.pemberiAlamat],
+      ['No. KTP', data.pemberiNoKtp],
+      ['No. Telepon', data.pemberiNoTelp],
+    ]);
+    doc.text('Selanjutnya disebut Pemberi Kuasa', 20, y);
+    y += 6;
+    doc.text('Dengan ini memberi kuasa kepada :', 20, y);
+    y += 5.5;
+    y = drawKeyValueRows(doc, y, [
+      ['Nama', data.penerimaNama],
+      ['Tempat Tgl Lahir', data.penerimaTtl],
+      ['Alamat', data.penerimaAlamat],
+      ['No. KTP', data.penerimaNoKtp],
+      ['No. Telepon', data.penerimaNoTelp],
+    ]);
+    doc.text('Selanjutnya disebut Penerima Kuasa', 20, y);
+    y += 6;
+    const b1 = doc.splitTextToSize(
+      'Dengan surat ini, saya sebagai pihak Pemberi Kuasa, memberikan Kuasa kepada Penerima Kuasa untuk melakukan pengambilan uang secara tunai pada rekening PIP milik saya, dengan data-data sebagai berikut:',
+      maxW,
+    );
+    doc.text(b1, 20, y);
+    y += b1.length * 5.2 + 3;
+    y = drawKeyValueRows(doc, y, [
+      ['No. Rekening', data.noRekening],
+      ['Atas Nama', data.atasNamaRekening],
+      ['Nama Bank', data.namaBank],
+    ]);
+    const b2 = doc.splitTextToSize(
+      'Hal-hal dan segala akibat yang disebabkan Surat Kuasa ini adalah tanggungjawab sepenuhnya Pemberi Kuasa. Demikian Surat Kuasa ini saya buat dengan kesadaran penuh dan tanpa ada paksaan dari pihak manapun dan semoga dapat digunakan sebagaimana mestinya.',
+      maxW,
+    );
+    doc.text(b2, 20, y);
+    y += b2.length * 5.2 + 10;
+    doc.text(`${settings.city}, ${formatIndoDate(data.tanggalSurat)}`, pageWidth - 75, y);
+    y += 6;
+    doc.text('Penerima Kuasa', 25, y);
+    doc.text('Pemberi Kuasa', pageWidth - 75, y);
+    doc.setFont('helvetica', 'bold');
+    doc.text(data.penerimaNama || '........................', 25, y + 20);
+    doc.text(data.pemberiNama || '........................', pageWidth - 75, y + 20);
+  }
+
+  doc.save(`Surat_Kuasa_PIP_${(data.penerimaNama || data.siswaNama || 'PIP').replace(/\s+/g, '_')}.pdf`);
 }

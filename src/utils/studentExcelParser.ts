@@ -1,0 +1,166 @@
+import ExcelJS from 'exceljs';
+
+export interface DetectedStudentRow {
+  id: string;
+  nama: string;
+  nisn: string;
+  nomorInduk: string;
+  ttl: string;
+  jenisKelamin: string;
+  agama: string;
+  kelas: string;
+  namaOrangTua: string;
+  alamat: string;
+  sekolahAsal: string;
+  noKip: string;
+  nominal: string;
+  noRekening: string;
+  virtualAccount: string;
+  nomorPeserta: string;
+  tahunLulus: string;
+  rawColumns: Record<string, string>;
+}
+
+export interface DetectedExcelResult {
+  sheetName: string;
+  headers: string[];
+  students: DetectedStudentRow[];
+}
+
+function cellToString(val: ExcelJS.CellValue): string {
+  if (val === null || val === undefined) return '';
+  if (typeof val === 'string') return val.trim();
+  if (typeof val === 'number' || typeof val === 'boolean') return String(val).trim();
+  if (val instanceof Date) {
+    return val.toLocaleDateString('id-ID', { day: '2-digit', month: 'long', year: 'numeric' });
+  }
+  if (typeof val === 'object') {
+    if ('richText' in val && Array.isArray(val.richText)) {
+      return val.richText.map((r) => r.text).join('').trim();
+    }
+    if ('text' in val && typeof val.text === 'string') return val.text.trim();
+    if ('result' in val && val.result !== undefined) return cellToString(val.result);
+  }
+  return String(val).trim();
+}
+
+function findColIndex(headers: string[], patterns: RegExp[]): number {
+  for (const pat of patterns) {
+    const idx = headers.findIndex((h) => pat.test(h));
+    if (idx !== -1) return idx;
+  }
+  return -1;
+}
+
+export async function parseStudentExcelFile(file: File): Promise<DetectedExcelResult> {
+  const buffer = await file.arrayBuffer();
+  const wb = new ExcelJS.Workbook();
+  await wb.xlsx.load(buffer);
+
+  const ws = wb.worksheets[0];
+  if (!ws) {
+    throw new Error('File Excel tidak memiliki sheet yang terbaca.');
+  }
+
+  // Auto-detect header row (first row with >= 2 non-empty cells that looks like headers)
+  let headerRowIdx = 1;
+  let bestScore = -1;
+  const maxScan = Math.min(ws.rowCount, 15);
+  for (let r = 1; r <= maxScan; r++) {
+    const row = ws.getRow(r);
+    const texts: string[] = [];
+    row.eachCell({ includeEmpty: false }, (cell) => {
+      const s = cellToString(cell.value).toLowerCase();
+      if (s) texts.push(s);
+    });
+    const score = texts.reduce((acc, t) => {
+      if (/nama|nisn|nis|kelas|ttl|lahir|alamat|orang\s*tua|wali|kelamin|jk|agama/.test(t)) {
+        return acc + 2;
+      }
+      return acc + 0.2;
+    }, 0);
+    if (score > bestScore && texts.length >= 2) {
+      bestScore = score;
+      headerRowIdx = r;
+    }
+  }
+
+  const headerRow = ws.getRow(headerRowIdx);
+  const maxCol = Math.max(ws.columnCount, headerRow.cellCount);
+  const headers: string[] = [];
+  for (let c = 1; c <= maxCol; c++) {
+    headers.push(cellToString(headerRow.getCell(c).value));
+  }
+  const lowerHeaders = headers.map((h) => h.toLowerCase());
+
+  const colNama = findColIndex(lowerHeaders, [/^nama(\s+lengkap|\s+siswa)?$/, /nama/]);
+  const colNisn = findColIndex(lowerHeaders, [/nisn/, /nomor\s*induk\s*sekolah\s*nasional/]);
+  const colNis = findColIndex(lowerHeaders, [/^nis$/, /nomor\s*induk(?!.*nasional)/]);
+  const colTtl = findColIndex(lowerHeaders, [/ttl/, /tempat.*lahir/, /tgl.*lahir/]);
+  const colTempat = findColIndex(lowerHeaders, [/^tempat(\s+lahir)?$/]);
+  const colTglLahir = findColIndex(lowerHeaders, [/^t(ang)?g(a)?l(\s+lahir)?$/]);
+  const colJk = findColIndex(lowerHeaders, [/jenis\s*kelamin/, /^jk$/, /^l\/p$/, /kelamin/]);
+  const colAgama = findColIndex(lowerHeaders, [/agama/]);
+  const colKelas = findColIndex(lowerHeaders, [/kelas/, /rombel/]);
+  const colOrtu = findColIndex(lowerHeaders, [/orang\s*tua/, /ortu/, /wali/, /ayah/, /ibu/]);
+  const colAlamat = findColIndex(lowerHeaders, [/alamat/]);
+  const colSekolahAsal = findColIndex(lowerHeaders, [/sekolah\s*asal/, /asal\s*sekolah/]);
+  const colKip = findColIndex(lowerHeaders, [/kip/]);
+  const colNominal = findColIndex(lowerHeaders, [/nominal/, /jumlah\s*dana/, /besaran/]);
+  const colRekening = findColIndex(lowerHeaders, [/rekening/, /no\.?\s*rek/]);
+  const colVa = findColIndex(lowerHeaders, [/virtual\s*account/, /pip\s*id/, /va\b/]);
+  const colPeserta = findColIndex(lowerHeaders, [/peserta/]);
+  const colLulus = findColIndex(lowerHeaders, [/lulus/]);
+
+  const students: DetectedStudentRow[] = [];
+  for (let r = headerRowIdx + 1; r <= ws.rowCount; r++) {
+    const row = ws.getRow(r);
+    const getVal = (idx: number) => (idx >= 0 ? cellToString(row.getCell(idx + 1).value) : '');
+
+    const rawColumns: Record<string, string> = {};
+    let nonEmptyCount = 0;
+    headers.forEach((h, idx) => {
+      const v = cellToString(row.getCell(idx + 1).value);
+      if (v) nonEmptyCount++;
+      if (h) rawColumns[h] = v;
+    });
+    if (nonEmptyCount === 0) continue;
+
+    const nama = getVal(colNama) || cellToString(row.getCell(2).value) || cellToString(row.getCell(1).value);
+    if (!nama || /^\d+$/.test(nama)) continue;
+
+    let ttl = getVal(colTtl);
+    if (!ttl && (colTempat >= 0 || colTglLahir >= 0)) {
+      const t = getVal(colTempat);
+      const d = getVal(colTglLahir);
+      ttl = [t, d].filter(Boolean).join(', ');
+    }
+
+    students.push({
+      id: `xl-${r}-${Date.now()}`,
+      nama,
+      nisn: getVal(colNisn),
+      nomorInduk: getVal(colNis),
+      ttl,
+      jenisKelamin: getVal(colJk),
+      agama: getVal(colAgama),
+      kelas: getVal(colKelas),
+      namaOrangTua: getVal(colOrtu),
+      alamat: getVal(colAlamat),
+      sekolahAsal: getVal(colSekolahAsal),
+      noKip: getVal(colKip),
+      nominal: getVal(colNominal),
+      noRekening: getVal(colRekening),
+      virtualAccount: getVal(colVa),
+      nomorPeserta: getVal(colPeserta),
+      tahunLulus: getVal(colLulus),
+      rawColumns,
+    });
+  }
+
+  return {
+    sheetName: ws.name,
+    headers: headers.filter(Boolean),
+    students,
+  };
+}

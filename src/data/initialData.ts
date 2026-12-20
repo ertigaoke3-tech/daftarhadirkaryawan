@@ -12,6 +12,7 @@ export const INITIAL_STATE: AppState = {
     city: 'Pare',
     principalTitle: 'Kepala SMP Negeri 4 Pare',
     principalName: 'SUYATI, S.Pd',
+    principalRank: 'Pembina, IV/a',
     principalNip: 'NIP. 19710807 200501 2 017',
     month: 12,
     year: 2026,

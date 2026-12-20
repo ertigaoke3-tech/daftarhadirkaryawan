@@ -30,8 +30,7 @@ export const HomeView: React.FC<HomeViewProps> = ({ state }) => {
             {state.settings.schoolName}
           </h1>
           <p className="text-emerald-100 text-sm sm:text-base max-w-2xl">
-            Sistem Administrasi Sekolah Terpadu — SMP Negeri 4 Pare. Gunakan menu navigasi di bagian
-            atas untuk mengakses layanan yang tersedia.
+            Sistem Administrasi Sekolah Terpadu — SMP Negeri 4 Pare.
           </p>
         </div>
       </div>
