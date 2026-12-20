@@ -12,6 +12,10 @@ import {
   Pencil,
   Save,
   CalendarCheck,
+  ChevronDown,
+  Send,
+  Plane,
+  FolderOpen,
 } from 'lucide-react';
 import { INITIAL_STATE } from './data/initialData';
 import {
@@ -19,6 +23,7 @@ import {
   AppState,
   DayAttendance,
   Employee,
+  EmployeeFileItem,
   MenuKey,
   RecapEntry,
 } from './types';
@@ -26,25 +31,35 @@ import { PinGate } from './components/PinGate';
 import { HomeView } from './components/HomeView';
 import { AttendanceModule } from './components/AttendanceModule';
 import { EventAttendanceModule } from './components/EventAttendanceModule';
+import { FileGuruModule } from './components/FileGuruModule';
 import { LettersModule } from './components/LettersModule';
 import { EmployeeModal } from './components/EmployeeModal';
 import { SettingsModal } from './components/SettingsModal';
 
 const LOCAL_STORAGE_KEY = 'daftar_hadir_smpn4pare_v2';
 
-const NAV_ITEMS: Array<{
+const GURU_MENU_ITEMS: Array<{
   key: MenuKey;
   label: string;
   icon: React.ComponentType<{ className?: string }>;
 }> = [
-  { key: 'home', label: 'Home', icon: Home },
   { key: 'daftar-hadir', label: 'Daftar Hadir Guru & Karyawan', icon: ClipboardCheck },
-  { key: 'daftar-hari-guru', label: 'Daftar Hari Guru & Pegawai', icon: CalendarCheck },
-  { key: 'surat-keterangan-guru', label: 'Surat Keterangan Guru', icon: FileBadge },
-  { key: 'surat-tugas-guru', label: 'Surat Tugas Guru', icon: Briefcase },
+  { key: 'daftar-hari-guru', label: 'Daftar Hadir Guru & Pegawai', icon: CalendarCheck },
+  { key: 'surat-keterangan-guru', label: 'Surat Keterangan Guru & Karyawan', icon: FileBadge },
+  { key: 'surat-pengantar', label: 'Surat Pengantar', icon: Send },
+  { key: 'sppd', label: 'SPPD', icon: Plane },
+  { key: 'surat-tugas-guru', label: 'Surat Tugas Guru & Karyawan', icon: Briefcase },
+  { key: 'surat-kuasa', label: 'Surat Kuasa Guru & Karyawan', icon: FileSignature },
+  { key: 'file-guru', label: 'FILE Guru & Karyawan', icon: FolderOpen },
+];
+
+const SISWA_MENU_ITEMS: Array<{
+  key: MenuKey;
+  label: string;
+  icon: React.ComponentType<{ className?: string }>;
+}> = [
   { key: 'surat-tugas-siswa', label: 'Surat Tugas Siswa', icon: Users },
   { key: 'surat-keterangan-siswa', label: 'Surat Keterangan Siswa', icon: GraduationCap },
-  { key: 'surat-kuasa', label: 'Surat Kuasa', icon: FileSignature },
 ];
 
 export function App() {
@@ -54,6 +69,7 @@ export function App() {
 
   const [state, setState] = useState<AppState>(INITIAL_STATE);
   const [activeMenu, setActiveMenu] = useState<MenuKey>('home');
+  const [openDropdown, setOpenDropdown] = useState<'guru' | 'siswa' | null>(null);
   const [editMode, setEditMode] = useState<boolean>(true);
   const [saving, setSaving] = useState<boolean>(false);
   const [saveNotice, setSaveNotice] = useState<string | null>(null);
@@ -70,6 +86,17 @@ export function App() {
   }>({ open: false, tab: 'holidays' });
 
   const skipFirstSave = useRef(true);
+  const navRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const onDocClick = (e: MouseEvent) => {
+      if (navRef.current && !navRef.current.contains(e.target as Node)) {
+        setOpenDropdown(null);
+      }
+    };
+    document.addEventListener('mousedown', onDocClick);
+    return () => document.removeEventListener('mousedown', onDocClick);
+  }, []);
 
   useEffect(() => {
     fetch('/api/auth/status')
@@ -305,15 +332,36 @@ export function App() {
     setState((prev) => ({ ...prev, settings: next }));
   };
 
+  const handleAddEmployeeFile = (item: EmployeeFileItem) => {
+    setState((prev) => ({
+      ...prev,
+      employeeFiles: [item, ...(prev.employeeFiles || [])],
+    }));
+  };
+
+  const handleDeleteEmployeeFile = (id: string) => {
+    setState((prev) => ({
+      ...prev,
+      employeeFiles: (prev.employeeFiles || []).filter((f) => f.id !== id),
+    }));
+  };
+
+  const isGuruActive = GURU_MENU_ITEMS.some((i) => i.key === activeMenu);
+  const isSiswaActive = SISWA_MENU_ITEMS.some((i) => i.key === activeMenu);
+
+  const navigateTo = (key: MenuKey) => {
+    setActiveMenu(key);
+    setOpenDropdown(null);
+  };
+
   return (
     <div className="min-h-screen bg-slate-100 flex flex-col">
-      {/* Top Navbar */}
       <header className="bg-white border-b border-slate-200 sticky top-0 z-30 shadow-2xs no-print">
-        <div className="max-w-[1440px] mx-auto px-4">
+        <div ref={navRef} className="max-w-[1440px] mx-auto px-4">
           <div className="flex items-center justify-between h-14 gap-3">
             <button
               type="button"
-              onClick={() => setActiveMenu('home')}
+              onClick={() => navigateTo('home')}
               className="flex items-center gap-2.5 text-left cursor-pointer"
             >
               <img
@@ -331,15 +379,108 @@ export function App() {
               </div>
             </button>
 
+            {/* Primary Navigation: Home, 1. DATA GURU & PEGAWAI, 2. DATA SISWA */}
+            <nav className="hidden md:flex items-center gap-1.5">
+              <button
+                type="button"
+                onClick={() => navigateTo('home')}
+                className={`px-3.5 py-2 rounded-xl text-xs font-bold transition flex items-center gap-1.5 cursor-pointer ${
+                  activeMenu === 'home'
+                    ? 'bg-emerald-700 text-white shadow-xs'
+                    : 'text-slate-700 hover:bg-slate-100'
+                }`}
+              >
+                <Home className="w-4 h-4" />
+                <span>Home</span>
+              </button>
+
+              <div className="relative">
+                <button
+                  type="button"
+                  onClick={() => setOpenDropdown(openDropdown === 'guru' ? null : 'guru')}
+                  className={`px-3.5 py-2 rounded-xl text-xs font-bold transition flex items-center gap-1.5 cursor-pointer ${
+                    isGuruActive
+                      ? 'bg-emerald-700 text-white shadow-xs'
+                      : 'text-slate-700 hover:bg-slate-100'
+                  }`}
+                >
+                  <Users className="w-4 h-4" />
+                  <span>DATA GURU &amp; PEGAWAI</span>
+                  <ChevronDown className="w-3.5 h-3.5" />
+                </button>
+                {openDropdown === 'guru' && (
+                  <div className="absolute left-0 mt-1.5 w-72 bg-white rounded-2xl shadow-xl border border-slate-200 py-1.5 z-50">
+                    {GURU_MENU_ITEMS.map((item) => {
+                      const Icon = item.icon;
+                      const active = activeMenu === item.key;
+                      return (
+                        <button
+                          key={item.key}
+                          type="button"
+                          onClick={() => navigateTo(item.key)}
+                          className={`w-full text-left px-4 py-2.5 text-xs font-semibold flex items-center gap-2.5 transition cursor-pointer ${
+                            active
+                              ? 'bg-emerald-50 text-emerald-800'
+                              : 'text-slate-700 hover:bg-slate-50'
+                          }`}
+                        >
+                          <Icon className="w-4 h-4 shrink-0 text-emerald-700" />
+                          <span>{item.label}</span>
+                        </button>
+                      );
+                    })}
+                  </div>
+                )}
+              </div>
+
+              <div className="relative">
+                <button
+                  type="button"
+                  onClick={() => setOpenDropdown(openDropdown === 'siswa' ? null : 'siswa')}
+                  className={`px-3.5 py-2 rounded-xl text-xs font-bold transition flex items-center gap-1.5 cursor-pointer ${
+                    isSiswaActive
+                      ? 'bg-emerald-700 text-white shadow-xs'
+                      : 'text-slate-700 hover:bg-slate-100'
+                  }`}
+                >
+                  <GraduationCap className="w-4 h-4" />
+                  <span>DATA SISWA</span>
+                  <ChevronDown className="w-3.5 h-3.5" />
+                </button>
+                {openDropdown === 'siswa' && (
+                  <div className="absolute left-0 mt-1.5 w-60 bg-white rounded-2xl shadow-xl border border-slate-200 py-1.5 z-50">
+                    {SISWA_MENU_ITEMS.map((item) => {
+                      const Icon = item.icon;
+                      const active = activeMenu === item.key;
+                      return (
+                        <button
+                          key={item.key}
+                          type="button"
+                          onClick={() => navigateTo(item.key)}
+                          className={`w-full text-left px-4 py-2.5 text-xs font-semibold flex items-center gap-2.5 transition cursor-pointer ${
+                            active
+                              ? 'bg-emerald-50 text-emerald-800'
+                              : 'text-slate-700 hover:bg-slate-50'
+                          }`}
+                        >
+                          <Icon className="w-4 h-4 shrink-0 text-emerald-700" />
+                          <span>{item.label}</span>
+                        </button>
+                      );
+                    })}
+                  </div>
+                )}
+              </div>
+            </nav>
+
             <div className="flex items-center gap-2">
               {saveNotice && (
-                <span className="hidden md:inline-flex items-center gap-1 text-xs font-medium text-emerald-700 bg-emerald-50 px-2.5 py-1 rounded-full">
+                <span className="hidden lg:inline-flex items-center gap-1 text-xs font-medium text-emerald-700 bg-emerald-50 px-2.5 py-1 rounded-full">
                   <CheckCircle2 className="w-3.5 h-3.5" />
                   {saveNotice}
                 </span>
               )}
 
-              {/* Edit Mode Toggle (di sebelah kiri tombol Save) */}
               <button
                 type="button"
                 onClick={() => setEditMode((v) => !v)}
@@ -354,7 +495,6 @@ export function App() {
                 <span>{editMode ? 'Edit: ON' : 'Edit'}</span>
               </button>
 
-              {/* Tombol Save (di bagian kanan atas) */}
               <button
                 type="button"
                 disabled={saving}
@@ -372,39 +512,42 @@ export function App() {
                 className="px-3 py-1.5 text-xs font-semibold text-slate-700 hover:text-rose-700 hover:bg-rose-50 border border-slate-200 rounded-lg flex items-center gap-1.5 cursor-pointer"
               >
                 <LogOut className="w-3.5 h-3.5" />
-                Keluar
+                <span className="hidden sm:inline">Keluar</span>
               </button>
             </div>
           </div>
 
-          {/* Menu Bar */}
-          <nav className="flex items-center gap-1 overflow-x-auto pb-2 pt-0.5">
-            {NAV_ITEMS.map((item) => {
-              const Icon = item.icon;
-              const isActive = activeMenu === item.key;
-              return (
-                <button
-                  key={item.key}
-                  type="button"
-                  onClick={() => setActiveMenu(item.key)}
-                  className={`shrink-0 px-3 py-1.5 rounded-lg text-xs font-semibold transition flex items-center gap-1.5 cursor-pointer ${
-                    isActive
-                      ? 'bg-emerald-700 text-white shadow-xs'
-                      : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900'
-                  }`}
-                >
-                  <Icon className="w-3.5 h-3.5" />
-                  <span>{item.label}</span>
-                </button>
-              );
-            })}
-          </nav>
+          {/* Mobile quick nav */}
+          <div className="flex md:hidden items-center gap-1.5 overflow-x-auto pb-2">
+            <button
+              type="button"
+              onClick={() => navigateTo('home')}
+              className={`shrink-0 px-2.5 py-1 rounded-lg text-xs font-semibold ${
+                activeMenu === 'home' ? 'bg-emerald-700 text-white' : 'bg-slate-100 text-slate-700'
+              }`}
+            >
+              Home
+            </button>
+            {[...GURU_MENU_ITEMS, ...SISWA_MENU_ITEMS].map((item) => (
+              <button
+                key={item.key}
+                type="button"
+                onClick={() => navigateTo(item.key)}
+                className={`shrink-0 px-2.5 py-1 rounded-lg text-xs font-semibold ${
+                  activeMenu === item.key
+                    ? 'bg-emerald-700 text-white'
+                    : 'bg-slate-100 text-slate-700'
+                }`}
+              >
+                {item.label}
+              </button>
+            ))}
+          </div>
         </div>
       </header>
 
-      {/* Main Content */}
       <main className="flex-1">
-        {activeMenu === 'home' && <HomeView state={state} onNavigate={setActiveMenu} />}
+        {activeMenu === 'home' && <HomeView state={state} onNavigate={navigateTo} />}
 
         {activeMenu === 'daftar-hadir' && (
           <AttendanceModule
@@ -435,9 +578,21 @@ export function App() {
           />
         )}
 
+        {activeMenu === 'file-guru' && (
+          <FileGuruModule
+            categories={state.categories}
+            eventEmployees={state.eventAttendance.employees}
+            files={state.employeeFiles || []}
+            editMode={editMode}
+            onAddFile={handleAddEmployeeFile}
+            onDeleteFile={handleDeleteEmployeeFile}
+          />
+        )}
+
         {activeMenu !== 'home' &&
           activeMenu !== 'daftar-hadir' &&
-          activeMenu !== 'daftar-hari-guru' && (
+          activeMenu !== 'daftar-hari-guru' &&
+          activeMenu !== 'file-guru' && (
             <LettersModule
               menu={activeMenu}
               settings={state.settings}
@@ -447,7 +602,6 @@ export function App() {
           )}
       </main>
 
-      {/* Modals */}
       <EmployeeModal
         open={employeeModal.open}
         initial={employeeModal.editing}

@@ -66,6 +66,17 @@ export interface EventAttendanceConfig {
   employees: EventEmployee[];
 }
 
+export interface EmployeeFileItem {
+  id: string;
+  employeeKey: string;
+  employeeName: string;
+  fileName: string;
+  fileType: string;
+  fileSize: number;
+  uploadedAt: string;
+  dataUrl: string;
+}
+
 export interface AppState {
   schemaVersion?: number;
   settings: AppSettings;
@@ -74,6 +85,7 @@ export interface AppState {
   attendance: Record<string, DayAttendance>;
   recap: Record<string, RecapEntry>;
   eventAttendance: EventAttendanceConfig;
+  employeeFiles?: EmployeeFileItem[];
 }
 
 export type PeriodKey = '1-11' | '12-22' | '23-end';
@@ -83,10 +95,13 @@ export type MenuKey =
   | 'daftar-hadir'
   | 'daftar-hari-guru'
   | 'surat-keterangan-guru'
+  | 'surat-pengantar'
+  | 'sppd'
   | 'surat-tugas-guru'
+  | 'surat-kuasa'
+  | 'file-guru'
   | 'surat-tugas-siswa'
-  | 'surat-keterangan-siswa'
-  | 'surat-kuasa';
+  | 'surat-keterangan-siswa';
 
 export interface LetterBase {
   nomorSurat: string;
@@ -94,25 +109,72 @@ export interface LetterBase {
 }
 
 export interface SuratKeteranganGuruData extends LetterBase {
+  pejabatNama: string;
+  pejabatNip: string;
+  pejabatPangkat: string;
+  pejabatJabatan: string;
   nama: string;
   nip: string;
   pangkatGolongan: string;
   jabatan: string;
   unitKerja: string;
-  keperluan: string;
-  keteranganTambahan: string;
+  isiKeterangan: string;
+  boldBody?: boolean;
+  centerBody?: boolean;
 }
 
-export interface SuratTugasGuruData extends LetterBase {
-  dasarSurat: string;
+export interface AssignedTeacherItem {
+  id: string;
   nama: string;
   nip: string;
   pangkatGolongan: string;
   jabatan: string;
+}
+
+export interface SuratTugasGuruData extends LetterBase {
+  dasarSurat: string;
+  teachers: AssignedTeacherItem[];
+  unitKerja: string;
   tugas: string;
   hariTanggal: string;
-  waktu: string;
+  jam: string;
   tempat: string;
+  boldTugas?: boolean;
+  centerTugas?: boolean;
+}
+
+export interface SuratPengantarRow {
+  id: string;
+  uraian: string;
+  jumlah: string;
+  keterangan: string;
+}
+
+export interface SuratPengantarData extends LetterBase {
+  kepadaYth: string;
+  tujuanAlamat: string;
+  tujuanKota: string;
+  rows: SuratPengantarRow[];
+}
+
+export interface SppdData {
+  pejabatBerwenang: string;
+  namaPegawai: string;
+  pangkatGolongan: string;
+  jabatan: string;
+  tingkatPerjalanan: string;
+  maksudPerjalanan: string;
+  alatAngkut: string;
+  tempatBerangkat: string;
+  tempatTujuan: string;
+  lamanya: string;
+  tanggalBerangkat: string;
+  tanggalKembali: string;
+  pengikut: string;
+  instansi: string;
+  mataAnggaran: string;
+  keteranganLain: string;
+  tanggalDikeluarkan: string;
 }
 
 export interface StudentItem {

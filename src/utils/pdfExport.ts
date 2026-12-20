@@ -6,9 +6,11 @@ import {
   CategoryGroup,
   EventAttendanceConfig,
   PeriodKey,
+  SppdData,
   SuratKeteranganGuruData,
   SuratKeteranganSiswaData,
   SuratKuasaData,
+  SuratPengantarData,
   SuratTugasGuruData,
   SuratTugasSiswaData,
 } from '../types';
@@ -367,46 +369,49 @@ export async function exportSuratKeteranganGuruPdf(
   let y = await drawLetterHeader(doc, settings);
   y = drawLetterTitle(doc, y, 'SURAT KETERANGAN', data.nomorSurat);
 
-  const maxW = doc.internal.pageSize.getWidth() - 40;
+  const pageWidth = doc.internal.pageSize.getWidth();
+  const maxW = pageWidth - 40;
   doc.setFont('times', 'normal');
   doc.setFontSize(11);
-  const intro = doc.splitTextToSize(
-    `Yang bertanda tangan di bawah ini Kepala ${settings.schoolName}, Kabupaten Kediri, menerangkan dengan sesungguhnya bahwa:`,
-    maxW,
-  );
-  doc.text(intro, 20, y);
-  y += intro.length * 5.8 + 4;
+  doc.text('Yang bertanda tangan dibawah ini :', 20, y);
+  y += 6;
 
   y = drawKeyValueRows(doc, y, [
-    ['Nama', data.nama],
-    ['NIP', data.nip || '-'],
-    ['Pangkat / Golongan', data.pangkatGolongan || '-'],
+    ['Nama', data.pejabatNama],
+    ['N I P', data.pejabatNip],
+    ['Pangkat Gol. Ruang', data.pejabatPangkat],
+    ['Jabatan', data.pejabatJabatan],
+  ]);
+
+  doc.text('Dengan ini menerangkan bahwa :', 20, y);
+  y += 6;
+
+  y = drawKeyValueRows(doc, y, [
+    ['Nama / NIP', `${data.nama} / ${data.nip || '-'}`],
+    ['Pangkat / Gol. Ruang', data.pangkatGolongan || '-'],
     ['Jabatan', data.jabatan],
     ['Unit Kerja', data.unitKerja || settings.schoolName],
   ]);
 
-  const bodyText = doc.splitTextToSize(
-    `Adalah benar-benar Guru / Pegawai yang aktif bertugas di ${settings.schoolName}. Surat keterangan ini diberikan untuk keperluan: ${data.keperluan || '-'}.`,
-    maxW,
-  );
-  doc.text(bodyText, 20, y);
-  y += bodyText.length * 5.8 + 4;
-
-  if (data.keteranganTambahan.trim()) {
-    const extra = doc.splitTextToSize(data.keteranganTambahan, maxW);
-    doc.text(extra, 20, y);
-    y += extra.length * 5.8 + 4;
+  doc.setFont('times', data.boldBody ? 'bold' : 'normal');
+  const bodyLines = doc.splitTextToSize(data.isiKeterangan || '-', maxW);
+  if (data.centerBody) {
+    doc.text(bodyLines, pageWidth / 2, y, { align: 'center' });
+  } else {
+    doc.text(bodyLines, 20, y);
   }
+  y += bodyLines.length * 5.8 + 5;
 
+  doc.setFont('times', 'normal');
   const closing = doc.splitTextToSize(
-    'Demikian surat keterangan ini dibuat dengan sebenarnya agar dapat dipergunakan sebagaimana mestinya.',
+    'Demikian Surat Keterangan ini dibuat untuk dipergunakan sebagaimana mestinya.',
     maxW,
   );
   doc.text(closing, 20, y);
-  y += closing.length * 5.8 + 12;
+  y += closing.length * 5.8 + 10;
 
   drawPrincipalSignature(doc, y, settings, data.tanggalSurat);
-  doc.save(`Surat_Keterangan_Guru_${(data.nama || 'Guru').replace(/\s+/g, '_')}.pdf`);
+  doc.save(`Surat_Keterangan_${(data.nama || 'Guru').replace(/\s+/g, '_')}.pdf`);
 }
 
 export async function exportSuratTugasGuruPdf(
@@ -415,52 +420,273 @@ export async function exportSuratTugasGuruPdf(
 ) {
   const doc = new jsPDF({ orientation: 'portrait', unit: 'mm', format: 'a4' });
   let y = await drawLetterHeader(doc, settings);
-  y = drawLetterTitle(doc, y, 'SURAT TUGAS', data.nomorSurat);
+  y = drawLetterTitle(doc, y, 'SURAT PERINTAH TUGAS', data.nomorSurat);
 
-  const maxW = doc.internal.pageSize.getWidth() - 40;
+  const pageWidth = doc.internal.pageSize.getWidth();
+  const maxW = pageWidth - 40;
   doc.setFont('times', 'normal');
   doc.setFontSize(11);
 
   if (data.dasarSurat.trim()) {
-    const dasar = doc.splitTextToSize(`Dasar : ${data.dasarSurat}`, maxW);
-    doc.text(dasar, 20, y);
-    y += dasar.length * 5.8 + 5;
+    doc.text('Dasar :', 20, y);
+    y += 5.5;
+    const dasar = doc.splitTextToSize(data.dasarSurat, maxW - 10);
+    doc.text(dasar, 28, y);
+    y += dasar.length * 5.5 + 4;
   }
 
+  const intro = doc.splitTextToSize(
+    `Yang bertanda tangan di bawah ini Kepala ${settings.schoolName} Kabupaten Kediri, dengan ini memberi tugas kepada :`,
+    maxW,
+  );
+  doc.text(intro, 20, y);
+  y += intro.length * 5.5 + 4;
+
+  data.teachers.forEach((t) => {
+    y = drawKeyValueRows(doc, y, [
+      ['N a m a', t.nama],
+      ['N I P', t.nip || '-'],
+      ['Pangkat/Gol.Ruang', t.pangkatGolongan || '-'],
+      ['Jabatan', t.jabatan || '-'],
+    ]);
+  });
+
+  y = drawKeyValueRows(doc, y - 2, [['Unit kerja', data.unitKerja || settings.schoolName]]);
+
   doc.setFont('times', 'bold');
-  doc.text('MENUGASKAN :', doc.internal.pageSize.getWidth() / 2, y, { align: 'center' });
-  y += 8;
+  doc.text('U n t u k :', 20, y);
+  y += 6;
+
+  doc.setFont('times', data.boldTugas ? 'bold' : 'normal');
+  const tugasLines = doc.splitTextToSize(`1. ${data.tugas || '-'}`, maxW - 6);
+  if (data.centerTugas) {
+    doc.text(tugasLines, pageWidth / 2, y, { align: 'center' });
+  } else {
+    doc.text(tugasLines, 24, y);
+  }
+  y += tugasLines.length * 5.5 + 2;
 
   doc.setFont('times', 'normal');
-  doc.text('Kepada :', 20, y);
-  y += 6;
+  y = drawKeyValueRows(
+    doc,
+    y,
+    [
+      ['Hari / Tanggal', data.hariTanggal],
+      ['Jam', data.jam],
+      ['Tempat', data.tempat],
+    ],
+    28,
+    68,
+    72,
+  );
 
-  y = drawKeyValueRows(doc, y, [
-    ['Nama', data.nama],
-    ['NIP', data.nip || '-'],
-    ['Pangkat / Golongan', data.pangkatGolongan || '-'],
-    ['Jabatan', data.jabatan],
-  ]);
-
-  doc.text('Untuk melaksanakan tugas sebagai berikut :', 20, y);
-  y += 6;
-
-  y = drawKeyValueRows(doc, y, [
-    ['Tugas / Kegiatan', data.tugas],
-    ['Hari / Tanggal', data.hariTanggal],
-    ['Waktu', data.waktu],
-    ['Tempat', data.tempat],
-  ]);
+  doc.text('2. Melaksanakan tugas ini dengan penuh tanggung jawab', 24, y);
+  y += 5.5;
+  doc.text('3. Melaporkan Hasil Kegiatan', 24, y);
+  y += 8;
 
   const closing = doc.splitTextToSize(
-    'Demikian surat tugas ini dibuat untuk dilaksanakan dengan penuh tanggung jawab dan melaporkan hasilnya setelah selesai melaksanakan tugas.',
+    'Demikian Surat Tugas ini dibuat untuk dilaksanakan dan dipergunakan sebagaimana mestinya. Apabila dikemudian hari terdapat kekeliruan dalam Surat ini, akan diadakan perbaikan.',
     maxW,
   );
   doc.text(closing, 20, y);
-  y += closing.length * 5.8 + 10;
+  y += closing.length * 5.5 + 8;
 
   drawPrincipalSignature(doc, y, settings, data.tanggalSurat);
-  doc.save(`Surat_Tugas_Guru_${(data.nama || 'Guru').replace(/\s+/g, '_')}.pdf`);
+  doc.save(`Surat_Tugas_${(data.teachers[0]?.nama || 'Guru').replace(/\s+/g, '_')}.pdf`);
+}
+
+export async function exportSuratPengantarPdf(
+  data: SuratPengantarData,
+  settings: AppSettings,
+) {
+  const doc = new jsPDF({ orientation: 'portrait', unit: 'mm', format: 'a4' });
+  let y = await drawLetterHeader(doc, settings);
+  const pageWidth = doc.internal.pageSize.getWidth();
+
+  doc.setFont('times', 'normal');
+  doc.setFontSize(11);
+  doc.text(`${settings.city}, ${formatIndoDate(data.tanggalSurat)}`, pageWidth - 78, y);
+  y += 6;
+
+  doc.text('Kepada :', 115, y);
+  y += 5.5;
+  doc.text(`Yth. ${data.kepadaYth}`, 115, y);
+  y += 5.5;
+  if (data.tujuanAlamat) {
+    const addr = doc.splitTextToSize(data.tujuanAlamat, 75);
+    doc.text(addr, 115, y);
+    y += addr.length * 5.5;
+  }
+  doc.text('Di -', 115, y);
+  y += 5.5;
+  doc.text(`      ${data.tujuanKota}`, 115, y);
+  y += 10;
+
+  y = drawLetterTitle(doc, y, 'S U R A T - P E N G A N T A R', data.nomorSurat);
+
+  autoTable(doc, {
+    startY: y,
+    head: [['No.', 'URAIAN', 'JUMLAH', 'KETERANGAN']],
+    body: data.rows.map((r, idx) => [`${idx + 1}.`, r.uraian || '-', r.jumlah || '-', r.keterangan || '-']),
+    theme: 'grid',
+    margin: { left: 18, right: 18 },
+    styles: {
+      font: 'times',
+      fontSize: 10.5,
+      textColor: [15, 23, 42],
+      lineColor: [30, 41, 59],
+      lineWidth: 0.25,
+      valign: 'top',
+    },
+    headStyles: {
+      fillColor: [241, 245, 249],
+      textColor: [15, 23, 42],
+      fontStyle: 'bold',
+      halign: 'center',
+    },
+    columnStyles: {
+      0: { cellWidth: 12, halign: 'center' },
+      2: { cellWidth: 32, halign: 'center' },
+      3: { cellWidth: 42 },
+    },
+  });
+
+  y = ((doc as any).lastAutoTable?.finalY || y + 30) + 8;
+  doc.setFont('times', 'normal');
+  doc.setFontSize(11);
+  doc.text('Dikirim dengan hormat, Terimakasih.', 20, y);
+  y += 10;
+
+  doc.text('Diterima Tgl ____________________', 20, y);
+  doc.text('Mengetahui,', pageWidth - 78, y);
+  y += 5.5;
+  doc.text('Yang Menerima,', 20, y);
+  doc.text(settings.principalTitle, pageWidth - 78, y);
+
+  y += 22;
+  doc.text('_______________________', 20, y);
+  doc.setFont('times', 'bold');
+  doc.text(settings.principalName, pageWidth - 78, y);
+  doc.setFont('times', 'normal');
+  doc.text(settings.principalNip, pageWidth - 78, y + 5);
+
+  doc.save(`Surat_Pengantar_${data.tanggalSurat || 'dokumen'}.pdf`);
+}
+
+export async function exportSppdPdf(data: SppdData, settings: AppSettings) {
+  const doc = new jsPDF({ orientation: 'portrait', unit: 'mm', format: 'a4' });
+  let y = await drawLetterHeader(doc, settings);
+  const pageWidth = doc.internal.pageSize.getWidth();
+
+  doc.setFont('times', 'bold');
+  doc.setFontSize(13);
+  doc.text('SURAT PERINTAH PERJALANAN DINAS', pageWidth / 2, y, { align: 'center' });
+  y += 6;
+
+  autoTable(doc, {
+    startY: y,
+    body: [
+      ['1.', 'Pejabat yang berwenang memberi perintah', data.pejabatBerwenang],
+      ['2.', 'Nama Pegawai yang diperintah', data.namaPegawai],
+      [
+        '3.',
+        'a. Pangkat dan Golongan\nb. Jabatan\nc. Tingkat menurut peraturan perjalanan dinas',
+        `a. ${data.pangkatGolongan}\nb. ${data.jabatan}\nc. ${data.tingkatPerjalanan || '-'}`,
+      ],
+      ['4.', 'Maksud Perjalanan Dinas', data.maksudPerjalanan],
+      ['5.', 'Alat angkut yang dipergunakan', data.alatAngkut],
+      ['6.', 'a. Tempat berangkat\nb. Tempat Tujuan', `a. ${data.tempatBerangkat}\nb. ${data.tempatTujuan}`],
+      [
+        '7.',
+        'a. Lamanya perjalanan dinas\nb. Tanggal berangkat\nc. Tanggal harus kembali / Tiba di tempat baru *)',
+        `a. ${data.lamanya}\nb. ${data.tanggalBerangkat}\nc. ${data.tanggalKembali}`,
+      ],
+      ['8.', 'Pengikut', data.pengikut || '-'],
+      [
+        '9.',
+        'Pembebanan anggaran :\na. Instansi\nb. Fungsi/Sub Fungsi/Program/Kegiatan/MAK',
+        `\na. ${data.instansi || '-'}\nb. ${data.mataAnggaran || '-'}`,
+      ],
+      ['10.', 'Keterangan lain-lain', data.keteranganLain || '-'],
+    ],
+    theme: 'grid',
+    margin: { left: 16, right: 16 },
+    styles: {
+      font: 'times',
+      fontSize: 9.5,
+      cellPadding: 2,
+      textColor: [15, 23, 42],
+      lineColor: [30, 41, 59],
+      lineWidth: 0.25,
+      valign: 'top',
+    },
+    columnStyles: {
+      0: { cellWidth: 10, halign: 'center' },
+      1: { cellWidth: 78 },
+    },
+  });
+
+  y = ((doc as any).lastAutoTable?.finalY || 210) + 4;
+  doc.setFont('times', 'italic');
+  doc.setFontSize(8.5);
+  doc.text('*) Coret yang tidak perlu', 16, y);
+  y += 6;
+
+  drawPrincipalSignature(doc, y, settings, data.tanggalDikeluarkan);
+
+  // Page 2: SPPD Back Sheet
+  doc.addPage('a4', 'portrait');
+  autoTable(doc, {
+    startY: 16,
+    body: [
+      [
+        '',
+        `I. Berangkat dari : ${data.tempatBerangkat}\n   Pada tanggal : ${data.tanggalBerangkat}\n   Ke : ${data.tempatTujuan}`,
+      ],
+      [
+        `II. Tiba di : ${data.tempatTujuan}\n    Pada Tanggal : ${data.tanggalBerangkat}\n    Kepala :\n\n\n    ..............................\n    NIP.`,
+        `Berangkat dari : ${data.tempatTujuan}\nKe : ${data.tempatBerangkat}\nPada tanggal : ${data.tanggalKembali}\nKepala :\n\n\n..............................\nNIP.`,
+      ],
+      [
+        `III. Tiba di :\n     Pada Tanggal :\n     Kepala :\n\n\n     ..............................\n     NIP.`,
+        `Berangkat dari :\nKe :\nPada tanggal :\nKepala :\n\n\n..............................\nNIP.`,
+      ],
+      [
+        `IV. Tiba di :\n    Pada Tanggal :\n    Kepala :\n\n\n    ..............................\n    NIP.`,
+        `Berangkat dari :\nKe :\nPada tanggal :\nKepala :\n\n\n..............................\nNIP.`,
+      ],
+      [
+        `V. Tiba Kembali di : ${data.tempatBerangkat}\n   Pada tanggal : ${data.tanggalKembali}`,
+        `Telah diperiksa dengan keterangan bahwa perjalanan tersebut benar-benar dilakukan atas perintahnya dan semata-mata kepentingan jabatan dalam waktu yang sesingkat-singkatnya.\n\n${settings.principalTitle}\n\n\n${settings.principalName}\n${settings.principalNip}`,
+      ],
+      [{ content: 'VI. Catatan lain-lain :', colSpan: 2 }],
+      [
+        {
+          content:
+            'VII. Perhatian :\nPejabat yang berwenang menerbitkan SPPD, Pegawai yang melakukan Perjalanan Dinas, Para pejabat yang mengesahkan tanggal berangkat/tiba serta bendaharawan bertanggungjawab berdasarkan peraturan-peraturan Keuangan Negara, apabila Negara menderita rugi akibat kesalahan, kelalaian dan kealpaannya.',
+          colSpan: 2,
+        },
+      ],
+    ],
+    theme: 'grid',
+    margin: { left: 16, right: 16 },
+    styles: {
+      font: 'times',
+      fontSize: 9,
+      cellPadding: 3,
+      textColor: [15, 23, 42],
+      lineColor: [30, 41, 59],
+      lineWidth: 0.25,
+      valign: 'top',
+    },
+    columnStyles: {
+      0: { cellWidth: 88 },
+      1: { cellWidth: 90 },
+    },
+  });
+
+  doc.save(`SPPD_${(data.namaPegawai || 'Pegawai').replace(/\s+/g, '_')}.pdf`);
 }
 
 export async function exportSuratTugasSiswaPdf(
