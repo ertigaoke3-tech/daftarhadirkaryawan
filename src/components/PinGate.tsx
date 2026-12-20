@@ -41,7 +41,7 @@ export const PinGate: React.FC<PinGateProps> = ({ onSuccess }) => {
   };
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-slate-900 via-slate-800 to-emerald-950 p-4">
+    <div className="min-h-screen relative flex items-center justify-center bg-gradient-to-br from-slate-900 via-slate-800 to-emerald-950 p-4 pb-12">
       <div className="w-full max-w-md bg-white rounded-2xl shadow-2xl border border-slate-200 overflow-hidden">
         <div className="bg-gradient-to-b from-emerald-700 to-emerald-800 px-6 py-7 text-white text-center">
           <div className="mx-auto w-24 h-24 rounded-full bg-white p-1.5 shadow-lg mb-3 flex items-center justify-center overflow-hidden">
@@ -125,6 +125,10 @@ export const PinGate: React.FC<PinGateProps> = ({ onSuccess }) => {
           </button>
         </form>
       </div>
+
+      <p className="absolute bottom-4 right-5 text-xs font-semibold text-emerald-100/80 tracking-wide">
+        Created By Yafi Reyhan
+      </p>
     </div>
   );
 };

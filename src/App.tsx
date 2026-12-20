@@ -17,6 +17,8 @@ import {
   Plane,
   FolderOpen,
   FileSpreadsheet,
+  Menu,
+  X,
 } from 'lucide-react';
 import { INITIAL_STATE } from './data/initialData';
 import {
@@ -78,6 +80,8 @@ export function App() {
   const [state, setState] = useState<AppState>(INITIAL_STATE);
   const [activeMenu, setActiveMenu] = useState<MenuKey>('home');
   const [openDropdown, setOpenDropdown] = useState<'guru' | 'siswa' | null>(null);
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [mobileSection, setMobileSection] = useState<'guru' | 'siswa' | null>('guru');
   const [editMode, setEditMode] = useState<boolean>(true);
   const [saving, setSaving] = useState<boolean>(false);
   const [saveNotice, setSaveNotice] = useState<string | null>(null);
@@ -412,6 +416,7 @@ export function App() {
   const navigateTo = (key: MenuKey) => {
     setActiveMenu(key);
     setOpenDropdown(null);
+    setMobileMenuOpen(false);
   };
 
   return (
@@ -533,7 +538,7 @@ export function App() {
               </div>
             </nav>
 
-            <div className="flex items-center gap-2">
+            <div className="flex items-center gap-1.5 sm:gap-2">
               {saveNotice && (
                 <span className="hidden lg:inline-flex items-center gap-1 text-xs font-medium text-emerald-700 bg-emerald-50 px-2.5 py-1 rounded-full">
                   <CheckCircle2 className="w-3.5 h-3.5" />
@@ -544,7 +549,7 @@ export function App() {
               <button
                 type="button"
                 onClick={() => setEditMode((v) => !v)}
-                className={`px-3 py-1.5 text-xs font-semibold rounded-lg border flex items-center gap-1.5 transition cursor-pointer ${
+                className={`px-2.5 sm:px-3 py-1.5 text-xs font-semibold rounded-lg border flex items-center gap-1 transition cursor-pointer ${
                   editMode
                     ? 'bg-amber-50 text-amber-800 border-amber-300 hover:bg-amber-100'
                     : 'bg-slate-100 text-slate-700 border-slate-200 hover:bg-slate-200'
@@ -552,56 +557,148 @@ export function App() {
                 title="Aktifkan/nonaktifkan mode edit file"
               >
                 <Pencil className="w-3.5 h-3.5" />
-                <span>{editMode ? 'Edit: ON' : 'Edit'}</span>
+                <span className="hidden sm:inline">{editMode ? 'Edit: ON' : 'Edit'}</span>
               </button>
 
               <button
                 type="button"
                 disabled={saving}
                 onClick={handleManualSave}
-                className="px-3.5 py-1.5 text-xs font-semibold text-white bg-emerald-700 hover:bg-emerald-800 disabled:opacity-60 rounded-lg flex items-center gap-1.5 shadow-xs transition cursor-pointer"
+                className="px-2.5 sm:px-3.5 py-1.5 text-xs font-semibold text-white bg-emerald-700 hover:bg-emerald-800 disabled:opacity-60 rounded-lg flex items-center gap-1 shadow-xs transition cursor-pointer"
                 title="Simpan semua perubahan"
               >
                 <Save className="w-3.5 h-3.5" />
-                <span>{saving ? 'Menyimpan...' : 'Save'}</span>
+                <span>{saving ? '...' : 'Save'}</span>
               </button>
 
               <button
                 type="button"
                 onClick={handleLogout}
-                className="px-3 py-1.5 text-xs font-semibold text-slate-700 hover:text-rose-700 hover:bg-rose-50 border border-slate-200 rounded-lg flex items-center gap-1.5 cursor-pointer"
+                className="px-2.5 sm:px-3 py-1.5 text-xs font-semibold text-slate-700 hover:text-rose-700 hover:bg-rose-50 border border-slate-200 rounded-lg flex items-center gap-1 cursor-pointer"
               >
                 <LogOut className="w-3.5 h-3.5" />
                 <span className="hidden sm:inline">Keluar</span>
               </button>
+
+              <button
+                type="button"
+                onClick={() => setMobileMenuOpen((v) => !v)}
+                className="md:hidden p-2 rounded-lg text-slate-700 hover:bg-slate-100 border border-slate-200 transition cursor-pointer"
+                aria-label="Toggle menu navigasi"
+              >
+                {mobileMenuOpen ? <X className="w-4 h-4" /> : <Menu className="w-4 h-4" />}
+              </button>
             </div>
           </div>
 
-          {/* Mobile quick nav */}
-          <div className="flex md:hidden items-center gap-1.5 overflow-x-auto pb-2">
-            <button
-              type="button"
-              onClick={() => navigateTo('home')}
-              className={`shrink-0 px-2.5 py-1 rounded-lg text-xs font-semibold ${
-                activeMenu === 'home' ? 'bg-emerald-700 text-white' : 'bg-slate-100 text-slate-700'
-              }`}
-            >
-              Home
-            </button>
-            {[...GURU_MENU_ITEMS, ...SISWA_MENU_ITEMS].map((item) => (
+          {/* Smooth Mobile Accordion Navigation */}
+          <div
+            className={`md:hidden overflow-hidden transition-all duration-300 ease-in-out ${
+              mobileMenuOpen ? 'max-h-[75vh] opacity-100 pb-3 pt-1' : 'max-h-0 opacity-0'
+            }`}
+          >
+            <div className="space-y-2 border-t border-slate-100 pt-2 overflow-y-auto max-h-[70vh]">
               <button
-                key={item.key}
                 type="button"
-                onClick={() => navigateTo(item.key)}
-                className={`shrink-0 px-2.5 py-1 rounded-lg text-xs font-semibold ${
-                  activeMenu === item.key
+                onClick={() => navigateTo('home')}
+                className={`w-full text-left px-3 py-2.5 rounded-xl text-xs font-bold flex items-center gap-2 transition ${
+                  activeMenu === 'home'
                     ? 'bg-emerald-700 text-white'
-                    : 'bg-slate-100 text-slate-700'
+                    : 'bg-slate-50 text-slate-700 hover:bg-slate-100'
                 }`}
               >
-                {item.label}
+                <Home className="w-4 h-4" />
+                <span>Home</span>
               </button>
-            ))}
+
+              <div className="rounded-xl border border-slate-200 overflow-hidden bg-white">
+                <button
+                  type="button"
+                  onClick={() => setMobileSection(mobileSection === 'guru' ? null : 'guru')}
+                  className="w-full px-3 py-2.5 text-xs font-bold text-slate-800 bg-slate-50 flex items-center justify-between"
+                >
+                  <span className="flex items-center gap-2">
+                    <Users className="w-4 h-4 text-emerald-700" />
+                    DATA GURU &amp; PEGAWAI
+                  </span>
+                  <ChevronDown
+                    className={`w-4 h-4 transition-transform duration-200 ${
+                      mobileSection === 'guru' ? 'rotate-180' : ''
+                    }`}
+                  />
+                </button>
+                <div
+                  className={`transition-all duration-200 ease-in-out overflow-hidden ${
+                    mobileSection === 'guru' ? 'max-h-96 opacity-100' : 'max-h-0 opacity-0'
+                  }`}
+                >
+                  <div className="divide-y divide-slate-100">
+                    {GURU_MENU_ITEMS.map((item) => {
+                      const Icon = item.icon;
+                      return (
+                        <button
+                          key={item.key}
+                          type="button"
+                          onClick={() => navigateTo(item.key)}
+                          className={`w-full text-left px-4 py-2.5 text-xs font-semibold flex items-center gap-2.5 ${
+                            activeMenu === item.key
+                              ? 'bg-emerald-50 text-emerald-800'
+                              : 'text-slate-700 hover:bg-slate-50'
+                          }`}
+                        >
+                          <Icon className="w-4 h-4 text-emerald-700 shrink-0" />
+                          <span>{item.label}</span>
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
+              </div>
+
+              <div className="rounded-xl border border-slate-200 overflow-hidden bg-white">
+                <button
+                  type="button"
+                  onClick={() => setMobileSection(mobileSection === 'siswa' ? null : 'siswa')}
+                  className="w-full px-3 py-2.5 text-xs font-bold text-slate-800 bg-slate-50 flex items-center justify-between"
+                >
+                  <span className="flex items-center gap-2">
+                    <GraduationCap className="w-4 h-4 text-emerald-700" />
+                    DATA SISWA
+                  </span>
+                  <ChevronDown
+                    className={`w-4 h-4 transition-transform duration-200 ${
+                      mobileSection === 'siswa' ? 'rotate-180' : ''
+                    }`}
+                  />
+                </button>
+                <div
+                  className={`transition-all duration-200 ease-in-out overflow-hidden ${
+                    mobileSection === 'siswa' ? 'max-h-72 opacity-100' : 'max-h-0 opacity-0'
+                  }`}
+                >
+                  <div className="divide-y divide-slate-100">
+                    {SISWA_MENU_ITEMS.map((item) => {
+                      const Icon = item.icon;
+                      return (
+                        <button
+                          key={item.key}
+                          type="button"
+                          onClick={() => navigateTo(item.key)}
+                          className={`w-full text-left px-4 py-2.5 text-xs font-semibold flex items-center gap-2.5 ${
+                            activeMenu === item.key
+                              ? 'bg-emerald-50 text-emerald-800'
+                              : 'text-slate-700 hover:bg-slate-50'
+                          }`}
+                        >
+                          <Icon className="w-4 h-4 text-emerald-700 shrink-0" />
+                          <span>{item.label}</span>
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
+              </div>
+            </div>
           </div>
         </div>
       </header>

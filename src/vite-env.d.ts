@@ -32,6 +32,7 @@ declare module 'lucide-react' {
   export const LayoutGrid: LucideIcon;
   export const Lock: LucideIcon;
   export const LogOut: LucideIcon;
+  export const Menu: LucideIcon;
   export const Pencil: LucideIcon;
   export const Plane: LucideIcon;
   export const Plus: LucideIcon;
