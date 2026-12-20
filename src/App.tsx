@@ -39,6 +39,7 @@ import { LettersModule } from './components/LettersModule';
 import { EmployeeModal } from './components/EmployeeModal';
 import { SettingsModal } from './components/SettingsModal';
 import { sortEmployeesByGolongan } from './utils/rankSort';
+import { loadStateFromIndexedDb, saveStateToIndexedDb } from './utils/indexedDbStorage';
 
 const LOCAL_STORAGE_KEY = 'daftar_hadir_smpn4pare_v3';
 
@@ -138,6 +139,19 @@ export function App() {
         // Fallback to localStorage
       }
       try {
+        const idbState = await loadStateFromIndexedDb();
+        if (!cancelled && idbState && idbState.schemaVersion === 3) {
+          setState({
+            ...INITIAL_STATE,
+            ...idbState,
+            settings: { ...INITIAL_STATE.settings, ...(idbState.settings || {}) },
+          });
+          return;
+        }
+      } catch {
+        // Fallback to localStorage
+      }
+      try {
         const raw = localStorage.getItem(LOCAL_STORAGE_KEY);
         if (!cancelled && raw) {
           const parsed = JSON.parse(raw);
@@ -158,12 +172,33 @@ export function App() {
     };
   }, [authenticated]);
 
+  const persistState = async (targetState: AppState, noticeText = 'Tersimpan otomatis') => {
+    await saveStateToIndexedDb(targetState);
+    try {
+      localStorage.setItem(LOCAL_STORAGE_KEY, JSON.stringify(targetState));
+    } catch {
+      // Ignore localStorage 5MB quota errors; IndexedDB stores large files
+    }
+    try {
+      await fetch('/api/state', {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(targetState),
+      });
+    } catch {
+      // Offline / IndexedDB only
+    }
+    setSaveNotice(noticeText);
+    setTimeout(() => setSaveNotice(null), 2200);
+  };
+
   useEffect(() => {
     if (!authenticated) return;
     if (skipFirstSave.current) {
       skipFirstSave.current = false;
       return;
     }
+    saveStateToIndexedDb(state);
     try {
       localStorage.setItem(LOCAL_STORAGE_KEY, JSON.stringify(state));
     } catch {
@@ -181,7 +216,8 @@ export function App() {
           setTimeout(() => setSaveNotice(null), 1800);
         })
         .catch(() => {
-          // Offline / localStorage only
+          setSaveNotice('Tersimpan di browser');
+          setTimeout(() => setSaveNotice(null), 1800);
         });
     }, 400);
 
@@ -197,17 +233,7 @@ export function App() {
   const handleManualSave = async () => {
     setSaving(true);
     try {
-      localStorage.setItem(LOCAL_STORAGE_KEY, JSON.stringify(state));
-      await fetch('/api/state', {
-        method: 'PUT',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(state),
-      });
-      setSaveNotice('Berhasil disimpan!');
-      setTimeout(() => setSaveNotice(null), 2200);
-    } catch {
-      setSaveNotice('Tersimpan di browser');
-      setTimeout(() => setSaveNotice(null), 2200);
+      await persistState(state, 'Berhasil disimpan!');
     } finally {
       setSaving(false);
     }
@@ -357,19 +383,25 @@ export function App() {
           };
         });
       }
-      return {
+      const nextState: AppState = {
         ...prev,
         categories: nextCategories,
         employeeFiles: [item, ...(prev.employeeFiles || [])],
       };
+      void persistState(nextState, 'File otomatis tersimpan!');
+      return nextState;
     });
   };
 
   const handleDeleteEmployeeFile = (id: string) => {
-    setState((prev) => ({
-      ...prev,
-      employeeFiles: (prev.employeeFiles || []).filter((f) => f.id !== id),
-    }));
+    setState((prev) => {
+      const nextState: AppState = {
+        ...prev,
+        employeeFiles: (prev.employeeFiles || []).filter((f) => f.id !== id),
+      };
+      void persistState(nextState, 'Perubahan tersimpan!');
+      return nextState;
+    });
   };
 
   const isGuruActive = GURU_MENU_ITEMS.some((i) => i.key === activeMenu);
@@ -620,7 +652,11 @@ export function App() {
             database={state.studentDatabase}
             editMode={editMode}
             onUpdateDatabase={(next) =>
-              setState((prev) => ({ ...prev, studentDatabase: next }))
+              setState((prev) => {
+                const nextState = { ...prev, studentDatabase: next };
+                void persistState(nextState, 'Data siswa tersimpan otomatis!');
+                return nextState;
+              })
             }
           />
         )}
@@ -630,7 +666,13 @@ export function App() {
             years={state.yearlyStudents || []}
             settings={state.settings}
             editMode={editMode}
-            onChangeYears={(next) => setState((prev) => ({ ...prev, yearlyStudents: next }))}
+            onChangeYears={(next) =>
+              setState((prev) => {
+                const nextState = { ...prev, yearlyStudents: next };
+                void persistState(nextState, 'Data tahunan tersimpan otomatis!');
+                return nextState;
+              })
+            }
           />
         )}
 
