@@ -15,6 +15,7 @@ const SESSION_SECRET = process.env.SESSION_SECRET || 'daftar-hadir-default-secre
 const COOKIE_NAME = 'dh_session';
 const DATA_DIR = path.join(__dirname, 'data');
 const DATA_FILE = path.join(DATA_DIR, 'state.json');
+const FILES_DIR = path.join(DATA_DIR, 'files');
 const CLIENTS_FILE = path.join(DATA_DIR, 'clients.json');
 
 async function loadClientsLocal() {
@@ -223,6 +224,41 @@ app.put('/api/state', requireAuth, async (req, res) => {
     res.json({ ok: true, persisted: 'server' });
   } catch {
     res.json({ ok: true, persisted: 'client-only' });
+  }
+});
+
+app.get('/api/files/:id', requireAuth, async (req, res) => {
+  try {
+    const safeId = path.basename(req.params.id);
+    const raw = await fs.readFile(path.join(FILES_DIR, `${safeId}.json`), 'utf8');
+    res.type('application/json').send(raw);
+  } catch {
+    res.status(404).json({ error: 'File tidak ditemukan' });
+  }
+});
+
+app.put('/api/files/:id', requireAuth, async (req, res) => {
+  try {
+    const safeId = path.basename(req.params.id);
+    await fs.mkdir(FILES_DIR, { recursive: true });
+    await fs.writeFile(
+      path.join(FILES_DIR, `${safeId}.json`),
+      JSON.stringify(req.body),
+      'utf8',
+    );
+    res.json({ ok: true, persisted: 'server' });
+  } catch {
+    res.json({ ok: true, persisted: 'client-only' });
+  }
+});
+
+app.delete('/api/files/:id', requireAuth, async (req, res) => {
+  try {
+    const safeId = path.basename(req.params.id);
+    await fs.unlink(path.join(FILES_DIR, `${safeId}.json`)).catch(() => {});
+    res.json({ ok: true });
+  } catch {
+    res.json({ ok: true });
   }
 });
 

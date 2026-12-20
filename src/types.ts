@@ -141,6 +141,7 @@ export interface ArchiveFolder {
 
 export interface AppState {
   schemaVersion?: number;
+  updatedAt?: number;
   settings: AppSettings;
   holidays: Holiday[];
   categories: CategoryGroup[];

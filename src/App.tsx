@@ -46,6 +46,7 @@ import { EmployeeModal } from './components/EmployeeModal';
 import { SettingsModal } from './components/SettingsModal';
 import { sortEmployeesByGolongan } from './utils/rankSort';
 import { loadStateFromIndexedDb, saveStateToIndexedDb } from './utils/indexedDbStorage';
+import { buildSyncableStatePayload, deleteRemoteFile } from './utils/fileSync';
 
 const LOCAL_STORAGE_KEY = 'daftar_hadir_smpn4pare_v3';
 
@@ -105,6 +106,8 @@ export function App() {
   }>({ open: false, tab: 'holidays' });
 
   const skipFirstSave = useRef(true);
+  const skipRemoteSyncSave = useRef(false);
+  const lastUpdatedAtRef = useRef<number>(0);
   const navRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -153,6 +156,8 @@ export function App() {
         if (res.ok) {
           const json = await res.json();
           if (!cancelled && json.exists && json.data && json.data.schemaVersion === 3) {
+            lastUpdatedAtRef.current = json.data.updatedAt || 0;
+            skipRemoteSyncSave.current = true;
             setState({
               ...INITIAL_STATE,
               ...json.data,
@@ -199,9 +204,11 @@ export function App() {
   }, [authenticated]);
 
   const persistState = async (targetState: AppState, noticeText = 'Tersimpan otomatis') => {
-    await saveStateToIndexedDb(targetState);
+    const stamped: AppState = { ...targetState, updatedAt: Date.now() };
+    lastUpdatedAtRef.current = stamped.updatedAt!;
+    await saveStateToIndexedDb(stamped);
     try {
-      localStorage.setItem(LOCAL_STORAGE_KEY, JSON.stringify(targetState));
+      localStorage.setItem(LOCAL_STORAGE_KEY, JSON.stringify(buildSyncableStatePayload(stamped)));
     } catch {
       // Ignore localStorage 5MB quota errors; IndexedDB stores large files
     }
@@ -209,7 +216,7 @@ export function App() {
       await fetch('/api/state', {
         method: 'PUT',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(targetState),
+        body: JSON.stringify(buildSyncableStatePayload(stamped)),
       });
     } catch {
       // Offline / IndexedDB only
@@ -217,6 +224,42 @@ export function App() {
     setSaveNotice(noticeText);
     setTimeout(() => setSaveNotice(null), 2200);
   };
+
+  // Cross-device automatic sync on window focus & every 15 seconds
+  useEffect(() => {
+    if (!authenticated) return;
+    const syncFromRemote = async () => {
+      try {
+        const res = await fetch('/api/state');
+        if (!res.ok) return;
+        const json = await res.json();
+        if (
+          json.exists &&
+          json.data &&
+          json.data.schemaVersion === 3 &&
+          typeof json.data.updatedAt === 'number' &&
+          json.data.updatedAt > lastUpdatedAtRef.current
+        ) {
+          lastUpdatedAtRef.current = json.data.updatedAt;
+          skipRemoteSyncSave.current = true;
+          setState({
+            ...INITIAL_STATE,
+            ...json.data,
+            settings: { ...INITIAL_STATE.settings, ...(json.data.settings || {}) },
+          });
+        }
+      } catch {
+        // Ignore background sync errors
+      }
+    };
+
+    const interval = setInterval(syncFromRemote, 15000);
+    window.addEventListener('focus', syncFromRemote);
+    return () => {
+      clearInterval(interval);
+      window.removeEventListener('focus', syncFromRemote);
+    };
+  }, [authenticated]);
 
   useEffect(() => {
     if (!authenticated || userRole !== 'admin') return;
@@ -238,9 +281,17 @@ export function App() {
       skipFirstSave.current = false;
       return;
     }
-    saveStateToIndexedDb(state);
+    if (skipRemoteSyncSave.current) {
+      skipRemoteSyncSave.current = false;
+      saveStateToIndexedDb(state);
+      return;
+    }
+    const stamped: AppState = { ...state, updatedAt: Date.now() };
+    lastUpdatedAtRef.current = stamped.updatedAt!;
+    saveStateToIndexedDb(stamped);
+    const syncable = buildSyncableStatePayload(stamped);
     try {
-      localStorage.setItem(LOCAL_STORAGE_KEY, JSON.stringify(state));
+      localStorage.setItem(LOCAL_STORAGE_KEY, JSON.stringify(syncable));
     } catch {
       // Ignore storage quota errors
     }
@@ -249,7 +300,7 @@ export function App() {
       fetch('/api/state', {
         method: 'PUT',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(state),
+        body: JSON.stringify(syncable),
       })
         .then(() => {
           setSaveNotice('Tersimpan otomatis');
@@ -438,6 +489,7 @@ export function App() {
   };
 
   const handleDeleteEmployeeFile = (id: string) => {
+    void deleteRemoteFile(id);
     setState((prev) => {
       const nextState: AppState = {
         ...prev,

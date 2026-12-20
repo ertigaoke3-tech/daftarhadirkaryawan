@@ -2,6 +2,7 @@ import React, { useMemo, useState } from 'react';
 import { Award, Download, FileText, FolderOpen, Search, Trash2, Upload, User } from 'lucide-react';
 import { CategoryGroup, EmployeeFileItem, EventEmployee } from '../types';
 import { GOLONGAN_OPTIONS, isKpFileName, isKepalaSekolah } from '../utils/rankSort';
+import { downloadFileItem, uploadRemoteFile } from '../utils/fileSync';
 
 const MAX_FILES_LIMIT = 30;
 
@@ -156,12 +157,15 @@ export const FileGuruModule: React.FC<FileGuruModuleProps> = ({
         });
         const detectedKp = isKpUpload || isKpFileName(file.name);
         if (detectedKp) triggeredKp = true;
+        const id = `file-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`;
+        const fileType = file.type || 'application/octet-stream';
+        await uploadRemoteFile(id, file.name, fileType, dataUrl);
         newItems.push({
-          id: `file-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+          id,
           employeeKey: selectedPerson.key,
           employeeName: selectedPerson.nama,
           fileName: file.name,
-          fileType: file.type || 'application/octet-stream',
+          fileType,
           fileSize: file.size,
           uploadedAt: new Date().toLocaleDateString('id-ID'),
           dataUrl,
@@ -365,14 +369,21 @@ export const FileGuruModule: React.FC<FileGuruModuleProps> = ({
                         </div>
                       </div>
                       <div className="flex items-center gap-1.5 shrink-0">
-                        <a
-                          href={item.dataUrl}
-                          download={item.fileName}
-                          className="px-2.5 py-1.5 text-xs font-semibold text-sky-700 bg-sky-50 hover:bg-sky-100 rounded-lg flex items-center gap-1"
+                        <button
+                          type="button"
+                          onClick={async () => {
+                            const ok = await downloadFileItem(item.id, item.dataUrl, item.fileName);
+                            if (!ok) {
+                              setKpNotice(
+                                'File tidak ditemukan di server. Pastikan KV Binding APP_STATE terpasang di Cloudflare.',
+                              );
+                            }
+                          }}
+                          className="px-2.5 py-1.5 text-xs font-semibold text-sky-700 bg-sky-50 hover:bg-sky-100 rounded-lg flex items-center gap-1 cursor-pointer"
                         >
                           <Download className="w-3.5 h-3.5" />
                           Unduh
-                        </a>
+                        </button>
                         {editMode && (
                           <button
                             type="button"

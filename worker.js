@@ -7,6 +7,7 @@ import {
   onRequestPatch as authClientsPatch,
 } from './functions/api/auth/clients.js';
 import { onRequestGet as stateGet, onRequestPut as statePut } from './functions/api/state.js';
+import { handleFileRequest } from './functions/api/files/[id].js';
 
 export default {
   async fetch(request, env) {
@@ -32,6 +33,10 @@ export default {
     if (pathname === '/api/state') {
       if (request.method === 'GET') return stateGet({ request, env });
       if (request.method === 'PUT') return statePut({ request, env });
+    }
+    if (pathname.startsWith('/api/files/')) {
+      const id = decodeURIComponent(pathname.slice('/api/files/'.length));
+      return handleFileRequest({ request, env, id });
     }
 
     return env.ASSETS.fetch(request);
