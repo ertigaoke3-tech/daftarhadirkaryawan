@@ -2,11 +2,10 @@ import React, { useState } from 'react';
 import { User, Lock, Eye, EyeOff, ShieldCheck, AlertCircle } from 'lucide-react';
 
 interface PinGateProps {
-  usingDefaultCredentials: boolean;
   onSuccess: () => void;
 }
 
-export const PinGate: React.FC<PinGateProps> = ({ usingDefaultCredentials, onSuccess }) => {
+export const PinGate: React.FC<PinGateProps> = ({ onSuccess }) => {
   const [username, setUsername] = useState('');
   const [pin, setPin] = useState('');
   const [showPin, setShowPin] = useState(false);
@@ -124,15 +123,6 @@ export const PinGate: React.FC<PinGateProps> = ({ usingDefaultCredentials, onSuc
             <ShieldCheck className="w-5 h-5" />
             {loading ? 'Memverifikasi...' : 'Masuk ke Aplikasi'}
           </button>
-
-          {usingDefaultCredentials && (
-            <p className="text-xs text-amber-800 bg-amber-50 border border-amber-200 rounded-lg px-3 py-2 text-center">
-              Mode default: set <code className="font-mono font-semibold">ACCESS_USERNAME</code> &amp;{' '}
-              <code className="font-mono font-semibold">ACCESS_PIN</code> saat deploy (sementara:{' '}
-              <code className="font-mono font-bold">admin</code> /{' '}
-              <code className="font-mono font-bold">123456</code>).
-            </p>
-          )}
         </form>
       </div>
     </div>

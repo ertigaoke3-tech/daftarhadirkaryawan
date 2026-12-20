@@ -16,6 +16,7 @@ import {
   Send,
   Plane,
   FolderOpen,
+  FileSpreadsheet,
 } from 'lucide-react';
 import { INITIAL_STATE } from './data/initialData';
 import {
@@ -30,6 +31,7 @@ import {
 import { PinGate } from './components/PinGate';
 import { HomeView } from './components/HomeView';
 import { AttendanceModule } from './components/AttendanceModule';
+import { DataSiswaLengkapModule } from './components/DataSiswaLengkapModule';
 import { EventAttendanceModule } from './components/EventAttendanceModule';
 import { FileGuruModule } from './components/FileGuruModule';
 import { LettersModule } from './components/LettersModule';
@@ -58,6 +60,7 @@ const SISWA_MENU_ITEMS: Array<{
   label: string;
   icon: React.ComponentType<{ className?: string }>;
 }> = [
+  { key: 'data-siswa-lengkap', label: 'DATA SISWA LENGKAP', icon: FileSpreadsheet },
   { key: 'surat-tugas-siswa', label: 'Surat Tugas Siswa', icon: Users },
   { key: 'surat-keterangan-siswa', label: 'Surat Keterangan Siswa', icon: GraduationCap },
   { key: 'surat-keterangan-pip', label: 'Surat Keterangan PIP', icon: FileBadge },
@@ -67,7 +70,6 @@ const SISWA_MENU_ITEMS: Array<{
 export function App() {
   const [authChecked, setAuthChecked] = useState(false);
   const [authenticated, setAuthenticated] = useState(false);
-  const [usingDefaultCredentials, setUsingDefaultCredentials] = useState(false);
 
   const [state, setState] = useState<AppState>(INITIAL_STATE);
   const [activeMenu, setActiveMenu] = useState<MenuKey>('home');
@@ -105,7 +107,6 @@ export function App() {
       .then((r) => r.json())
       .then((d) => {
         setAuthenticated(Boolean(d.authenticated));
-        setUsingDefaultCredentials(Boolean(d.usingDefaultCredentials));
       })
       .catch(() => {
         setAuthenticated(false);
@@ -220,7 +221,6 @@ export function App() {
   if (!authenticated) {
     return (
       <PinGate
-        usingDefaultCredentials={usingDefaultCredentials}
         onSuccess={() => {
           skipFirstSave.current = true;
           setAuthenticated(true);
@@ -591,14 +591,26 @@ export function App() {
           />
         )}
 
+        {activeMenu === 'data-siswa-lengkap' && (
+          <DataSiswaLengkapModule
+            database={state.studentDatabase}
+            editMode={editMode}
+            onUpdateDatabase={(next) =>
+              setState((prev) => ({ ...prev, studentDatabase: next }))
+            }
+          />
+        )}
+
         {activeMenu !== 'home' &&
           activeMenu !== 'daftar-hadir' &&
           activeMenu !== 'daftar-hari-guru' &&
-          activeMenu !== 'file-guru' && (
+          activeMenu !== 'file-guru' &&
+          activeMenu !== 'data-siswa-lengkap' && (
             <LettersModule
               menu={activeMenu}
               settings={state.settings}
               categories={state.categories}
+              studentDatabase={state.studentDatabase}
               editMode={editMode}
               onUpdateSettings={handleUpdateSettings}
             />

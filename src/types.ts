@@ -78,6 +78,35 @@ export interface EmployeeFileItem {
   dataUrl: string;
 }
 
+export interface StudentRecord {
+  id: string;
+  nama: string;
+  nisn: string;
+  nomorInduk: string;
+  ttl: string;
+  jenisKelamin: string;
+  agama: string;
+  kelas: string;
+  namaOrangTua: string;
+  alamat: string;
+  sekolahAsal: string;
+  noKip: string;
+  nominal: string;
+  noRekening: string;
+  virtualAccount: string;
+  nomorPeserta: string;
+  tahunLulus: string;
+  rawColumns: Record<string, string>;
+}
+
+export interface StudentDatabaseState {
+  fileName: string;
+  sheetName: string;
+  uploadedAt: string;
+  headers: string[];
+  students: StudentRecord[];
+}
+
 export interface AppState {
   schemaVersion?: number;
   settings: AppSettings;
@@ -87,6 +116,7 @@ export interface AppState {
   recap: Record<string, RecapEntry>;
   eventAttendance: EventAttendanceConfig;
   employeeFiles?: EmployeeFileItem[];
+  studentDatabase?: StudentDatabaseState;
 }
 
 export type PeriodKey = '1-11' | '12-22' | '23-end';
@@ -101,6 +131,7 @@ export type MenuKey =
   | 'surat-tugas-guru'
   | 'surat-kuasa'
   | 'file-guru'
+  | 'data-siswa-lengkap'
   | 'surat-tugas-siswa'
   | 'surat-keterangan-siswa'
   | 'surat-keterangan-pip'

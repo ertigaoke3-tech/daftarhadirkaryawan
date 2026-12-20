@@ -88,10 +88,12 @@ export function getCookie(request, name) {
 }
 
 export function getAuthConfig(env) {
+  const username = typeof env.ACCESS_USERNAME === 'string' ? env.ACCESS_USERNAME.trim() : '';
+  const pin = typeof env.ACCESS_PIN === 'string' ? env.ACCESS_PIN.trim() : '';
   return {
-    username: (env.ACCESS_USERNAME || 'admin').trim(),
-    pin: (env.ACCESS_PIN || '123456').trim(),
+    username,
+    pin,
     secret: env.SESSION_SECRET || 'daftar-hadir-default-secret-change-on-deploy',
-    usingDefaultCredentials: !env.ACCESS_USERNAME || !env.ACCESS_PIN,
+    configured: Boolean(username && pin),
   };
 }

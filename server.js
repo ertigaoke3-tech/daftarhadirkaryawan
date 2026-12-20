@@ -9,16 +9,12 @@ import { fileURLToPath } from 'node:url';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const PORT = Number(process.env.PORT) || 3000;
-const ACCESS_USERNAME = (process.env.ACCESS_USERNAME || 'admin').trim();
-const ACCESS_PIN = (process.env.ACCESS_PIN || '123456').trim();
+const ACCESS_USERNAME = (process.env.ACCESS_USERNAME || '').trim();
+const ACCESS_PIN = (process.env.ACCESS_PIN || '').trim();
 const SESSION_SECRET = process.env.SESSION_SECRET || 'daftar-hadir-default-secret-change-on-deploy';
 const COOKIE_NAME = 'dh_session';
 const DATA_DIR = path.join(__dirname, 'data');
 const DATA_FILE = path.join(DATA_DIR, 'state.json');
-
-if (!process.env.ACCESS_USERNAME || !process.env.ACCESS_PIN) {
-  console.warn('[WARN] ACCESS_USERNAME / ACCESS_PIN belum diset di environment variable. Menggunakan default: admin / 123456');
-}
 
 function sha256(val) {
   return crypto.createHash('sha256').update(String(val)).digest();
@@ -62,11 +58,16 @@ app.get('/api/auth/status', (req, res) => {
   const token = req.cookies?.[COOKIE_NAME];
   res.json({
     authenticated: verifyToken(token),
-    usingDefaultCredentials: !process.env.ACCESS_USERNAME || !process.env.ACCESS_PIN,
   });
 });
 
 app.post('/api/auth/verify', (req, res) => {
+  if (!ACCESS_USERNAME || !ACCESS_PIN) {
+    return res.status(503).json({
+      ok: false,
+      error: 'ACCESS_USERNAME dan ACCESS_PIN belum diatur di server.',
+    });
+  }
   const { username, pin } = req.body || {};
   if (typeof username !== 'string' || !username.trim()) {
     return res.status(400).json({ ok: false, error: 'Username wajib diisi' });

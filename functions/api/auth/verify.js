@@ -23,6 +23,12 @@ export async function onRequestPost({ request, env }) {
   }
 
   const cfg = getAuthConfig(env);
+  if (!cfg.configured) {
+    return Response.json(
+      { ok: false, error: 'ACCESS_USERNAME dan ACCESS_PIN belum diatur di Cloudflare.' },
+      { status: 503 },
+    );
+  }
   const [userInHash, userTargetHash, pinInHash, pinTargetHash] = await Promise.all([
     sha256Hex(username.trim()),
     sha256Hex(cfg.username),

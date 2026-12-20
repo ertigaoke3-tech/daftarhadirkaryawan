@@ -7,7 +7,6 @@ import {
   Plus,
   Printer,
   Trash2,
-  Upload,
   UserCheck,
 } from 'lucide-react';
 import {
@@ -17,7 +16,9 @@ import {
   PipKeteranganData,
   PipKuasaData,
   SppdData,
+  StudentDatabaseState,
   StudentLetterTemplate,
+  StudentRecord,
   SuratKeteranganGuruData,
   SuratKeteranganSiswaData,
   SuratKuasaData,
@@ -26,11 +27,6 @@ import {
   SuratTugasSiswaData,
 } from '../types';
 import { BULAN_INDONESIA } from '../utils/dateUtils';
-import {
-  DetectedExcelResult,
-  DetectedStudentRow,
-  parseStudentExcelFile,
-} from '../utils/studentExcelParser';
 import {
   exportPipKeteranganPdf,
   exportPipKuasaPdf,
@@ -51,13 +47,14 @@ import {
 
 export type LetterMenuKey = Exclude<
   MenuKey,
-  'home' | 'daftar-hadir' | 'daftar-hari-guru' | 'file-guru'
+  'home' | 'daftar-hadir' | 'daftar-hari-guru' | 'file-guru' | 'data-siswa-lengkap'
 >;
 
 interface LettersModuleProps {
   menu: LetterMenuKey;
   settings: AppSettings;
   categories: CategoryGroup[];
+  studentDatabase?: StudentDatabaseState;
   editMode: boolean;
   onUpdateSettings: (next: AppSettings) => void;
 }
@@ -95,6 +92,7 @@ export const LettersModule: React.FC<LettersModuleProps> = ({
   menu,
   settings,
   categories,
+  studentDatabase,
   editMode,
   onUpdateSettings,
 }) => {
@@ -238,65 +236,9 @@ export const LettersModule: React.FC<LettersModuleProps> = ({
     tandaTanganWakaNip: 'NIP. 19701124 199703 2 004',
   });
 
-  const [detectedExcel, setDetectedExcel] = useState<DetectedExcelResult | null>(null);
-  const [excelError, setExcelError] = useState<string | null>(null);
+  const dbStudents = studentDatabase?.students || [];
 
-  const handleUploadStudentExcel = async (e: React.ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0];
-    if (!file) return;
-    setExcelError(null);
-    try {
-      const parsed = await parseStudentExcelFile(file);
-      if (parsed.students.length === 0) {
-        setExcelError('Tidak ditemukan baris data siswa pada sheet pertama file Excel.');
-        return;
-      }
-      setDetectedExcel(parsed);
-      applyDetectedStudent(parsed.students[0]);
-      if (menu === 'surat-tugas-siswa') {
-        setStSiswa((prev) => ({
-          ...prev,
-          students: parsed.students.map((s) => ({
-            id: s.id,
-            nama: s.nama,
-            nisn: s.nisn,
-            kelas: s.kelas,
-          })),
-        }));
-      }
-      if (menu === 'surat-keterangan-pip') {
-        setPipKet((prev) => ({
-          ...prev,
-          aktivasiRows: parsed.students.map((s) => ({
-            id: s.id,
-            nama: s.nama,
-            kelas: s.kelas,
-            nisn: s.nisn,
-            nominal: s.nominal || '750000',
-            noRekening: s.noRekening,
-            virtualAccount: s.virtualAccount || s.noKip,
-          })),
-        }));
-      }
-      if (menu === 'surat-kuasa-pip') {
-        setPipKuasa((prev) => ({
-          ...prev,
-          kolektifRows: parsed.students.map((s) => ({
-            id: s.id,
-            nama: s.nama,
-            sekolah: settings.schoolName,
-            kelas: s.kelas,
-          })),
-        }));
-      }
-    } catch (err) {
-      setExcelError(err instanceof Error ? err.message : 'Gagal membaca file Excel.');
-    } finally {
-      e.target.value = '';
-    }
-  };
-
-  const applyDetectedStudent = (s: DetectedStudentRow) => {
+  const applyDetectedStudent = (s: StudentRecord) => {
     setSkSiswa((prev) => ({
       ...prev,
       nama: s.nama || prev.nama,
@@ -1081,51 +1023,86 @@ export const LettersModule: React.FC<LettersModuleProps> = ({
               menu === 'surat-keterangan-siswa' ||
               menu === 'surat-keterangan-pip' ||
               menu === 'surat-kuasa-pip') && (
-              <div className="p-3.5 bg-emerald-50 border border-emerald-200 rounded-xl space-y-2.5">
+              <div className="p-3.5 bg-emerald-50 border border-emerald-200 rounded-xl space-y-2">
                 <div className="flex items-center justify-between gap-2">
                   <div className="flex items-center gap-2 text-emerald-900">
                     <FileSpreadsheet className="w-4 h-4 shrink-0" />
                     <span className="text-xs font-bold">
-                      Deteksi Otomatis File Excel Siswa (.xlsx)
+                      Sumber: DATA SISWA LENGKAP ({dbStudents.length} Siswa)
                     </span>
                   </div>
-                  <label className="px-3 py-1.5 bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-semibold rounded-lg flex items-center gap-1.5 cursor-pointer">
-                    <Upload className="w-3.5 h-3.5" />
-                    Upload Excel
-                    <input
-                      type="file"
-                      accept=".xlsx"
-                      onChange={handleUploadStudentExcel}
-                      className="hidden"
-                    />
-                  </label>
-                </div>
-                {excelError && <p className="text-xs text-rose-700">{excelError}</p>}
-                {detectedExcel && (
-                  <div className="space-y-1.5">
-                    <p className="text-[11px] text-emerald-800">
-                      Terdeteksi <strong>{detectedExcel.students.length} siswa</strong> dari sheet{' '}
-                      <strong>{detectedExcel.sheetName}</strong> (kolom:{' '}
-                      {detectedExcel.headers.slice(0, 6).join(', ')})
-                    </p>
-                    {(menu === 'surat-keterangan-siswa' ||
+                  {dbStudents.length > 0 &&
+                    (menu === 'surat-tugas-siswa' ||
                       menu === 'surat-keterangan-pip' ||
                       menu === 'surat-kuasa-pip') && (
-                      <select
-                        onChange={(e) => {
-                          const found = detectedExcel.students.find((x) => x.id === e.target.value);
-                          if (found) applyDetectedStudent(found);
+                      <button
+                        type="button"
+                        onClick={() => {
+                          if (menu === 'surat-tugas-siswa') {
+                            setStSiswa((prev) => ({
+                              ...prev,
+                              students: dbStudents.map((s) => ({
+                                id: s.id,
+                                nama: s.nama,
+                                nisn: s.nisn,
+                                kelas: s.kelas,
+                              })),
+                            }));
+                          } else if (menu === 'surat-keterangan-pip') {
+                            setPipKet((prev) => ({
+                              ...prev,
+                              aktivasiRows: dbStudents.map((s) => ({
+                                id: s.id,
+                                nama: s.nama,
+                                kelas: s.kelas,
+                                nisn: s.nisn,
+                                nominal: s.nominal || '750000',
+                                noRekening: s.noRekening,
+                                virtualAccount: s.virtualAccount || s.noKip,
+                              })),
+                            }));
+                          } else if (menu === 'surat-kuasa-pip') {
+                            setPipKuasa((prev) => ({
+                              ...prev,
+                              kolektifRows: dbStudents.map((s) => ({
+                                id: s.id,
+                                nama: s.nama,
+                                sekolah: settings.schoolName,
+                                kelas: s.kelas,
+                              })),
+                            }));
+                          }
                         }}
-                        className="w-full px-2.5 py-1.5 text-xs border border-emerald-300 rounded-lg bg-white"
+                        className="px-2.5 py-1 bg-emerald-700 hover:bg-emerald-800 text-white text-[11px] font-semibold rounded-lg cursor-pointer"
                       >
-                        {detectedExcel.students.map((s, idx) => (
-                          <option key={s.id} value={s.id}>
-                            {idx + 1}. {s.nama} {s.kelas ? `(${s.kelas})` : ''}
-                          </option>
-                        ))}
-                      </select>
+                        Muat Semua ke Tabel
+                      </button>
                     )}
-                  </div>
+                </div>
+
+                {dbStudents.length > 0 ? (
+                  <select
+                    defaultValue=""
+                    onChange={(e) => {
+                      const found = dbStudents.find((x) => x.id === e.target.value);
+                      if (found) applyDetectedStudent(found);
+                    }}
+                    className="w-full px-2.5 py-1.5 text-xs border border-emerald-300 rounded-lg bg-white"
+                  >
+                    <option value="" disabled>
+                      -- Pilih Siswa dari DATA SISWA LENGKAP --
+                    </option>
+                    {dbStudents.map((s, idx) => (
+                      <option key={s.id} value={s.id}>
+                        {idx + 1}. {s.nama} {s.kelas ? `(${s.kelas})` : ''}
+                      </option>
+                    ))}
+                  </select>
+                ) : (
+                  <p className="text-[11px] text-emerald-800">
+                    Belum ada data siswa. Upload file Excel (.xlsx) di menu{' '}
+                    <strong>DATA SISWA → DATA SISWA LENGKAP</strong> agar otomatis terbaca di sini.
+                  </p>
                 )}
               </div>
             )}

@@ -7,6 +7,5 @@ export async function onRequestGet({ request, env }) {
 
   return Response.json({
     authenticated,
-    usingDefaultCredentials: cfg.usingDefaultCredentials,
   });
 }
