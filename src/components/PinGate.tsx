@@ -246,7 +246,10 @@ export const PinGate: React.FC<PinGateProps> = ({ onSuccess }) => {
         </form>
       </div>
 
-      <p className="jacatra-credit absolute bottom-4 right-5 text-2xl sm:text-3xl text-sky-400 drop-shadow-sm select-none">
+      <p
+        className="absolute bottom-4 right-5 text-[14px] font-bold text-sky-400 drop-shadow-sm select-none"
+        style={{ fontFamily: "'Times New Roman', Times, serif" }}
+      >
         Created By YAFI REYHAN
       </p>
     </div>

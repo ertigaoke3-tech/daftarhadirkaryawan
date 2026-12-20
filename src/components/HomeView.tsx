@@ -134,7 +134,10 @@ export const HomeView: React.FC<HomeViewProps> = ({ state }) => {
       </div>
 
       <div className="flex justify-end pt-2">
-        <p className="jacatra-credit text-2xl sm:text-3xl text-blue-900 select-none">
+        <p
+          className="text-[14px] font-bold text-blue-900 select-none"
+          style={{ fontFamily: "'Times New Roman', Times, serif" }}
+        >
           Created By YAFI REYHAN
         </p>
       </div>
