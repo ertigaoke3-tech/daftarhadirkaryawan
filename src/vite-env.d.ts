@@ -7,6 +7,7 @@ declare module 'lucide-react' {
   const Icons: Record<string, LucideIcon>;
   export const AlertCircle: LucideIcon;
   export const AlignCenter: LucideIcon;
+  export const Archive: LucideIcon;
   export const ArrowRight: LucideIcon;
   export const Award: LucideIcon;
   export const Bold: LucideIcon;
@@ -15,6 +16,7 @@ declare module 'lucide-react' {
   export const Calendar: LucideIcon;
   export const CalendarCheck: LucideIcon;
   export const CalendarOff: LucideIcon;
+  export const Check: LucideIcon;
   export const CheckCircle2: LucideIcon;
   export const ChevronDown: LucideIcon;
   export const ClipboardCheck: LucideIcon;
@@ -26,7 +28,9 @@ declare module 'lucide-react' {
   export const FileSignature: LucideIcon;
   export const FileSpreadsheet: LucideIcon;
   export const FileText: LucideIcon;
+  export const Folder: LucideIcon;
   export const FolderOpen: LucideIcon;
+  export const FolderPlus: LucideIcon;
   export const GraduationCap: LucideIcon;
   export const Home: LucideIcon;
   export const LayoutGrid: LucideIcon;
@@ -42,6 +46,7 @@ declare module 'lucide-react' {
   export const Search: LucideIcon;
   export const Send: LucideIcon;
   export const Settings: LucideIcon;
+  export const ShieldAlert: LucideIcon;
   export const ShieldCheck: LucideIcon;
   export const Table: LucideIcon;
   export const Trash2: LucideIcon;

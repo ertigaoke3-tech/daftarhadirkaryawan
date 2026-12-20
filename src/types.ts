@@ -123,6 +123,22 @@ export interface StudentYearGroup {
   students: YearlyStudent[];
 }
 
+export interface ArchiveFileItem {
+  id: string;
+  fileName: string;
+  fileType: string;
+  fileSize: number;
+  uploadedAt: string;
+  dataUrl: string;
+}
+
+export interface ArchiveFolder {
+  id: string;
+  name: string;
+  createdAt: string;
+  files: ArchiveFileItem[];
+}
+
 export interface AppState {
   schemaVersion?: number;
   settings: AppSettings;
@@ -134,6 +150,7 @@ export interface AppState {
   employeeFiles?: EmployeeFileItem[];
   studentDatabase?: StudentDatabaseState;
   yearlyStudents?: StudentYearGroup[];
+  archiveFolders?: ArchiveFolder[];
 }
 
 export type PeriodKey = '1-11' | '12-22' | '23-end';
@@ -153,7 +170,8 @@ export type MenuKey =
   | 'surat-tugas-siswa'
   | 'surat-keterangan-siswa'
   | 'surat-keterangan-pip'
-  | 'surat-kuasa-pip';
+  | 'surat-kuasa-pip'
+  | 'arsip';
 
 export interface LetterBase {
   nomorSurat: string;

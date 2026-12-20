@@ -1,6 +1,7 @@
 import {
   COOKIE_NAME,
   getAuthConfig,
+  loadClientsKv,
   sha256Hex,
   signToken,
   timingSafeEqualStr,
@@ -22,24 +23,61 @@ export async function onRequestPost({ request, env }) {
     return Response.json({ ok: false, error: 'PIN wajib diisi' }, { status: 400 });
   }
 
+  const cleanUser = username.trim();
+  const cleanPin = pin.trim();
   const cfg = getAuthConfig(env);
-  if (!cfg.configured) {
-    return Response.json(
-      { ok: false, error: 'ACCESS_USERNAME dan ACCESS_PIN belum diatur di Cloudflare.' },
-      { status: 503 },
-    );
-  }
-  const [userInHash, userTargetHash, pinInHash, pinTargetHash] = await Promise.all([
-    sha256Hex(username.trim()),
-    sha256Hex(cfg.username),
-    sha256Hex(pin.trim()),
-    sha256Hex(cfg.pin),
-  ]);
 
-  if (
-    !timingSafeEqualStr(userInHash, userTargetHash) ||
-    !timingSafeEqualStr(pinInHash, pinTargetHash)
-  ) {
+  let matchedRole = null;
+
+  // 1. Check Admin credentials from Cloudflare env
+  if (cfg.configured) {
+    const [userInHash, userTargetHash, pinInHash, pinTargetHash] = await Promise.all([
+      sha256Hex(cleanUser),
+      sha256Hex(cfg.username),
+      sha256Hex(cleanPin),
+      sha256Hex(cfg.pin),
+    ]);
+    if (
+      timingSafeEqualStr(userInHash, userTargetHash) &&
+      timingSafeEqualStr(pinInHash, pinTargetHash)
+    ) {
+      matchedRole = 'admin';
+    }
+  }
+
+  // 2. Check registered & approved Client accounts
+  if (!matchedRole) {
+    const clients = await loadClientsKv(env);
+    const pinHash = await sha256Hex(cleanPin);
+    const found = clients.find(
+      (c) => c.username.toLowerCase() === cleanUser.toLowerCase(),
+    );
+    if (found) {
+      if (found.status === 'pending') {
+        return Response.json(
+          { ok: false, error: 'Akun Anda sedang menunggu persetujuan Admin.' },
+          { status: 403 },
+        );
+      }
+      if (found.status === 'rejected') {
+        return Response.json(
+          { ok: false, error: 'Pendaftaran akun Anda ditolak oleh Admin.' },
+          { status: 403 },
+        );
+      }
+      if (found.status === 'approved' && timingSafeEqualStr(pinHash, found.pinHash)) {
+        matchedRole = 'client';
+      }
+    }
+  }
+
+  if (!matchedRole) {
+    if (!cfg.configured) {
+      return Response.json(
+        { ok: false, error: 'ACCESS_USERNAME dan ACCESS_PIN belum diatur di Cloudflare.' },
+        { status: 503 },
+      );
+    }
     return Response.json(
       { ok: false, error: 'Username atau PIN akses salah. Silakan coba lagi.' },
       { status: 401 },
@@ -47,7 +85,7 @@ export async function onRequestPost({ request, env }) {
   }
 
   const token = await signToken(
-    { user: username.trim(), exp: Date.now() + 24 * 60 * 60 * 1000 },
+    { user: cleanUser, role: matchedRole, exp: Date.now() + 24 * 60 * 60 * 1000 },
     cfg.secret,
   );
 
@@ -61,7 +99,7 @@ export async function onRequestPost({ request, env }) {
   ];
   if (isHttps) cookieAttrs.push('Secure');
 
-  return new Response(JSON.stringify({ ok: true }), {
+  return new Response(JSON.stringify({ ok: true, role: matchedRole }), {
     status: 200,
     headers: {
       'Content-Type': 'application/json',

@@ -52,10 +52,10 @@ export async function signToken(payloadObj, secret) {
   return `${payload}.${toBase64Url(sigBuf)}`;
 }
 
-export async function verifyToken(token, secret) {
-  if (!token || typeof token !== 'string' || !token.includes('.')) return false;
+export async function verifyTokenWithPayload(token, secret) {
+  if (!token || typeof token !== 'string' || !token.includes('.')) return null;
   const [payload, sig] = token.split('.');
-  if (!payload || !sig) return false;
+  if (!payload || !sig) return null;
   try {
     const key = await importHmacKey(secret);
     const sigBytes = fromBase64Url(sig);
@@ -65,12 +65,36 @@ export async function verifyToken(token, secret) {
       sigBytes,
       new TextEncoder().encode(payload),
     );
-    if (!valid) return false;
+    if (!valid) return null;
     const decoded = JSON.parse(new TextDecoder().decode(fromBase64Url(payload)));
-    return typeof decoded.exp === 'number' && decoded.exp > Date.now();
+    if (typeof decoded.exp !== 'number' || decoded.exp <= Date.now()) return null;
+    return decoded;
   } catch {
-    return false;
+    return null;
   }
+}
+
+export async function verifyToken(token, secret) {
+  const decoded = await verifyTokenWithPayload(token, secret);
+  return Boolean(decoded);
+}
+
+export const CLIENTS_KV_KEY = 'daftar_hadir_clients_v1';
+
+export async function loadClientsKv(env) {
+  if (!env.APP_STATE) return [];
+  try {
+    const raw = await env.APP_STATE.get(CLIENTS_KV_KEY);
+    return raw ? JSON.parse(raw) : [];
+  } catch {
+    return [];
+  }
+}
+
+export async function saveClientsKv(env, clients) {
+  if (!env.APP_STATE) return false;
+  await env.APP_STATE.put(CLIENTS_KV_KEY, JSON.stringify(clients));
+  return true;
 }
 
 export function getCookie(request, name) {

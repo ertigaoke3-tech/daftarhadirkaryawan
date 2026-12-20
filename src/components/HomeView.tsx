@@ -134,8 +134,8 @@ export const HomeView: React.FC<HomeViewProps> = ({ state }) => {
       </div>
 
       <div className="flex justify-end pt-2">
-        <p className="text-xs font-semibold text-slate-500 tracking-wide">
-          Created By Yafi Reyhan
+        <p className="jacatra-credit text-2xl sm:text-3xl text-blue-900 select-none">
+          Created By YAFI REYHAN
         </p>
       </div>
     </div>

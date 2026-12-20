@@ -53,6 +53,7 @@ export type LetterMenuKey = Exclude<
   | 'file-guru'
   | 'data-siswa-lengkap'
   | 'data-siswa-pertahun'
+  | 'arsip'
 >;
 
 interface LettersModuleProps {
