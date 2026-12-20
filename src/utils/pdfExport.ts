@@ -35,19 +35,24 @@ function formatIndoDate(isoDate: string): string {
   return `${day} ${capitalized} ${year}`;
 }
 
-let cachedLogoDataUrl: string | null = null;
+let cachedSchoolLogoDataUrl: string | null = null;
+let cachedKediriLogoDataUrl: string | null = null;
 
-async function getLogoDataUrl(): Promise<string | null> {
-  if (cachedLogoDataUrl) return cachedLogoDataUrl;
+async function getLogoDataUrl(variant: 'school' | 'kediri' = 'school'): Promise<string | null> {
+  if (variant === 'school' && cachedSchoolLogoDataUrl) return cachedSchoolLogoDataUrl;
+  if (variant === 'kediri' && cachedKediriLogoDataUrl) return cachedKediriLogoDataUrl;
+  const path = variant === 'kediri' ? '/logo-kediri.png' : '/logo-smpn4pare.jpg';
   try {
-    const res = await fetch('/logo-smpn4pare.jpg');
+    const res = await fetch(path);
     if (!res.ok) return null;
     const blob = await res.blob();
     return await new Promise((resolve) => {
       const reader = new FileReader();
       reader.onloadend = () => {
-        cachedLogoDataUrl = typeof reader.result === 'string' ? reader.result : null;
-        resolve(cachedLogoDataUrl);
+        const result = typeof reader.result === 'string' ? reader.result : null;
+        if (variant === 'kediri') cachedKediriLogoDataUrl = result;
+        else cachedSchoolLogoDataUrl = result;
+        resolve(result);
       };
       reader.onerror = () => resolve(null);
       reader.readAsDataURL(blob);
@@ -275,11 +280,15 @@ export function exportAllCategoriesToPdf(state: AppState) {
   doc.save(`Daftar_Hadir_Lengkap_${getMonthName(month)}_${year}.pdf`);
 }
 
-async function drawLetterHeader(doc: jsPDF, settings: AppSettings): Promise<number> {
+async function drawLetterHeader(
+  doc: jsPDF,
+  settings: AppSettings,
+  logoVariant: 'school' | 'kediri' = 'school',
+): Promise<number> {
   const pageWidth = doc.internal.pageSize.getWidth();
-  const logo = await getLogoDataUrl();
+  const logo = await getLogoDataUrl(logoVariant);
   if (logo) {
-    doc.addImage(logo, 'JPEG', 18, 12, 22, 22);
+    doc.addImage(logo, logoVariant === 'kediri' ? 'PNG' : 'JPEG', 18, 12, 22, 22);
   }
 
   const centerX = pageWidth / 2 + 6;
@@ -366,7 +375,7 @@ export async function exportSuratKeteranganGuruPdf(
   settings: AppSettings,
 ) {
   const doc = new jsPDF({ orientation: 'portrait', unit: 'mm', format: 'a4' });
-  let y = await drawLetterHeader(doc, settings);
+  let y = await drawLetterHeader(doc, settings, 'kediri');
   y = drawLetterTitle(doc, y, 'SURAT KETERANGAN', data.nomorSurat);
 
   const pageWidth = doc.internal.pageSize.getWidth();
@@ -419,7 +428,7 @@ export async function exportSuratTugasGuruPdf(
   settings: AppSettings,
 ) {
   const doc = new jsPDF({ orientation: 'portrait', unit: 'mm', format: 'a4' });
-  let y = await drawLetterHeader(doc, settings);
+  let y = await drawLetterHeader(doc, settings, 'kediri');
   y = drawLetterTitle(doc, y, 'SURAT PERINTAH TUGAS', data.nomorSurat);
 
   const pageWidth = doc.internal.pageSize.getWidth();
@@ -694,7 +703,7 @@ export async function exportSuratTugasSiswaPdf(
   settings: AppSettings,
 ) {
   const doc = new jsPDF({ orientation: 'portrait', unit: 'mm', format: 'a4' });
-  let y = await drawLetterHeader(doc, settings);
+  let y = await drawLetterHeader(doc, settings, 'kediri');
   y = drawLetterTitle(doc, y, 'SURAT TUGAS SISWA', data.nomorSurat);
 
   const maxW = doc.internal.pageSize.getWidth() - 40;
@@ -766,7 +775,7 @@ export async function exportSuratKeteranganSiswaPdf(
   settings: AppSettings,
 ) {
   const doc = new jsPDF({ orientation: 'portrait', unit: 'mm', format: 'a4' });
-  let y = await drawLetterHeader(doc, settings);
+  let y = await drawLetterHeader(doc, settings, 'kediri');
   y = drawLetterTitle(doc, y, 'SURAT KETERANGAN SISWA', data.nomorSurat);
 
   const maxW = doc.internal.pageSize.getWidth() - 40;

@@ -1030,7 +1030,14 @@ export const LettersModule: React.FC<LettersModuleProps> = ({
           <div style={{ fontFamily: "'Times New Roman', Times, serif" }} className="text-[14px] leading-relaxed">
             <div className="flex items-center gap-4 pb-3 border-b-4 border-double border-slate-900 mb-5">
               <img
-                src="/logo-smpn4pare.jpg"
+                src={
+                  menu === 'surat-tugas-guru' ||
+                  menu === 'surat-tugas-siswa' ||
+                  menu === 'surat-keterangan-guru' ||
+                  menu === 'surat-keterangan-siswa'
+                    ? '/logo-kediri.png'
+                    : '/logo-smpn4pare.jpg'
+                }
                 alt="Logo"
                 className="w-20 h-20 object-contain shrink-0"
               />
