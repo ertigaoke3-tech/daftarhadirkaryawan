@@ -2,7 +2,7 @@ import { AppState } from '../types';
 import { INITIAL_STUDENTS_2026_2027 } from './studentYears2026';
 
 export const INITIAL_STATE: AppState = {
-  schemaVersion: 2,
+  schemaVersion: 3,
   settings: {
     schoolName: 'SMP NEGERI 4 PARE',
     schoolHeaderLine1: 'PEMERINTAH KABUPATEN KEDIRI',
@@ -59,12 +59,12 @@ export const INITIAL_STATE: AppState = {
       label: 'PPPK',
       titlePrefix: 'DAFTAR HADIR PPPK',
       employees: [
-        { id: 'ppk-1', nama: 'Dra. DEWI AMPUNI UTAMI', nip: 'NIP 19681217 202221 2 001', golongan: '-', jabatanBaris1: 'GURU BIN' },
-        { id: 'ppk-2', nama: 'MUHAMMAD MUHYIDDIN, S.Pd.I', nip: 'NIP 19890308 202221 1 002', golongan: '-', jabatanBaris1: 'GURU PAI / TIK' },
-        { id: 'ppk-3', nama: "A'AN SUTANTO, S.Kom", nip: 'NIP 19820606 202221 1 002', golongan: '-', jabatanBaris1: 'GURU TIK' },
-        { id: 'ppk-4', nama: 'MOHAMAD IKHWANUL KIROM,S.Pd', nip: 'NIP 19870328 202221 1 010', golongan: '-', jabatanBaris1: 'GURU PAI / TIK' },
-        { id: 'ppk-5', nama: 'NURHAMIMAH, S.Pd', nip: 'NIP 19800711 202421 2 006', golongan: '-', jabatanBaris1: 'GURU IPA / TIK' },
-        { id: 'ppk-6', nama: 'KATMINI, S.Pd', nip: 'NIP 19851225202421 2 024', golongan: '-', jabatanBaris1: 'GURU MM' },
+        { id: 'ppk-1', nama: 'Dra. DEWI AMPUNI UTAMI', nip: 'NIP 19681217 202221 2 001', golongan: 'IX', jabatanBaris1: 'GURU BIN' },
+        { id: 'ppk-2', nama: 'MUHAMMAD MUHYIDDIN, S.Pd.I', nip: 'NIP 19890308 202221 1 002', golongan: 'IX', jabatanBaris1: 'GURU PAI / TIK' },
+        { id: 'ppk-3', nama: "A'AN SUTANTO, S.Kom", nip: 'NIP 19820606 202221 1 002', golongan: 'IX', jabatanBaris1: 'GURU TIK' },
+        { id: 'ppk-4', nama: 'MOHAMAD IKHWANUL KIROM,S.Pd', nip: 'NIP 19870328 202221 1 010', golongan: 'IX', jabatanBaris1: 'GURU PAI / TIK' },
+        { id: 'ppk-5', nama: 'NURHAMIMAH, S.Pd', nip: 'NIP 19800711 202421 2 006', golongan: 'IX', jabatanBaris1: 'GURU IPA / TIK' },
+        { id: 'ppk-6', nama: 'KATMINI, S.Pd', nip: 'NIP 19851225202421 2 024', golongan: 'IX', jabatanBaris1: 'GURU MM' },
       ],
     },
     {
@@ -72,16 +72,16 @@ export const INITIAL_STATE: AppState = {
       label: 'PPPK PW',
       titlePrefix: 'DAFTAR HADIR PPPK PARUH WAKTU',
       employees: [
-        { id: 'pw-1', nama: 'MILANI DINIYATIS SHOLICHAH, S.Pd', nip: 'NIP 19960705 202521 2 126', golongan: '-', jabatanBaris1: 'PPPK PW', jabatanBaris2: 'P. Agama Islam' },
-        { id: 'pw-2', nama: 'IRIANTO BUDI SETIAWAN, S.Pd', nip: 'NIP 19950505 202521 1 217', golongan: '-', jabatanBaris1: 'PPPK PW', jabatanBaris2: 'Olahraga' },
-        { id: 'pw-3', nama: 'MEI IKA WULANSARI, S.Pd', nip: 'NIP 19910513 202521 2 129', golongan: '-', jabatanBaris1: 'PPPK PW', jabatanBaris2: 'Bahasa Indonesia' },
-        { id: 'pw-4', nama: 'WIDYA CHANDRA PUSPITA', nip: 'NIP 19980730 202521 2 088', golongan: '-', jabatanBaris1: 'PPPK PW', jabatanBaris2: 'P. Agama Islam / PKN' },
-        { id: 'pw-5', nama: 'HINDIATI NURYAH', nip: 'NIP 19951224 202521 2 129', golongan: '-', jabatanBaris1: 'PPPK PW', jabatanBaris2: 'PJOK' },
-        { id: 'pw-6', nama: 'CITRA FAMELA', nip: 'NIP 19990531 202521 2 067', golongan: '-', jabatanBaris1: 'PPPK PW', jabatanBaris2: 'Bahasa Indonesia' },
-        { id: 'pw-7', nama: 'SAKTI NENDRA BAGASKARA, S.Pd', nip: 'NIP 19950127 202521 1 116', golongan: '-', jabatanBaris1: 'PPPK PW', jabatanBaris2: 'Bimbingan TIK' },
-        { id: 'pw-8', nama: 'YUTINA BAWAMENEWI, S.Pd', nip: 'NIP 19910709 202521 2 139', golongan: '-', jabatanBaris1: 'PPPK PW', jabatanBaris2: 'P. Agama Kristen / PKN' },
-        { id: 'pw-9', nama: 'ARI KURNIAWAN, S.Pd', nip: 'NIP 19980723 202521 1 074', golongan: '-', jabatanBaris1: 'PPPK PW', jabatanBaris2: 'PPKn' },
-        { id: 'pw-10', nama: 'NASIHATUL MAHMUDAH, S.Pd', nip: 'NIP 19971206 202521 2 086', golongan: '-', jabatanBaris1: 'PPPK PW', jabatanBaris2: 'PPKn' },
+        { id: 'pw-1', nama: 'MILANI DINIYATIS SHOLICHAH, S.Pd', nip: 'NIP 19960705 202521 2 126', golongan: 'IX', jabatanBaris1: 'PPPK PW', jabatanBaris2: 'P. Agama Islam' },
+        { id: 'pw-2', nama: 'IRIANTO BUDI SETIAWAN, S.Pd', nip: 'NIP 19950505 202521 1 217', golongan: 'IX', jabatanBaris1: 'PPPK PW', jabatanBaris2: 'Olahraga' },
+        { id: 'pw-3', nama: 'MEI IKA WULANSARI, S.Pd', nip: 'NIP 19910513 202521 2 129', golongan: 'IX', jabatanBaris1: 'PPPK PW', jabatanBaris2: 'Bahasa Indonesia' },
+        { id: 'pw-4', nama: 'WIDYA CHANDRA PUSPITA', nip: 'NIP 19980730 202521 2 088', golongan: 'IX', jabatanBaris1: 'PPPK PW', jabatanBaris2: 'P. Agama Islam / PKN' },
+        { id: 'pw-5', nama: 'HINDIATI NURYAH', nip: 'NIP 19951224 202521 2 129', golongan: 'IX', jabatanBaris1: 'PPPK PW', jabatanBaris2: 'PJOK' },
+        { id: 'pw-6', nama: 'CITRA FAMELA', nip: 'NIP 19990531 202521 2 067', golongan: 'IX', jabatanBaris1: 'PPPK PW', jabatanBaris2: 'Bahasa Indonesia' },
+        { id: 'pw-7', nama: 'SAKTI NENDRA BAGASKARA, S.Pd', nip: 'NIP 19950127 202521 1 116', golongan: 'IX', jabatanBaris1: 'PPPK PW', jabatanBaris2: 'Bimbingan TIK' },
+        { id: 'pw-8', nama: 'YUTINA BAWAMENEWI, S.Pd', nip: 'NIP 19910709 202521 2 139', golongan: 'IX', jabatanBaris1: 'PPPK PW', jabatanBaris2: 'P. Agama Kristen / PKN' },
+        { id: 'pw-9', nama: 'ARI KURNIAWAN, S.Pd', nip: 'NIP 19980723 202521 1 074', golongan: 'IX', jabatanBaris1: 'PPPK PW', jabatanBaris2: 'PPKn' },
+        { id: 'pw-10', nama: 'NASIHATUL MAHMUDAH, S.Pd', nip: 'NIP 19971206 202521 2 086', golongan: 'IX', jabatanBaris1: 'PPPK PW', jabatanBaris2: 'PPKn' },
       ],
     },
     {

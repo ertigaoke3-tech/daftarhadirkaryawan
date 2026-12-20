@@ -286,7 +286,13 @@ export const EventAttendanceModule: React.FC<EventAttendanceModuleProps> = ({
                     )}
                     <td className="py-2 px-2 text-center">{emp.nip || '-'}</td>
                     <td className="py-2 px-2 text-center">{emp.jabatan || '-'}</td>
-                    <td className="py-2 px-3 text-left">{idx + 1}</td>
+                    <td
+                      className={`py-2 px-3 ${
+                        (idx + 1) % 2 === 0 ? 'text-center' : 'text-left'
+                      }`}
+                    >
+                      {idx + 1}
+                    </td>
                     {editMode && (
                       <td className="py-1 px-1 text-center no-print">
                         <div className="flex items-center justify-center gap-1">

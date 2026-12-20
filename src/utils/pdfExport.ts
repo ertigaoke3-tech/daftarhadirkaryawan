@@ -1142,9 +1142,13 @@ export async function exportEventAttendanceToPdf(
 
   const body = config.employees.map((emp, idx) => {
     const no = String(idx + 1);
+    const sigCell = {
+      content: no,
+      styles: { halign: ((idx + 1) % 2 === 0 ? 'center' : 'left') as 'center' | 'left' },
+    };
     return config.showNik
-      ? [no, emp.nama, emp.nik || '-', emp.nip || '-', emp.jabatan || '-', no]
-      : [no, emp.nama, emp.nip || '-', emp.jabatan || '-', no];
+      ? [no, emp.nama, emp.nik || '-', emp.nip || '-', emp.jabatan || '-', sigCell]
+      : [no, emp.nama, emp.nip || '-', emp.jabatan || '-', sigCell];
   });
 
   autoTable(doc, {
