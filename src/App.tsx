@@ -38,6 +38,7 @@ import { FileGuruModule } from './components/FileGuruModule';
 import { LettersModule } from './components/LettersModule';
 import { EmployeeModal } from './components/EmployeeModal';
 import { SettingsModal } from './components/SettingsModal';
+import { sortEmployeesByGolongan } from './utils/rankSort';
 
 const LOCAL_STORAGE_KEY = 'daftar_hadir_smpn4pare_v3';
 
@@ -239,20 +240,17 @@ export function App() {
       ...prev,
       categories: prev.categories.map((cat) => {
         if (cat.id !== employeeModal.categoryId) return cat;
-        if (employeeModal.editing) {
-          return {
-            ...cat,
-            employees: cat.employees.map((e) =>
+        const updatedList = employeeModal.editing
+          ? cat.employees.map((e) =>
               e.id === employeeModal.editing!.id ? { ...e, ...data } : e,
-            ),
-          };
-        }
+            )
+          : [
+              ...cat.employees,
+              { id: `emp-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`, ...data },
+            ];
         return {
           ...cat,
-          employees: [
-            ...cat.employees,
-            { id: `emp-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`, ...data },
-          ],
+          employees: sortEmployeesByGolongan(updatedList),
         };
       }),
     }));
@@ -336,11 +334,35 @@ export function App() {
     setState((prev) => ({ ...prev, settings: next }));
   };
 
-  const handleAddEmployeeFile = (item: EmployeeFileItem) => {
-    setState((prev) => ({
-      ...prev,
-      employeeFiles: [item, ...(prev.employeeFiles || [])],
-    }));
+  const handleAddEmployeeFile = (
+    item: EmployeeFileItem,
+    options?: { isKp?: boolean; newGolongan?: string },
+  ) => {
+    setState((prev) => {
+      let nextCategories = prev.categories;
+      if (options?.isKp) {
+        nextCategories = prev.categories.map((cat) => {
+          const updated = cat.employees.map((emp) => {
+            if (
+              options.newGolongan &&
+              emp.nama.trim().toLowerCase() === item.employeeKey
+            ) {
+              return { ...emp, golongan: options.newGolongan };
+            }
+            return emp;
+          });
+          return {
+            ...cat,
+            employees: sortEmployeesByGolongan(updated),
+          };
+        });
+      }
+      return {
+        ...prev,
+        categories: nextCategories,
+        employeeFiles: [item, ...(prev.employeeFiles || [])],
+      };
+    });
   };
 
   const handleDeleteEmployeeFile = (id: string) => {

@@ -1,13 +1,14 @@
 import React, { useMemo, useState } from 'react';
-import { Download, FileText, FolderOpen, Search, Trash2, Upload, User } from 'lucide-react';
+import { Award, Download, FileText, FolderOpen, Search, Trash2, Upload, User } from 'lucide-react';
 import { CategoryGroup, EmployeeFileItem, EventEmployee } from '../types';
+import { GOLONGAN_OPTIONS, isKpFileName, isKepalaSekolah } from '../utils/rankSort';
 
 interface FileGuruModuleProps {
   categories: CategoryGroup[];
   eventEmployees: EventEmployee[];
   files: EmployeeFileItem[];
   editMode: boolean;
-  onAddFile: (item: EmployeeFileItem) => void;
+  onAddFile: (item: EmployeeFileItem, options?: { isKp?: boolean; newGolongan?: string }) => void;
   onDeleteFile: (id: string) => void;
 }
 
@@ -15,6 +16,7 @@ interface UnifiedPerson {
   key: string;
   nama: string;
   nip: string;
+  golongan: string;
   info: string;
 }
 
@@ -22,6 +24,20 @@ function formatBytes(bytes: number): string {
   if (bytes < 1024) return `${bytes} B`;
   if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)} KB`;
   return `${(bytes / (1024 * 1024)).toFixed(2)} MB`;
+}
+
+function normalizeNipKey(nip: string): string | null {
+  const digits = (nip || '').replace(/\D/g, '');
+  return digits.length >= 10 ? `nip:${digits}` : null;
+}
+
+function normalizeNameKey(nama: string): string {
+  return (nama || '')
+    .toLowerCase()
+    .replace(/[.,']/g, ' ')
+    .replace(/\b(s\s*pd\s*i?|s\s*si|s\s*kom|s\s*sos|s\s*s|s\s*i\s*pust|m\s*pd|drs|dra|gr)\b/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim();
 }
 
 export const FileGuruModule: React.FC<FileGuruModuleProps> = ({
@@ -34,36 +50,62 @@ export const FileGuruModule: React.FC<FileGuruModuleProps> = ({
 }) => {
   const people = useMemo<UnifiedPerson[]>(() => {
     const map = new Map<string, UnifiedPerson>();
+    const nipIndex = new Map<string, string>();
+    const nameIndex = new Map<string, string>();
+
+    const registerPerson = (
+      nama: string,
+      nip: string,
+      golongan: string,
+      info: string,
+    ) => {
+      const nipKey = normalizeNipKey(nip);
+      const nameKey = normalizeNameKey(nama);
+      const existingKey =
+        (nipKey && nipIndex.get(nipKey)) || nameIndex.get(nameKey);
+      if (existingKey) return;
+
+      const canonicalKey = nama.trim().toLowerCase();
+      map.set(canonicalKey, {
+        key: canonicalKey,
+        nama,
+        nip: nip || '-',
+        golongan: golongan || '-',
+        info,
+      });
+      if (nipKey) nipIndex.set(nipKey, canonicalKey);
+      if (nameKey) nameIndex.set(nameKey, canonicalKey);
+    };
+
     categories.forEach((cat) => {
       cat.employees.forEach((emp) => {
-        const k = emp.nama.trim().toLowerCase();
-        if (!map.has(k)) {
-          map.set(k, {
-            key: k,
-            nama: emp.nama,
-            nip: emp.nip || '-',
-            info: `${cat.label} • ${emp.jabatanBaris1}`,
-          });
-        }
+        registerPerson(
+          emp.nama,
+          emp.nip,
+          emp.golongan || '-',
+          `${cat.label} • ${emp.jabatanBaris1}`,
+        );
       });
     });
+
     eventEmployees.forEach((ev) => {
-      const k = ev.nama.trim().toLowerCase();
-      if (!map.has(k)) {
-        map.set(k, {
-          key: k,
-          nama: ev.nama,
-          nip: ev.nip || '-',
-          info: ev.jabatan || 'Guru / Pegawai',
-        });
-      }
+      registerPerson(
+        ev.nama,
+        ev.nip,
+        '-',
+        ev.jabatan || 'Guru / Pegawai',
+      );
     });
+
     return Array.from(map.values());
   }, [categories, eventEmployees]);
 
   const [search, setSearch] = useState('');
   const [selectedKey, setSelectedKey] = useState<string>(people[0]?.key || '');
   const [uploading, setUploading] = useState(false);
+  const [isKpUpload, setIsKpUpload] = useState(false);
+  const [kpGolongan, setKpGolongan] = useState('IV/c');
+  const [kpNotice, setKpNotice] = useState<string | null>(null);
 
   const filteredPeople = useMemo(() => {
     const q = search.trim().toLowerCase();
@@ -88,7 +130,9 @@ export const FileGuruModule: React.FC<FileGuruModuleProps> = ({
     const fileList = e.target.files;
     if (!fileList || fileList.length === 0 || !selectedPerson) return;
     setUploading(true);
+    setKpNotice(null);
     try {
+      let triggeredKp = false;
       for (const file of Array.from(fileList)) {
         const dataUrl = await new Promise<string>((resolve, reject) => {
           const reader = new FileReader();
@@ -96,16 +140,32 @@ export const FileGuruModule: React.FC<FileGuruModuleProps> = ({
           reader.onerror = () => reject(new Error('Gagal membaca file'));
           reader.readAsDataURL(file);
         });
-        onAddFile({
-          id: `file-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
-          employeeKey: selectedPerson.key,
-          employeeName: selectedPerson.nama,
-          fileName: file.name,
-          fileType: file.type || 'application/octet-stream',
-          fileSize: file.size,
-          uploadedAt: new Date().toLocaleDateString('id-ID'),
-          dataUrl,
-        });
+        const detectedKp = isKpUpload || isKpFileName(file.name);
+        if (detectedKp) triggeredKp = true;
+        onAddFile(
+          {
+            id: `file-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+            employeeKey: selectedPerson.key,
+            employeeName: selectedPerson.nama,
+            fileName: file.name,
+            fileType: file.type || 'application/octet-stream',
+            fileSize: file.size,
+            uploadedAt: new Date().toLocaleDateString('id-ID'),
+            dataUrl,
+          },
+          {
+            isKp: detectedKp,
+            newGolongan: isKpUpload ? kpGolongan : undefined,
+          },
+        );
+      }
+      if (triggeredKp) {
+        const isKepsek = isKepalaSekolah({ jabatanBaris1: selectedPerson.info });
+        setKpNotice(
+          isKepsek
+            ? 'Berkas KP diunggah. Kepala Sekolah tetap berada di posisi paling atas.'
+            : 'Berkas KP diunggah. Urutan daftar guru otomatis diperbarui sesuai golongan tertinggi (IV/d, IV/c, dst).',
+        );
       }
     } finally {
       setUploading(false);
@@ -166,6 +226,7 @@ export const FileGuruModule: React.FC<FileGuruModuleProps> = ({
                         isSelected ? 'text-emerald-100' : 'text-slate-500'
                       }`}
                     >
+                      {person.golongan !== '-' ? `[${person.golongan}] ` : ''}
                       {person.info} {person.nip !== '-' ? `• ${person.nip}` : ''}
                     </p>
                   </div>
@@ -204,18 +265,50 @@ export const FileGuruModule: React.FC<FileGuruModuleProps> = ({
                 </div>
 
                 {editMode && (
-                  <label className="px-4 py-2 bg-emerald-700 hover:bg-emerald-800 text-white text-xs sm:text-sm font-semibold rounded-xl flex items-center gap-2 cursor-pointer shadow-xs">
-                    <Upload className="w-4 h-4" />
-                    <span>{uploading ? 'Mengunggah...' : 'Upload File'}</span>
-                    <input
-                      type="file"
-                      multiple
-                      onChange={handleFileUpload}
-                      className="hidden"
-                    />
-                  </label>
+                  <div className="flex flex-wrap items-center gap-2">
+                    <label className="flex items-center gap-1.5 px-2.5 py-1.5 bg-amber-50 border border-amber-200 rounded-xl text-xs font-semibold text-amber-900 cursor-pointer">
+                      <input
+                        type="checkbox"
+                        checked={isKpUpload}
+                        onChange={(e) => setIsKpUpload(e.target.checked)}
+                        className="accent-emerald-700"
+                      />
+                      <Award className="w-3.5 h-3.5 text-amber-700" />
+                      <span>Kenaikan Pangkat (KP)</span>
+                    </label>
+                    {isKpUpload && (
+                      <select
+                        value={kpGolongan}
+                        onChange={(e) => setKpGolongan(e.target.value)}
+                        className="px-2.5 py-1.5 border border-amber-300 rounded-xl text-xs font-bold bg-white"
+                        title="Pilih Golongan Baru"
+                      >
+                        {GOLONGAN_OPTIONS.map((g) => (
+                          <option key={g} value={g}>
+                            Gol. {g}
+                          </option>
+                        ))}
+                      </select>
+                    )}
+                    <label className="px-4 py-2 bg-emerald-700 hover:bg-emerald-800 text-white text-xs sm:text-sm font-semibold rounded-xl flex items-center gap-2 cursor-pointer shadow-xs">
+                      <Upload className="w-4 h-4" />
+                      <span>{uploading ? 'Mengunggah...' : 'Upload File'}</span>
+                      <input
+                        type="file"
+                        multiple
+                        onChange={handleFileUpload}
+                        className="hidden"
+                      />
+                    </label>
+                  </div>
                 )}
               </div>
+
+              {kpNotice && (
+                <div className="text-xs text-emerald-800 bg-emerald-50 border border-emerald-200 rounded-xl px-3.5 py-2 font-medium">
+                  {kpNotice}
+                </div>
+              )}
 
               {personFiles.length === 0 ? (
                 <div className="py-14 text-center border-2 border-dashed border-slate-200 rounded-2xl">
