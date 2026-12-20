@@ -357,10 +357,12 @@ export async function exportEventAttendanceToExcel(
     ws.mergeCells(`A10:${lastCol}10`);
     ws.getCell('A10').value = `KEGIATAN : ${config.kegiatan || '_________________________________________'}`;
     ws.getCell('A10').font = { name: 'Times New Roman', size: 11, bold: true };
+    ws.getCell('A10').alignment = { horizontal: 'center', vertical: 'middle' };
 
     ws.mergeCells(`A11:${lastCol}11`);
     ws.getCell('A11').value = `HARI, TANGGAL : ${config.hariTanggal || '________________'}   JAM : ${config.jam || '______'} WIB`;
     ws.getCell('A11').font = { name: 'Times New Roman', size: 11, bold: true };
+    ws.getCell('A11').alignment = { horizontal: 'center', vertical: 'middle' };
 
     // Table headers row 13-14
     ws.mergeCells('A13:A14');

@@ -664,12 +664,18 @@ export async function exportEventAttendanceToPdf(
   y += 7;
 
   doc.setFontSize(10);
-  doc.text(`KEGIATAN : ${config.kegiatan || '_________________________________________'}`, 14, y);
+  doc.text(
+    `KEGIATAN : ${config.kegiatan || '_________________________________________'}`,
+    pageWidth / 2,
+    y,
+    { align: 'center' },
+  );
   y += 5;
   doc.text(
     `HARI, TANGGAL : ${config.hariTanggal || '________________'}   JAM : ${config.jam || '______'} WIB`,
-    14,
+    pageWidth / 2,
     y,
+    { align: 'center' },
   );
   y += 4;
 

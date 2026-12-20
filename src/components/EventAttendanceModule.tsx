@@ -251,11 +251,11 @@ export const EventAttendanceModule: React.FC<EventAttendanceModuleProps> = ({
             </div>
           </div>
 
-          <h3 className="text-center font-bold text-base uppercase tracking-wide mb-4">
+          <h3 className="text-center font-bold text-base uppercase tracking-wide mb-3">
             DAFTAR HADIR GURU DAN PEGAWAI
           </h3>
 
-          <div className="text-sm font-bold space-y-1 mb-4">
+          <div className="text-center text-sm font-bold space-y-1 mb-4">
             <p>KEGIATAN : {config.kegiatan || '_________________________________________'}</p>
             <p>
               HARI, TANGGAL : {config.hariTanggal || '________________'} &nbsp;&nbsp; JAM :{' '}

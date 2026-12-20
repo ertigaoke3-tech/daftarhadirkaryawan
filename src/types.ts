@@ -67,6 +67,7 @@ export interface EventAttendanceConfig {
 }
 
 export interface AppState {
+  schemaVersion?: number;
   settings: AppSettings;
   holidays: Holiday[];
   categories: CategoryGroup[];

@@ -30,7 +30,7 @@ import { LettersModule } from './components/LettersModule';
 import { EmployeeModal } from './components/EmployeeModal';
 import { SettingsModal } from './components/SettingsModal';
 
-const LOCAL_STORAGE_KEY = 'daftar_hadir_smpn4pare_v1';
+const LOCAL_STORAGE_KEY = 'daftar_hadir_smpn4pare_v2';
 
 const NAV_ITEMS: Array<{
   key: MenuKey;
@@ -92,7 +92,7 @@ export function App() {
         const res = await fetch('/api/state');
         if (res.ok) {
           const json = await res.json();
-          if (!cancelled && json.exists && json.data) {
+          if (!cancelled && json.exists && json.data && json.data.schemaVersion === 2) {
             setState({
               ...INITIAL_STATE,
               ...json.data,
@@ -108,11 +108,13 @@ export function App() {
         const raw = localStorage.getItem(LOCAL_STORAGE_KEY);
         if (!cancelled && raw) {
           const parsed = JSON.parse(raw);
-          setState({
-            ...INITIAL_STATE,
-            ...parsed,
-            settings: { ...INITIAL_STATE.settings, ...(parsed.settings || {}) },
-          });
+          if (parsed && parsed.schemaVersion === 2) {
+            setState({
+              ...INITIAL_STATE,
+              ...parsed,
+              settings: { ...INITIAL_STATE.settings, ...(parsed.settings || {}) },
+            });
+          }
         }
       } catch {
         // Ignore parse errors
