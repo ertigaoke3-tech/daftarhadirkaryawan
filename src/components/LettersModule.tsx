@@ -147,21 +147,21 @@ export const LettersModule: React.FC<LettersModuleProps> = ({
   });
 
   const [pengantar, setPengantar] = useState<SuratPengantarData>({
-    nomorSurat: '900 /     / 418.20.2.76.04 / 2026',
+    nomorSurat: '900/ 680 /418.20.2.76.04/2026',
     tanggalSurat: todayIso(),
-    kepadaYth: 'Kepala Dinas Pendidikan Kab. Kediri\nBidang Keuangan',
+    kepadaYth: 'Kepala Dinas Pendidikan\nKab. Kediri\nBidang Keuangan',
     tujuanAlamat: 'Jln. Airlangga Paron',
     tujuanKota: 'Kediri',
     rows: [
       {
         id: 'p-1',
-        uraian: 'Mengirimkan Berkas SPJ GAJI Desember 2026 SMP Negeri 4 Pare.',
+        uraian: 'Mengirimkan Berkas SPJ GAJI Desember 2026',
         jumlah: '2 (dua) Rangkap Berkas',
-        keterangan: 'Berkas Terlampir',
+        keterangan: 'Dikirim dengan hormat, Terimakasih.',
       },
       {
         id: 'p-2',
-        uraian: 'Mengirimkan Berkas BKU TW4 Tahun 2026 SMP Negeri 4 Pare.',
+        uraian: 'Mengirimkan Berkas BKU TW4 Tahun 2026\n\nSMP Negeri 4 Pare.\nBerkas Terlampir,',
         jumlah: '1 (satu) Rangkap berkas',
         keterangan: '',
       },
@@ -1553,16 +1553,16 @@ export const LettersModule: React.FC<LettersModuleProps> = ({
 
             {menu === 'surat-pengantar' && (
               <>
-                <div className="flex justify-end mb-3">
-                  <div className="w-64 text-sm">
-                    <p>
+                <div className="flex justify-end mb-4">
+                  <div className="w-64 text-sm leading-snug">
+                    <p className="text-right mb-3">
                       {settings.city}, {formatIndoDatePreview(pengantar.tanggalSurat)}
                     </p>
-                    <p className="mt-2">Kepada :</p>
+                    <p>Kepada :</p>
                     <p className="whitespace-pre-line">Yth. {pengantar.kepadaYth}</p>
                     {pengantar.tujuanAlamat && <p>{pengantar.tujuanAlamat}</p>}
-                    <p>Di -</p>
-                    <p className="pl-6 font-semibold">{pengantar.tujuanKota}</p>
+                    <p>Di –</p>
+                    <p className="pl-10">{pengantar.tujuanKota}</p>
                   </div>
                 </div>
                 <div className="text-center mb-4">
@@ -1571,49 +1571,53 @@ export const LettersModule: React.FC<LettersModuleProps> = ({
                   </h3>
                   <p className="text-sm">Nomor : {pengantar.nomorSurat}</p>
                 </div>
-                <table className="w-full border-collapse border border-slate-900 text-xs mb-4">
+                <table className="w-full border-collapse border border-slate-900 text-xs mb-10">
                   <thead>
-                    <tr className="bg-slate-100">
-                      <th className="border border-slate-900 px-2 py-1.5 text-center w-10">No.</th>
-                      <th className="border border-slate-900 px-2 py-1.5 text-center">URAIAN</th>
-                      <th className="border border-slate-900 px-2 py-1.5 text-center w-28">
+                    <tr className="border-b border-slate-900">
+                      <th className="border-r border-slate-900 px-2 py-2 text-center w-10 font-normal">
+                        No.
+                      </th>
+                      <th className="border-r border-slate-900 px-2 py-2 text-center font-normal">
+                        URAIAN
+                      </th>
+                      <th className="border-r border-slate-900 px-2 py-2 text-center w-24 font-normal">
                         JUMLAH
                       </th>
-                      <th className="border border-slate-900 px-2 py-1.5 text-center w-32">
-                        KETERANGAN
-                      </th>
+                      <th className="px-2 py-2 text-center w-44 font-normal">KETERANGAN</th>
                     </tr>
                   </thead>
                   <tbody>
                     {pengantar.rows.map((r, idx) => (
                       <tr key={r.id}>
-                        <td className="border border-slate-900 px-2 py-1.5 text-center">
+                        <td className="border-r border-slate-900 px-2 py-2 text-center align-top">
                           {idx + 1}.
                         </td>
-                        <td className="border border-slate-900 px-2 py-1.5">{r.uraian || '-'}</td>
-                        <td className="border border-slate-900 px-2 py-1.5 text-center">
+                        <td className="border-r border-slate-900 px-3 py-2 align-top whitespace-pre-line">
+                          {r.uraian || '-'}
+                        </td>
+                        <td className="border-r border-slate-900 px-2 py-2 text-center align-top whitespace-pre-line">
                           {r.jumlah || '-'}
                         </td>
-                        <td className="border border-slate-900 px-2 py-1.5">
-                          {r.keterangan || '-'}
+                        <td className="px-2 py-2 align-top whitespace-pre-line">
+                          {r.keterangan || ''}
                         </td>
                       </tr>
                     ))}
                   </tbody>
                 </table>
-                <p className="mb-6">Dikirim dengan hormat, Terimakasih.</p>
                 <div className="grid grid-cols-2 gap-8 text-sm">
                   <div>
-                    <p>Diterima Tgl ____________________</p>
+                    <p>Diterima Tgl __________________</p>
                     <p>Yang Menerima,</p>
                     <div className="h-16" />
-                    <p>_______________________</p>
+                    <p>_____________________</p>
                   </div>
-                  <div>
+                  <div className="pl-10">
                     <p>Mengetahui,</p>
                     <p>{settings.principalTitle}</p>
                     <div className="h-16" />
-                    <p className="font-bold">{settings.principalName}</p>
+                    <p>{settings.principalName}</p>
+                    {settings.principalRank && <p>{settings.principalRank}</p>}
                     <p>{settings.principalNip}</p>
                   </div>
                 </div>

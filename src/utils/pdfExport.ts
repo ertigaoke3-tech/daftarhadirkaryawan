@@ -542,70 +542,93 @@ export async function exportSuratPengantarPdf(
 
   doc.setFont('helvetica', 'normal');
   doc.setFontSize(11);
-  doc.text(`${settings.city}, ${formatIndoDate(data.tanggalSurat)}`, pageWidth - 78, y);
-  y += 6;
+  doc.text(`${settings.city}, ${formatIndoDate(data.tanggalSurat)}`, pageWidth - 18, y, {
+    align: 'right',
+  });
+  y += 8;
 
-  doc.text('Kepada :', 115, y);
+  doc.text('Kepada :', 118, y);
   y += 5.5;
-  doc.text(`Yth. ${data.kepadaYth}`, 115, y);
-  y += 5.5;
+  const ythLines = doc.splitTextToSize(`Yth. ${data.kepadaYth}`, 74);
+  doc.text(ythLines, 118, y);
+  y += ythLines.length * 5.2;
   if (data.tujuanAlamat) {
-    const addr = doc.splitTextToSize(data.tujuanAlamat, 75);
-    doc.text(addr, 115, y);
-    y += addr.length * 5.5;
+    const addr = doc.splitTextToSize(data.tujuanAlamat, 74);
+    doc.text(addr, 118, y);
+    y += addr.length * 5.2;
   }
-  doc.text('Di -', 115, y);
-  y += 5.5;
-  doc.text(`      ${data.tujuanKota}`, 115, y);
-  y += 10;
+  doc.text('Di –', 118, y);
+  y += 5.2;
+  doc.text(`       ${data.tujuanKota}`, 118, y);
+  y += 12;
 
   y = drawLetterTitle(doc, y, 'S U R A T - P E N G A N T A R', data.nomorSurat);
 
   autoTable(doc, {
     startY: y,
     head: [['No.', 'URAIAN', 'JUMLAH', 'KETERANGAN']],
-    body: data.rows.map((r, idx) => [`${idx + 1}.`, r.uraian || '-', r.jumlah || '-', r.keterangan || '-']),
-    theme: 'grid',
+    body: data.rows.map((r, idx) => [
+      `${idx + 1}.`,
+      r.uraian || '-',
+      r.jumlah || '-',
+      r.keterangan || '',
+    ]),
+    theme: 'plain',
     margin: { left: 18, right: 18 },
     styles: {
       font: 'helvetica',
       fontSize: 10.5,
       textColor: [15, 23, 42],
-      lineColor: [30, 41, 59],
-      lineWidth: 0.25,
+      cellPadding: 2.5,
       valign: 'top',
     },
     headStyles: {
-      fillColor: [241, 245, 249],
+      fillColor: [255, 255, 255],
       textColor: [15, 23, 42],
-      fontStyle: 'bold',
+      fontStyle: 'normal',
       halign: 'center',
+      lineColor: [30, 41, 59],
+      lineWidth: { top: 0.3, bottom: 0.3, left: 0.3, right: 0.3 },
+    },
+    bodyStyles: {
+      lineColor: [30, 41, 59],
+      lineWidth: { top: 0, bottom: 0, left: 0.3, right: 0.3 },
     },
     columnStyles: {
       0: { cellWidth: 12, halign: 'center' },
-      2: { cellWidth: 32, halign: 'center' },
-      3: { cellWidth: 42 },
+      2: { cellWidth: 26, halign: 'center' },
+      3: { cellWidth: 48 },
+    },
+    didDrawPage: (hookData) => {
+      const table = hookData.table;
+      const startX = table.settings.margin.left;
+      const endX = pageWidth - table.settings.margin.right;
+      const finalY = hookData.cursor?.y || y;
+      doc.setDrawColor(30, 41, 59);
+      doc.setLineWidth(0.3);
+      doc.line(startX, finalY, endX, finalY);
     },
   });
 
-  y = ((doc as any).lastAutoTable?.finalY || y + 30) + 8;
+  y = ((doc as any).lastAutoTable?.finalY || y + 30) + 14;
   doc.setFont('helvetica', 'normal');
   doc.setFontSize(11);
-  doc.text('Dikirim dengan hormat, Terimakasih.', 20, y);
-  y += 10;
 
-  doc.text('Diterima Tgl ____________________', 20, y);
+  doc.text('Diterima Tgl __________________', 20, y);
   doc.text('Mengetahui,', pageWidth - 78, y);
   y += 5.5;
   doc.text('Yang Menerima,', 20, y);
   doc.text(settings.principalTitle, pageWidth - 78, y);
 
   y += 22;
-  doc.text('_______________________', 20, y);
-  doc.setFont('helvetica', 'bold');
+  doc.text('_____________________', 20, y);
   doc.text(settings.principalName, pageWidth - 78, y);
-  doc.setFont('helvetica', 'normal');
-  doc.text(settings.principalNip, pageWidth - 78, y + 5);
+  if (settings.principalRank) {
+    doc.text(settings.principalRank, pageWidth - 78, y + 5);
+    doc.text(settings.principalNip, pageWidth - 78, y + 10);
+  } else {
+    doc.text(settings.principalNip, pageWidth - 78, y + 5);
+  }
 
   doc.save(`Surat_Pengantar_${data.tanggalSurat || 'dokumen'}.pdf`);
 }
