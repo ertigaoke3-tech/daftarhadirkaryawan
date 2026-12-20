@@ -1,4 +1,5 @@
 import ExcelJS from 'exceljs';
+import { YearlyStudent } from '../types';
 
 export interface DetectedStudentRow {
   id: string;
@@ -163,4 +164,65 @@ export async function parseStudentExcelFile(file: File): Promise<DetectedExcelRe
     headers: headers.filter(Boolean),
     students,
   };
+}
+
+export async function parseYearlyClassRosterExcel(file: File): Promise<YearlyStudent[]> {
+  const buffer = await file.arrayBuffer();
+  const wb = new ExcelJS.Workbook();
+  await wb.xlsx.load(buffer);
+  const ws = wb.worksheets[0];
+  if (!ws) throw new Error('File Excel tidak memiliki sheet yang terbaca.');
+
+  const results: YearlyStudent[] = [];
+  const maxCol = Math.min(ws.columnCount || 300, 300);
+
+  // 1. Try multi-block class roster format (DAFTAR NAMA SISWA KELAS 7/8/9.xlsx)
+  for (let c = 1; c <= maxCol; c++) {
+    const colHeader = cellToString(ws.getRow(6).getCell(c).value);
+    const nisHeader = cellToString(ws.getRow(6).getCell(c + 1).value);
+    if (/^NO$/i.test(colHeader) && /^NIS$/i.test(nisHeader)) {
+      const kelasVal = cellToString(ws.getRow(2).getCell(c).value);
+      const kelasName = kelasVal.replace(/^KELAS\s+/i, '').trim() || 'Umum';
+      const tingkatMatch = kelasName.match(/^(\d+)/);
+      const tingkat = tingkatMatch ? `Kelas ${tingkatMatch[1]}` : 'Kelas 7';
+      const waliRaw = cellToString(ws.getRow(5).getCell(c).value);
+      const waliKelas = waliRaw.replace(/^WALI\s*KELAS\s*:\s*/i, '').trim();
+
+      for (let r = 8; r <= ws.rowCount; r++) {
+        const noVal = cellToString(ws.getRow(r).getCell(c).value);
+        const nis = cellToString(ws.getRow(r).getCell(c + 1).value);
+        const nama = cellToString(ws.getRow(r).getCell(c + 2).value);
+        const lp = cellToString(ws.getRow(r).getCell(c + 3).value).toUpperCase();
+        if (/^\d+$/.test(noVal) && nama && (lp === 'L' || lp === 'P')) {
+          results.push({
+            id: `ys-${Date.now()}-${kelasName}-${r}`,
+            tingkat,
+            kelas: kelasName,
+            waliKelas,
+            nis,
+            nama,
+            lp,
+          });
+        }
+      }
+      c += 4;
+    }
+  }
+
+  if (results.length > 0) return results;
+
+  // 2. Fallback: standard single-table format
+  const fallback = await parseStudentExcelFile(file);
+  return fallback.students.map((s, idx) => {
+    const m = (s.kelas || '').match(/^(\d+)/);
+    return {
+      id: `ys-${Date.now()}-${idx}`,
+      tingkat: m ? `Kelas ${m[1]}` : 'Kelas 7',
+      kelas: s.kelas || '-',
+      waliKelas: '',
+      nis: s.nomorInduk || s.nisn || '',
+      nama: s.nama,
+      lp: (s.jenisKelamin || '').toUpperCase().startsWith('P') ? 'P' : 'L',
+    };
+  });
 }

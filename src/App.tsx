@@ -32,6 +32,7 @@ import { PinGate } from './components/PinGate';
 import { HomeView } from './components/HomeView';
 import { AttendanceModule } from './components/AttendanceModule';
 import { DataSiswaLengkapModule } from './components/DataSiswaLengkapModule';
+import { DataSiswaPertahunModule } from './components/DataSiswaPertahunModule';
 import { EventAttendanceModule } from './components/EventAttendanceModule';
 import { FileGuruModule } from './components/FileGuruModule';
 import { LettersModule } from './components/LettersModule';
@@ -61,6 +62,7 @@ const SISWA_MENU_ITEMS: Array<{
   icon: React.ComponentType<{ className?: string }>;
 }> = [
   { key: 'data-siswa-lengkap', label: 'DATA SISWA LENGKAP', icon: FileSpreadsheet },
+  { key: 'data-siswa-pertahun', label: 'DATA SISWA PERTAHUN', icon: CalendarCheck },
   { key: 'surat-tugas-siswa', label: 'Surat Tugas Siswa', icon: Users },
   { key: 'surat-keterangan-siswa', label: 'Surat Keterangan Siswa', icon: GraduationCap },
   { key: 'surat-keterangan-pip', label: 'Surat Keterangan PIP', icon: FileBadge },
@@ -601,11 +603,20 @@ export function App() {
           />
         )}
 
+        {activeMenu === 'data-siswa-pertahun' && (
+          <DataSiswaPertahunModule
+            years={state.yearlyStudents || []}
+            editMode={editMode}
+            onChangeYears={(next) => setState((prev) => ({ ...prev, yearlyStudents: next }))}
+          />
+        )}
+
         {activeMenu !== 'home' &&
           activeMenu !== 'daftar-hadir' &&
           activeMenu !== 'daftar-hari-guru' &&
           activeMenu !== 'file-guru' &&
-          activeMenu !== 'data-siswa-lengkap' && (
+          activeMenu !== 'data-siswa-lengkap' &&
+          activeMenu !== 'data-siswa-pertahun' && (
             <LettersModule
               menu={activeMenu}
               settings={state.settings}

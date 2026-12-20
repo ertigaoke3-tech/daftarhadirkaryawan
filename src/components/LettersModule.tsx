@@ -47,7 +47,12 @@ import {
 
 export type LetterMenuKey = Exclude<
   MenuKey,
-  'home' | 'daftar-hadir' | 'daftar-hari-guru' | 'file-guru' | 'data-siswa-lengkap'
+  | 'home'
+  | 'daftar-hadir'
+  | 'daftar-hari-guru'
+  | 'file-guru'
+  | 'data-siswa-lengkap'
+  | 'data-siswa-pertahun'
 >;
 
 interface LettersModuleProps {

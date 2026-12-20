@@ -1,4 +1,5 @@
 import { AppState } from '../types';
+import { INITIAL_STUDENTS_2026_2027 } from './studentYears2026';
 
 export const INITIAL_STATE: AppState = {
   schemaVersion: 2,
@@ -137,6 +138,13 @@ export const INITIAL_STATE: AppState = {
   ],
   attendance: {},
   recap: {},
+  yearlyStudents: [
+    {
+      id: 'ta-2026-2027',
+      tahunAjaran: '2026/2027',
+      students: INITIAL_STUDENTS_2026_2027,
+    },
+  ],
   eventAttendance: {
     kegiatan: '',
     hariTanggal: '',

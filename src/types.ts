@@ -107,6 +107,22 @@ export interface StudentDatabaseState {
   students: StudentRecord[];
 }
 
+export interface YearlyStudent {
+  id: string;
+  tingkat: string; // 'Kelas 7' | 'Kelas 8' | 'Kelas 9'
+  kelas: string;   // '7A', '8B', etc.
+  waliKelas: string;
+  nis: string;
+  nama: string;
+  lp: string;      // 'L' | 'P'
+}
+
+export interface StudentYearGroup {
+  id: string;
+  tahunAjaran: string; // e.g. '2026/2027'
+  students: YearlyStudent[];
+}
+
 export interface AppState {
   schemaVersion?: number;
   settings: AppSettings;
@@ -117,6 +133,7 @@ export interface AppState {
   eventAttendance: EventAttendanceConfig;
   employeeFiles?: EmployeeFileItem[];
   studentDatabase?: StudentDatabaseState;
+  yearlyStudents?: StudentYearGroup[];
 }
 
 export type PeriodKey = '1-11' | '12-22' | '23-end';
@@ -132,6 +149,7 @@ export type MenuKey =
   | 'surat-kuasa'
   | 'file-guru'
   | 'data-siswa-lengkap'
+  | 'data-siswa-pertahun'
   | 'surat-tugas-siswa'
   | 'surat-keterangan-siswa'
   | 'surat-keterangan-pip'
