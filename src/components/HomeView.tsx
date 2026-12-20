@@ -1,5 +1,5 @@
 import React from 'react';
-import { Calendar, UserCheck, CalendarOff } from 'lucide-react';
+import { Calendar, UserCheck, CalendarOff, GraduationCap } from 'lucide-react';
 import { AppState, MenuKey } from '../types';
 import { getMonthName } from '../utils/dateUtils';
 
@@ -10,6 +10,9 @@ interface HomeViewProps {
 
 export const HomeView: React.FC<HomeViewProps> = ({ state }) => {
   const totalEmployees = state.categories.reduce((acc, c) => acc + c.employees.length, 0);
+  const latestYear = state.yearlyStudents?.[state.yearlyStudents.length - 1];
+  const totalStudents =
+    latestYear?.students.length ?? state.studentDatabase?.students.length ?? 0;
   const monthLabel = `${getMonthName(state.settings.month)} ${state.settings.year}`;
 
   return (
@@ -35,7 +38,7 @@ export const HomeView: React.FC<HomeViewProps> = ({ state }) => {
         </div>
       </div>
 
-      <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
         <div className="bg-white rounded-xl border border-slate-200 p-4 flex items-center gap-4 shadow-xs">
           <div className="w-11 h-11 rounded-xl bg-emerald-100 text-emerald-700 flex items-center justify-center">
             <UserCheck className="w-5 h-5" />
@@ -43,6 +46,16 @@ export const HomeView: React.FC<HomeViewProps> = ({ state }) => {
           <div>
             <p className="text-xs font-medium text-slate-500">Total Guru &amp; Karyawan</p>
             <p className="text-xl font-bold text-slate-900">{totalEmployees} Orang</p>
+          </div>
+        </div>
+
+        <div className="bg-white rounded-xl border border-slate-200 p-4 flex items-center gap-4 shadow-xs">
+          <div className="w-11 h-11 rounded-xl bg-amber-100 text-amber-700 flex items-center justify-center">
+            <GraduationCap className="w-5 h-5" />
+          </div>
+          <div>
+            <p className="text-xs font-medium text-slate-500">Total Siswa</p>
+            <p className="text-xl font-bold text-slate-900">{totalStudents} Siswa</p>
           </div>
         </div>
 
