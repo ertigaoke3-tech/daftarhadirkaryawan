@@ -1,7 +1,6 @@
 import React, { useState } from 'react';
 import {
   FileDown,
-  FileSpreadsheet,
   Pencil,
   Plus,
   Printer,
@@ -11,7 +10,6 @@ import {
   X,
 } from 'lucide-react';
 import { AppSettings, EventAttendanceConfig, EventEmployee } from '../types';
-import { exportEventAttendanceToExcel } from '../utils/excelExport';
 import { exportEventAttendanceToPdf } from '../utils/pdfExport';
 
 interface EventAttendanceModuleProps {
@@ -159,15 +157,6 @@ export const EventAttendanceModule: React.FC<EventAttendanceModuleProps> = ({
 
             <button
               type="button"
-              onClick={() => exportEventAttendanceToExcel(config, settings)}
-              className="px-3 py-2 bg-sky-600 hover:bg-sky-700 text-white text-xs sm:text-sm font-semibold rounded-xl flex items-center gap-1.5 cursor-pointer"
-            >
-              <FileSpreadsheet className="w-4 h-4" />
-              Excel
-            </button>
-
-            <button
-              type="button"
               onClick={() => window.print()}
               className="px-3 py-2 bg-slate-800 hover:bg-slate-900 text-white text-xs sm:text-sm font-semibold rounded-xl flex items-center gap-1.5 cursor-pointer"
             >
@@ -235,13 +224,13 @@ export const EventAttendanceModule: React.FC<EventAttendanceModuleProps> = ({
           style={{ fontFamily: "'Times New Roman', Times, serif" }}
         >
           {/* Kop Surat */}
-          <div className="flex items-center gap-4 pb-3 border-b-4 border-double border-slate-900 mb-4">
+          <div className="relative flex items-center justify-center pb-3 border-b-4 border-double border-slate-900 mb-4 min-h-[92px]">
             <img
-              src="/logo-smpn4pare.jpg"
-              alt="Logo SMPN 4 Pare"
-              className="w-20 h-20 object-contain shrink-0"
+              src="/logo-kediri.png"
+              alt="Logo Kabupaten Kediri"
+              className="w-20 h-22 object-contain sm:absolute sm:left-0"
             />
-            <div className="flex-1 text-center leading-snug">
+            <div className="text-center leading-snug">
               <p className="font-bold text-sm uppercase">{settings.schoolHeaderLine1}</p>
               <p className="font-bold text-base uppercase">{settings.schoolHeaderLine2}</p>
               <p className="font-bold text-lg uppercase">{settings.schoolName}</p>

@@ -28,6 +28,7 @@ declare module 'lucide-react' {
   export const FolderOpen: LucideIcon;
   export const GraduationCap: LucideIcon;
   export const Home: LucideIcon;
+  export const LayoutGrid: LucideIcon;
   export const Lock: LucideIcon;
   export const LogOut: LucideIcon;
   export const Pencil: LucideIcon;
@@ -40,6 +41,7 @@ declare module 'lucide-react' {
   export const Send: LucideIcon;
   export const Settings: LucideIcon;
   export const ShieldCheck: LucideIcon;
+  export const Table: LucideIcon;
   export const Trash2: LucideIcon;
   export const Upload: LucideIcon;
   export const User: LucideIcon;

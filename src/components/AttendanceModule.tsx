@@ -3,7 +3,6 @@ import {
   Calendar,
   CalendarOff,
   FileDown,
-  FileSpreadsheet,
   Printer,
   Settings,
   UserPlus,
@@ -11,7 +10,6 @@ import {
 } from 'lucide-react';
 import { AppState, DayAttendance, Employee, PeriodKey, RecapEntry } from '../types';
 import { BULAN_INDONESIA, getDaysInMonth, getMonthName, getPeriodLabel } from '../utils/dateUtils';
-import { exportAllCategoriesToExcel, exportCategoryToExcel } from '../utils/excelExport';
 import { exportAllCategoriesToPdf, exportCategoryToPdf } from '../utils/pdfExport';
 import { AttendanceTable } from './AttendanceTable';
 
@@ -53,7 +51,6 @@ export const AttendanceModule: React.FC<AttendanceModuleProps> = ({
     state.categories[0]?.id || 'guru-tetap',
   );
   const [activePeriod, setActivePeriod] = useState<PeriodKey | 'all'>('1-11');
-  const [busyAction, setBusyAction] = useState<string | null>(null);
 
   const activeCategory =
     state.categories.find((c) => c.id === activeCategoryId) || state.categories[0];
@@ -63,19 +60,6 @@ export const AttendanceModule: React.FC<AttendanceModuleProps> = ({
   const yearOptions = Array.from({ length: 11 }, (_, i) => 2024 + i);
   const periodsToRender: PeriodKey[] =
     activePeriod === 'all' ? ['1-11', '12-22', '23-end'] : [activePeriod];
-
-  const handleExportExcel = async (all: boolean) => {
-    setBusyAction(all ? 'excel-all' : 'excel');
-    try {
-      if (all) {
-        await exportAllCategoriesToExcel(state);
-      } else if (activeCategory) {
-        await exportCategoryToExcel(activeCategory, state);
-      }
-    } finally {
-      setBusyAction(null);
-    }
-  };
 
   const handleExportPdf = (all: boolean) => {
     if (all) {
@@ -236,27 +220,6 @@ export const AttendanceModule: React.FC<AttendanceModuleProps> = ({
             >
               <FileDown className="w-4 h-4" />
               PDF Semua
-            </button>
-
-            <button
-              type="button"
-              disabled={busyAction !== null}
-              onClick={() => handleExportExcel(false)}
-              className="px-3 py-2 bg-sky-600 hover:bg-sky-700 disabled:opacity-60 text-white text-xs sm:text-sm font-semibold rounded-xl flex items-center gap-1.5 cursor-pointer"
-            >
-              <FileSpreadsheet className="w-4 h-4" />
-              Excel
-            </button>
-
-            <button
-              type="button"
-              disabled={busyAction !== null}
-              onClick={() => handleExportExcel(true)}
-              className="px-3 py-2 bg-sky-50 hover:bg-sky-100 text-sky-700 border border-sky-200 disabled:opacity-60 text-xs sm:text-sm font-semibold rounded-xl flex items-center gap-1.5 cursor-pointer"
-              title="Download Excel seluruh kategori"
-            >
-              <FileSpreadsheet className="w-4 h-4" />
-              Excel Semua
             </button>
 
             <button

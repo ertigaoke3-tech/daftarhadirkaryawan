@@ -15,6 +15,7 @@ import {
   SuratPengantarData,
   SuratTugasGuruData,
   SuratTugasSiswaData,
+  YearlyStudent,
 } from '../types';
 import {
   BULAN_INDONESIA,
@@ -1605,4 +1606,134 @@ export async function exportPipKuasaPdf(data: PipKuasaData, settings: AppSetting
   }
 
   doc.save(`Surat_Kuasa_PIP_${(data.penerimaNama || data.siswaNama || 'PIP').replace(/\s+/g, '_')}.pdf`);
+}
+
+export function exportYearlyRosterToPdf(
+  tahunAjaran: string,
+  students: YearlyStudent[],
+  settings: AppSettings,
+) {
+  const doc = new jsPDF({ orientation: 'portrait', unit: 'mm', format: 'a4' });
+  const pageWidth = doc.internal.pageSize.getWidth();
+
+  // Group students by kelas
+  const groups = new Map<string, YearlyStudent[]>();
+  students.forEach((s) => {
+    const list = groups.get(s.kelas) || [];
+    list.push(s);
+    groups.set(s.kelas, list);
+  });
+
+  const sortedClasses = Array.from(groups.keys()).sort();
+  if (sortedClasses.length === 0) return;
+
+  sortedClasses.forEach((kelas, pageIdx) => {
+    if (pageIdx > 0) doc.addPage('a4', 'portrait');
+    const list = groups.get(kelas) || [];
+    const waliKelas = list[0]?.waliKelas || '-';
+    const countL = list.filter((s) => s.lp === 'L').length;
+    const countP = list.filter((s) => s.lp === 'P').length;
+
+    doc.setFont('helvetica', 'bold');
+    doc.setFontSize(10.5);
+    doc.text('DAFTAR NAMA', pageWidth / 2, 12, { align: 'center' });
+    doc.text(`KELAS ${kelas}`, pageWidth / 2, 17, { align: 'center' });
+    doc.text(`TAHUN AJARAN ${tahunAjaran}`, pageWidth / 2, 22, { align: 'center' });
+
+    doc.setFont('helvetica', 'normal');
+    doc.setFontSize(8.5);
+    doc.text(`WALI KELAS : ${waliKelas}`, 12, 28);
+    doc.text('MATA PELAJARAN : ________________________', pageWidth - 12, 28, { align: 'right' });
+
+    const blankCols = Array(10).fill('');
+    const body = list.map((s, idx) => [
+      String(idx + 1),
+      s.nis || '',
+      s.nama,
+      s.lp || '',
+      ...blankCols,
+      '',
+    ]);
+
+    autoTable(doc, {
+      startY: 31,
+      head: [
+        [
+          'NO',
+          'NIS',
+          'NAMA',
+          'L/P',
+          '',
+          '',
+          '',
+          '',
+          '',
+          '',
+          '',
+          '',
+          '',
+          '',
+          'KET',
+        ],
+      ],
+      body,
+      theme: 'grid',
+      margin: { left: 12, right: 12, bottom: 10 },
+      styles: {
+        font: 'helvetica',
+        fontSize: 7.5,
+        cellPadding: 0.9,
+        lineColor: [30, 41, 59],
+        lineWidth: 0.2,
+        textColor: [15, 23, 42],
+        valign: 'middle',
+      },
+      headStyles: {
+        fillColor: [248, 250, 252],
+        textColor: [15, 23, 42],
+        fontStyle: 'bold',
+        halign: 'center',
+      },
+      columnStyles: {
+        0: { cellWidth: 7, halign: 'center' },
+        1: { cellWidth: 13, halign: 'center' },
+        2: { cellWidth: 56, halign: 'left' },
+        3: { cellWidth: 7, halign: 'center' },
+        4: { cellWidth: 8.8 },
+        5: { cellWidth: 8.8 },
+        6: { cellWidth: 8.8 },
+        7: { cellWidth: 8.8 },
+        8: { cellWidth: 8.8 },
+        9: { cellWidth: 8.8 },
+        10: { cellWidth: 8.8 },
+        11: { cellWidth: 8.8 },
+        12: { cellWidth: 8.8 },
+        13: { cellWidth: 8.8 },
+        14: { cellWidth: 15 },
+      },
+    });
+
+    const finalY = ((doc as any).lastAutoTable?.finalY || 220) + 4;
+    doc.setFont('helvetica', 'bold');
+    doc.setFontSize(8);
+    doc.text(`L = ${countL}    P = ${countP}    Jumlah = ${list.length}`, 12, finalY);
+
+    const sigY = finalY + 5;
+    doc.setFont('helvetica', 'normal');
+    doc.setFontSize(8.5);
+    doc.text('Mengetahui,', 16, sigY);
+    doc.text(settings.principalTitle, 16, sigY + 4);
+    doc.setFont('helvetica', 'bold');
+    doc.text(settings.principalName, 16, sigY + 18);
+    doc.setFont('helvetica', 'normal');
+    doc.text(settings.principalNip, 16, sigY + 22);
+
+    const rightX = pageWidth - 65;
+    doc.text(`${settings.city}, ........................`, rightX, sigY);
+    doc.text('Guru Mata Pelajaran', rightX, sigY + 4);
+    doc.text('........................................', rightX, sigY + 18);
+    doc.text('NIP.', rightX, sigY + 22);
+  });
+
+  doc.save(`Daftar_Nama_Siswa_${tahunAjaran.replace(/[^a-zA-Z0-9]/g, '_')}.pdf`);
 }

@@ -2,32 +2,40 @@ import React, { useMemo, useState } from 'react';
 import {
   AlertCircle,
   Calendar,
+  FileDown,
+  LayoutGrid,
   Pencil,
   Plus,
+  Printer,
   Save,
   Search,
+  Table as TableIcon,
   Trash2,
   Upload,
   UserPlus,
   X,
 } from 'lucide-react';
-import { StudentYearGroup, YearlyStudent } from '../types';
+import { AppSettings, StudentYearGroup, YearlyStudent } from '../types';
 import { parseYearlyClassRosterExcel } from '../utils/studentExcelParser';
+import { exportYearlyRosterToPdf } from '../utils/pdfExport';
 
 interface DataSiswaPertahunModuleProps {
   years: StudentYearGroup[];
+  settings: AppSettings;
   editMode: boolean;
   onChangeYears: (next: StudentYearGroup[]) => void;
 }
 
 export const DataSiswaPertahunModule: React.FC<DataSiswaPertahunModuleProps> = ({
   years,
+  settings,
   editMode,
   onChangeYears,
 }) => {
   const [selectedYearId, setSelectedYearId] = useState<string>(years[0]?.id || '');
   const [tingkatFilter, setTingkatFilter] = useState<string>('Semua');
   const [kelasFilter, setKelasFilter] = useState<string>('Semua');
+  const [viewFormat, setViewFormat] = useState<'ringkas' | 'cetak'>('cetak');
   const [search, setSearch] = useState('');
   const [uploading, setUploading] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -84,6 +92,16 @@ export const DataSiswaPertahunModule: React.FC<DataSiswaPertahunModuleProps> = (
       p: list.filter((s) => s.lp === 'P').length,
     };
   }, [activeYear, filteredStudents]);
+
+  const groupedByClass = useMemo(() => {
+    const map = new Map<string, YearlyStudent[]>();
+    filteredStudents.forEach((s) => {
+      const list = map.get(s.kelas) || [];
+      list.push(s);
+      map.set(s.kelas, list);
+    });
+    return Array.from(map.entries()).sort(([a], [b]) => a.localeCompare(b));
+  }, [filteredStudents]);
 
   const handleAddYear = (e: React.FormEvent) => {
     e.preventDefault();
@@ -210,7 +228,7 @@ export const DataSiswaPertahunModule: React.FC<DataSiswaPertahunModuleProps> = (
 
   return (
     <div className="max-w-7xl mx-auto px-4 py-5 space-y-4">
-      <div className="bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 shadow-xs space-y-4">
+      <div className="bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 shadow-xs space-y-4 no-print">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
             <h2 className="text-lg font-bold text-slate-900">DATA SISWA PERTAHUN</h2>
@@ -257,6 +275,33 @@ export const DataSiswaPertahunModule: React.FC<DataSiswaPertahunModuleProps> = (
                 <Trash2 className="w-4 h-4" />
                 Hapus Tahun
               </button>
+            )}
+
+            {activeYear && filteredStudents.length > 0 && (
+              <>
+                <button
+                  type="button"
+                  onClick={() =>
+                    exportYearlyRosterToPdf(
+                      activeYear.tahunAjaran,
+                      filteredStudents,
+                      settings,
+                    )
+                  }
+                  className="px-3.5 py-2 bg-rose-600 hover:bg-rose-700 text-white text-xs font-semibold rounded-xl flex items-center gap-1.5 shadow-xs cursor-pointer"
+                >
+                  <FileDown className="w-4 h-4" />
+                  Cetak PDF
+                </button>
+                <button
+                  type="button"
+                  onClick={() => window.print()}
+                  className="px-3 py-2 bg-slate-800 hover:bg-slate-900 text-white text-xs font-semibold rounded-xl flex items-center gap-1.5 cursor-pointer"
+                >
+                  <Printer className="w-4 h-4" />
+                  Print
+                </button>
+              </>
             )}
           </div>
         </div>
@@ -330,11 +375,37 @@ export const DataSiswaPertahunModule: React.FC<DataSiswaPertahunModuleProps> = (
               </select>
             </div>
 
-            <div className="flex items-center gap-3 w-full sm:w-auto">
+            <div className="flex items-center gap-2 w-full sm:w-auto">
+              <div className="flex rounded-lg bg-slate-100 p-0.5 border border-slate-200">
+                <button
+                  type="button"
+                  onClick={() => setViewFormat('cetak')}
+                  className={`px-2.5 py-1 rounded text-xs font-semibold flex items-center gap-1 cursor-pointer ${
+                    viewFormat === 'cetak'
+                      ? 'bg-emerald-700 text-white'
+                      : 'text-slate-600 hover:text-slate-900'
+                  }`}
+                >
+                  <LayoutGrid className="w-3.5 h-3.5" />
+                  Format Cetak
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setViewFormat('ringkas')}
+                  className={`px-2.5 py-1 rounded text-xs font-semibold flex items-center gap-1 cursor-pointer ${
+                    viewFormat === 'ringkas'
+                      ? 'bg-emerald-700 text-white'
+                      : 'text-slate-600 hover:text-slate-900'
+                  }`}
+                >
+                  <TableIcon className="w-3.5 h-3.5" />
+                  Tabel Edit
+                </button>
+              </div>
               <div className="text-xs text-slate-600 bg-slate-100 px-3 py-1.5 rounded-lg font-medium shrink-0">
                 Total: <strong>{stats.total}</strong> (L: {stats.l} / P: {stats.p})
               </div>
-              <div className="relative flex-1 sm:w-64">
+              <div className="relative flex-1 sm:w-56">
                 <Search className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
                 <input
                   type="text"
@@ -356,9 +427,104 @@ export const DataSiswaPertahunModule: React.FC<DataSiswaPertahunModuleProps> = (
         </div>
       )}
 
-      {/* Table */}
-      <div className="bg-white rounded-2xl border border-slate-200 p-4 shadow-xs overflow-x-auto">
-        <table className="w-full text-xs text-left border-collapse">
+      {/* Content: Format Cetak vs Tabel Edit */}
+      {viewFormat === 'cetak' ? (
+        <div className="space-y-6">
+          {groupedByClass.length === 0 ? (
+            <div className="bg-white rounded-2xl border border-slate-200 p-10 text-center text-sm text-slate-500 italic">
+              Belum ada data siswa. Klik &ldquo;Upload Excel&rdquo; atau &ldquo;Tambah Siswa&rdquo;.
+            </div>
+          ) : (
+            groupedByClass.map(([kelas, list]) => {
+              const wali = list[0]?.waliKelas || '-';
+              const countL = list.filter((s) => s.lp === 'L').length;
+              const countP = list.filter((s) => s.lp === 'P').length;
+              return (
+                <div
+                  key={kelas}
+                  className="bg-white rounded-2xl border border-slate-200 p-5 sm:p-8 shadow-xs overflow-x-auto print:border-0 print:shadow-none print:p-0 print-page-break"
+                >
+                  <div
+                    className="max-w-4xl mx-auto text-slate-900"
+                    style={{ fontFamily: 'Arial, Helvetica, sans-serif' }}
+                  >
+                    <div className="text-center font-bold text-sm leading-snug mb-3">
+                      <p>DAFTAR NAMA</p>
+                      <p>KELAS {kelas}</p>
+                      <p>TAHUN AJARAN {activeYear?.tahunAjaran}</p>
+                    </div>
+
+                    <div className="flex flex-wrap items-center justify-between text-[11px] font-bold mb-1.5">
+                      <span>WALI KELAS : {wali}</span>
+                      <span>MATA PELAJARAN : ________________________</span>
+                    </div>
+
+                    <table className="attendance-table text-[11px] text-slate-900">
+                      <thead>
+                        <tr className="bg-slate-50">
+                          <th className="w-8 py-1 text-center font-bold">NO</th>
+                          <th className="w-16 py-1 text-center font-bold">NIS</th>
+                          <th className="py-1 px-2 text-center font-bold">NAMA</th>
+                          <th className="w-9 py-1 text-center font-bold">L/P</th>
+                          {Array.from({ length: 10 }).map((_, i) => (
+                            <th key={i} className="w-7 py-1 text-center font-bold">
+                              &nbsp;
+                            </th>
+                          ))}
+                          <th className="w-16 py-1 text-center font-bold">KET</th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        {list.map((s, idx) => (
+                          <tr key={s.id}>
+                            <td className="py-0.5 text-center">{idx + 1}</td>
+                            <td className="py-0.5 text-center font-mono text-[10px]">
+                              {s.nis || ''}
+                            </td>
+                            <td className="py-0.5 px-1.5">{s.nama}</td>
+                            <td className="py-0.5 text-center">{s.lp}</td>
+                            {Array.from({ length: 10 }).map((_, i) => (
+                              <td key={i} className="py-0.5">
+                                &nbsp;
+                              </td>
+                            ))}
+                            <td className="py-0.5">&nbsp;</td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+
+                    <div className="mt-1.5 text-[11px] font-bold flex gap-6">
+                      <span>L = {countL}</span>
+                      <span>P = {countP}</span>
+                      <span>Jumlah = {list.length}</span>
+                    </div>
+
+                    <div className="mt-4 grid grid-cols-2 gap-8 text-[11px] px-4">
+                      <div>
+                        <p>Mengetahui,</p>
+                        <p>{settings.principalTitle}</p>
+                        <div className="h-14" />
+                        <p className="font-bold">{settings.principalName}</p>
+                        <p>{settings.principalNip}</p>
+                      </div>
+                      <div className="pl-16">
+                        <p>{settings.city}, ........................</p>
+                        <p>Guru Mata Pelajaran</p>
+                        <div className="h-14" />
+                        <p>........................................</p>
+                        <p>NIP.</p>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              );
+            })
+          )}
+        </div>
+      ) : (
+        <div className="bg-white rounded-2xl border border-slate-200 p-4 shadow-xs overflow-x-auto">
+          <table className="w-full text-xs text-left border-collapse">
           <thead>
             <tr className="bg-slate-100 text-slate-700 border-b border-slate-200">
               <th className="px-3 py-2.5 text-center w-12">No</th>
@@ -416,7 +582,8 @@ export const DataSiswaPertahunModule: React.FC<DataSiswaPertahunModuleProps> = (
             )}
           </tbody>
         </table>
-      </div>
+        </div>
+      )}
 
       {/* Add Year Modal */}
       {newYearOpen && (

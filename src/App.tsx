@@ -606,6 +606,7 @@ export function App() {
         {activeMenu === 'data-siswa-pertahun' && (
           <DataSiswaPertahunModule
             years={state.yearlyStudents || []}
+            settings={state.settings}
             editMode={editMode}
             onChangeYears={(next) => setState((prev) => ({ ...prev, yearlyStudents: next }))}
           />
