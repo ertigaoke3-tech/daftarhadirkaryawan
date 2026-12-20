@@ -47,6 +47,7 @@ export const DataSiswaPertahunModule: React.FC<DataSiswaPertahunModuleProps> = (
     open: boolean;
     editing: YearlyStudent | null;
   }>({ open: false, editing: null });
+  const [detailStudent, setDetailStudent] = useState<YearlyStudent | null>(null);
   const [formTingkat, setFormTingkat] = useState('Kelas 7');
   const [formKelas, setFormKelas] = useState('7A');
   const [formWali, setFormWali] = useState('');
@@ -480,7 +481,12 @@ export const DataSiswaPertahunModule: React.FC<DataSiswaPertahunModuleProps> = (
                       </thead>
                       <tbody>
                         {list.map((s, idx) => (
-                          <tr key={s.id}>
+                          <tr
+                            key={s.id}
+                            onClick={() => setDetailStudent(s)}
+                            className="hover:bg-emerald-50/70 cursor-pointer transition-colors"
+                            title="Klik untuk melihat detail siswa"
+                          >
                             <td className="py-0.5 text-center">{idx + 1}</td>
                             <td className="py-0.5 text-center font-mono text-[10px]">
                               {s.nis || ''}
@@ -551,7 +557,12 @@ export const DataSiswaPertahunModule: React.FC<DataSiswaPertahunModuleProps> = (
               </tr>
             ) : (
               filteredStudents.map((s, idx) => (
-                <tr key={s.id} className="hover:bg-slate-50">
+                <tr
+                  key={s.id}
+                  onClick={() => setDetailStudent(s)}
+                  className="hover:bg-emerald-50/70 cursor-pointer transition-colors"
+                  title="Klik untuk melihat detail siswa"
+                >
                   <td className="px-3 py-2 text-center text-slate-500">{idx + 1}</td>
                   <td className="px-3 py-2 text-center">{s.tingkat}</td>
                   <td className="px-3 py-2 text-center font-semibold">{s.kelas}</td>
@@ -560,7 +571,10 @@ export const DataSiswaPertahunModule: React.FC<DataSiswaPertahunModuleProps> = (
                   <td className="px-3 py-2 text-center">{s.lp}</td>
                   <td className="px-3 py-2 text-slate-600">{s.waliKelas || '-'}</td>
                   {editMode && (
-                    <td className="px-3 py-2 text-center">
+                    <td
+                      className="px-3 py-2 text-center"
+                      onClick={(e) => e.stopPropagation()}
+                    >
                       <div className="flex items-center justify-center gap-1">
                         <button
                           type="button"
@@ -742,6 +756,66 @@ export const DataSiswaPertahunModule: React.FC<DataSiswaPertahunModuleProps> = (
                 </button>
               </div>
             </form>
+          </div>
+        </div>
+      )}
+
+      {detailStudent && (
+        <div
+          className="fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4"
+          onClick={() => setDetailStudent(null)}
+        >
+          <div
+            className="bg-white rounded-2xl border border-slate-200 shadow-2xl w-full max-w-sm overflow-hidden"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="flex items-center justify-between px-5 py-3.5 bg-emerald-700 text-white">
+              <div className="min-w-0">
+                <h3 className="font-bold text-sm truncate">{detailStudent.nama}</h3>
+                <p className="text-[11px] text-emerald-100">
+                  {detailStudent.tingkat} • Kelas {detailStudent.kelas}
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={() => setDetailStudent(null)}
+                className="p-1.5 rounded-lg hover:bg-emerald-600 transition-colors cursor-pointer"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+            <div className="p-5 space-y-2.5 text-xs">
+              <div className="grid grid-cols-3 gap-2 py-1.5 border-b border-slate-100">
+                <span className="text-slate-500">Nama Siswa</span>
+                <span className="col-span-2 font-semibold text-slate-900">
+                  {detailStudent.nama}
+                </span>
+              </div>
+              <div className="grid grid-cols-3 gap-2 py-1.5 border-b border-slate-100">
+                <span className="text-slate-500">NIS</span>
+                <span className="col-span-2 font-mono text-slate-800">
+                  {detailStudent.nis || '-'}
+                </span>
+              </div>
+              <div className="grid grid-cols-3 gap-2 py-1.5 border-b border-slate-100">
+                <span className="text-slate-500">Tingkat / Kelas</span>
+                <span className="col-span-2 text-slate-800">
+                  {detailStudent.tingkat} / {detailStudent.kelas}
+                </span>
+              </div>
+              <div className="grid grid-cols-3 gap-2 py-1.5 border-b border-slate-100">
+                <span className="text-slate-500">Jenis Kelamin</span>
+                <span className="col-span-2 text-slate-800">
+                  {detailStudent.lp === 'L' ? 'Laki-laki (L)' : 'Perempuan (P)'}
+                </span>
+              </div>
+              <div className="grid grid-cols-3 gap-2 py-1.5">
+                <span className="text-slate-500">Wali Kelas</span>
+                <span className="col-span-2 text-slate-800">
+                  {detailStudent.waliKelas || '-'}
+                </span>
+              </div>
+            </div>
           </div>
         </div>
       )}

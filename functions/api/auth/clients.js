@@ -15,6 +15,14 @@ async function requireAdmin(request, env) {
   return payload;
 }
 
+const ONLINE_TTL_MS = 90 * 1000;
+
+function serializeClient({ pinHash: _omit, ...rest }) {
+  const lastSeenMs = rest.lastSeenAt ? Date.parse(rest.lastSeenAt) : 0;
+  const online = Boolean(lastSeenMs && Date.now() - lastSeenMs < ONLINE_TTL_MS);
+  return { ...rest, online };
+}
+
 export async function onRequestGet({ request, env }) {
   const admin = await requireAdmin(request, env);
   if (!admin) {
@@ -22,7 +30,7 @@ export async function onRequestGet({ request, env }) {
   }
   const clients = await loadClientsKv(env);
   return Response.json({
-    clients: clients.map(({ pinHash: _omit, ...rest }) => rest),
+    clients: clients.map(serializeClient),
   });
 }
 
@@ -47,6 +55,6 @@ export async function onRequestPatch({ request, env }) {
   await saveClientsKv(env, clients);
   return Response.json({
     ok: true,
-    clients: clients.map(({ pinHash: _omit, ...rest }) => rest),
+    clients: clients.map(serializeClient),
   });
 }

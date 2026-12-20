@@ -7,6 +7,8 @@ export interface ClientAccount {
   username: string;
   status: 'pending' | 'approved' | 'rejected';
   createdAt: string;
+  lastSeenAt?: string | null;
+  online?: boolean;
 }
 
 interface AdminApprovalModalProps {
@@ -23,8 +25,8 @@ export const AdminApprovalModal: React.FC<AdminApprovalModalProps> = ({
   const [clients, setClients] = useState<ClientAccount[]>([]);
   const [loading, setLoading] = useState(false);
 
-  const loadClients = async () => {
-    setLoading(true);
+  const loadClients = async (silent = false) => {
+    if (!silent) setLoading(true);
     try {
       const res = await fetch('/api/auth/clients');
       if (res.ok) {
@@ -34,19 +36,33 @@ export const AdminApprovalModal: React.FC<AdminApprovalModalProps> = ({
         onPendingCountChange(list.filter((c) => c.status === 'pending').length);
       }
     } finally {
-      setLoading(false);
+      if (!silent) setLoading(false);
     }
   };
 
   useEffect(() => {
-    if (open) {
-      void loadClients();
-    }
+    if (!open) return;
+    void loadClients(false);
+    const interval = setInterval(() => {
+      void loadClients(true);
+    }, 15000);
+    return () => clearInterval(interval);
   }, [open]);
 
   if (!open) return null;
 
-  const handleAction = async (id: string, action: 'approve' | 'reject' | 'delete') => {
+  const onlineCount = clients.filter((c) => c.online).length;
+
+  const handleAction = async (
+    id: string,
+    action: 'approve' | 'reject' | 'delete',
+    label?: string,
+  ) => {
+    if (action === 'delete') {
+      if (!window.confirm(`Hapus akun client ${label || 'ini'} secara permanen?`)) {
+        return;
+      }
+    }
     const res = await fetch('/api/auth/clients', {
       method: 'PATCH',
       headers: { 'Content-Type': 'application/json' },
@@ -64,9 +80,15 @@ export const AdminApprovalModal: React.FC<AdminApprovalModalProps> = ({
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 backdrop-blur-xs p-4">
       <div className="w-full max-w-2xl bg-white rounded-2xl shadow-xl border border-slate-200 overflow-hidden max-h-[85vh] flex flex-col">
         <div className="flex items-center justify-between px-5 py-4 border-b border-slate-200 bg-slate-50">
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-2 flex-wrap">
             <UserCheck className="w-5 h-5 text-emerald-700" />
-            <h2 className="font-bold text-slate-800">Persetujuan Pendaftaran Akun Client</h2>
+            <h2 className="font-bold text-slate-800">Kelola &amp; Persetujuan Client</h2>
+            {onlineCount > 0 && (
+              <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-emerald-100 text-emerald-800 border border-emerald-200">
+                <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
+                {onlineCount} Online
+              </span>
+            )}
           </div>
           <button
             type="button"
@@ -93,7 +115,22 @@ export const AdminApprovalModal: React.FC<AdminApprovalModalProps> = ({
                   className="p-3.5 flex flex-wrap items-center justify-between gap-3 hover:bg-slate-50"
                 >
                   <div>
-                    <p className="text-sm font-bold text-slate-900">{c.fullName}</p>
+                    <div className="flex items-center gap-2 flex-wrap">
+                      <p className="text-sm font-bold text-slate-900">{c.fullName}</p>
+                      {c.online ? (
+                        <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-100 text-emerald-800 border border-emerald-200">
+                          <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
+                          Online
+                        </span>
+                      ) : (
+                        c.status === 'approved' && (
+                          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-medium bg-slate-100 text-slate-500 border border-slate-200">
+                            <span className="w-1.5 h-1.5 rounded-full bg-slate-400" />
+                            Offline
+                          </span>
+                        )
+                      )}
+                    </div>
                     <p className="text-xs text-slate-500">
                       Username: <strong className="font-mono text-slate-700">{c.username}</strong> •{' '}
                       <span
@@ -136,11 +173,14 @@ export const AdminApprovalModal: React.FC<AdminApprovalModalProps> = ({
                     )}
                     <button
                       type="button"
-                      onClick={() => handleAction(c.id, 'delete')}
-                      className="p-1.5 text-rose-600 hover:bg-rose-50 rounded-lg cursor-pointer"
-                      title="Hapus akun"
+                      onClick={() =>
+                        handleAction(c.id, 'delete', `"${c.fullName}" (@${c.username})`)
+                      }
+                      className="px-2.5 py-1.5 bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 text-xs font-semibold rounded-lg flex items-center gap-1 cursor-pointer"
+                      title="Hapus akun client"
                     >
-                      <Trash2 className="w-4 h-4" />
+                      <Trash2 className="w-3.5 h-3.5" />
+                      <span>Hapus</span>
                     </button>
                   </div>
                 </div>

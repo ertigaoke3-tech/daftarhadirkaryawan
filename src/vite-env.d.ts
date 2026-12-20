@@ -8,6 +8,7 @@ declare module 'lucide-react' {
   export const AlertCircle: LucideIcon;
   export const AlignCenter: LucideIcon;
   export const Archive: LucideIcon;
+  export const ArrowLeft: LucideIcon;
   export const ArrowRight: LucideIcon;
   export const Award: LucideIcon;
   export const Bold: LucideIcon;

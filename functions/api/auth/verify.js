@@ -2,6 +2,7 @@ import {
   COOKIE_NAME,
   getAuthConfig,
   loadClientsKv,
+  saveClientsKv,
   sha256Hex,
   signToken,
   timingSafeEqualStr,
@@ -67,6 +68,11 @@ export async function onRequestPost({ request, env }) {
       }
       if (found.status === 'approved' && timingSafeEqualStr(pinHash, found.pinHash)) {
         matchedRole = 'client';
+        const nowIso = new Date().toISOString();
+        const updatedClients = clients.map((c) =>
+          c.id === found.id ? { ...c, lastSeenAt: nowIso } : c,
+        );
+        await saveClientsKv(env, updatedClients);
       }
     }
   }

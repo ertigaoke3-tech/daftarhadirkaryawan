@@ -84,6 +84,7 @@ export function App() {
   const [userRole, setUserRole] = useState<'admin' | 'client' | null>(null);
   const [approvalOpen, setApprovalOpen] = useState(false);
   const [pendingClientsCount, setPendingClientsCount] = useState(0);
+  const [onlineClientsCount, setOnlineClientsCount] = useState(0);
 
   const [state, setState] = useState<AppState>(INITIAL_STATE);
   const [activeMenu, setActiveMenu] = useState<MenuKey>('home');
@@ -134,17 +135,71 @@ export function App() {
   }, []);
 
   useEffect(() => {
+    if (!authenticated || userRole !== 'client') return;
+    const pingStatus = () => {
+      fetch('/api/auth/status')
+        .then((r) => (r.ok ? r.json() : null))
+        .then((d) => {
+          if (d && !d.authenticated) {
+            setAuthenticated(false);
+            setUserRole(null);
+          }
+        })
+        .catch(() => {});
+    };
+    const interval = setInterval(pingStatus, 30000);
+    window.addEventListener('focus', pingStatus);
+    return () => {
+      clearInterval(interval);
+      window.removeEventListener('focus', pingStatus);
+    };
+  }, [authenticated, userRole]);
+
+  useEffect(() => {
+    if (!authenticated || userRole !== 'client') return;
+    const pingStatus = () => {
+      fetch('/api/auth/status')
+        .then((r) => (r.ok ? r.json() : null))
+        .then((d) => {
+          if (d && !d.authenticated) {
+            setAuthenticated(false);
+            setUserRole(null);
+          }
+        })
+        .catch(() => {});
+    };
+    const interval = setInterval(pingStatus, 30000);
+    window.addEventListener('focus', pingStatus);
+    return () => {
+      clearInterval(interval);
+      window.removeEventListener('focus', pingStatus);
+    };
+  }, [authenticated, userRole]);
+
+  useEffect(() => {
     if (!authenticated || userRole !== 'admin') return;
-    fetch('/api/auth/clients')
-      .then((r) => (r.ok ? r.json() : null))
-      .then((d) => {
-        if (d?.clients) {
-          setPendingClientsCount(
-            d.clients.filter((c: { status: string }) => c.status === 'pending').length,
-          );
-        }
-      })
-      .catch(() => {});
+    const fetchClientsSummary = () => {
+      fetch('/api/auth/clients')
+        .then((r) => (r.ok ? r.json() : null))
+        .then((d) => {
+          if (d?.clients) {
+            setPendingClientsCount(
+              d.clients.filter((c: { status: string }) => c.status === 'pending').length,
+            );
+            setOnlineClientsCount(
+              d.clients.filter((c: { online?: boolean }) => Boolean(c.online)).length,
+            );
+          }
+        })
+        .catch(() => {});
+    };
+    fetchClientsSummary();
+    const interval = setInterval(fetchClientsSummary, 15000);
+    window.addEventListener('focus', fetchClientsSummary);
+    return () => {
+      clearInterval(interval);
+      window.removeEventListener('focus', fetchClientsSummary);
+    };
   }, [authenticated, userRole]);
 
   useEffect(() => {
@@ -260,20 +315,6 @@ export function App() {
       window.removeEventListener('focus', syncFromRemote);
     };
   }, [authenticated]);
-
-  useEffect(() => {
-    if (!authenticated || userRole !== 'admin') return;
-    fetch('/api/auth/clients')
-      .then((r) => (r.ok ? r.json() : null))
-      .then((d) => {
-        if (d?.clients) {
-          setPendingClientsCount(
-            d.clients.filter((c: { status: string }) => c.status === 'pending').length,
-          );
-        }
-      })
-      .catch(() => {});
-  }, [authenticated, userRole]);
 
   useEffect(() => {
     if (!authenticated) return;
@@ -657,6 +698,15 @@ export function App() {
                 >
                   <ShieldCheck className="w-3.5 h-3.5" />
                   <span className="hidden sm:inline">Akun Client</span>
+                  {onlineClientsCount > 0 && (
+                    <span
+                      className="inline-flex items-center gap-1 px-1.5 py-0.2 bg-emerald-100 text-emerald-800 border border-emerald-300 rounded-full text-[10px] font-bold"
+                      title={`${onlineClientsCount} client sedang online`}
+                    >
+                      <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
+                      {onlineClientsCount}
+                    </span>
+                  )}
                   {pendingClientsCount > 0 && (
                     <span className="px-1.5 py-0.2 bg-rose-600 text-white rounded-full text-[10px] font-bold">
                       {pendingClientsCount}

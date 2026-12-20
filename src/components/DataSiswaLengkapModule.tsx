@@ -4,9 +4,11 @@ import {
   Search,
   Trash2,
   Upload,
+  User,
   Users,
   CheckCircle2,
   AlertCircle,
+  X,
 } from 'lucide-react';
 import { StudentDatabaseState } from '../types';
 import { parseStudentExcelFile } from '../utils/studentExcelParser';
@@ -25,6 +27,9 @@ export const DataSiswaLengkapModule: React.FC<DataSiswaLengkapModuleProps> = ({
   const [search, setSearch] = useState('');
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [selectedStudent, setSelectedStudent] = useState<
+    NonNullable<StudentDatabaseState['students']>[number] | null
+  >(null);
 
   const students = database?.students || [];
 
@@ -164,7 +169,12 @@ export const DataSiswaLengkapModule: React.FC<DataSiswaLengkapModuleProps> = ({
               </thead>
               <tbody className="divide-y divide-slate-200">
                 {filtered.map((s, idx) => (
-                  <tr key={s.id} className="hover:bg-slate-50">
+                  <tr
+                    key={s.id}
+                    onClick={() => setSelectedStudent(s)}
+                    className="hover:bg-emerald-50/70 cursor-pointer transition-colors"
+                    title="Klik untuk melihat detail siswa"
+                  >
                     <td className="px-3 py-2 text-center text-slate-500">{idx + 1}</td>
                     <td className="px-3 py-2 font-semibold text-slate-900">{s.nama}</td>
                     <td className="px-3 py-2 text-center font-mono">{s.nisn || '-'}</td>
@@ -197,6 +207,76 @@ export const DataSiswaLengkapModule: React.FC<DataSiswaLengkapModuleProps> = ({
           <div className="inline-flex items-center gap-1.5 text-xs text-slate-500 bg-slate-100 px-3 py-1.5 rounded-lg">
             <Users className="w-3.5 h-3.5" />
             <span>Mendukung kolom: Nama, NISN, NIS, Kelas, TTL, JK, Orang Tua, Alamat, KIP, Rekening</span>
+          </div>
+        </div>
+      )}
+
+      {selectedStudent && (
+        <div
+          className="fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4"
+          onClick={() => setSelectedStudent(null)}
+        >
+          <div
+            className="bg-white rounded-2xl border border-slate-200 shadow-2xl w-full max-w-md overflow-hidden"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="flex items-center justify-between px-5 py-4 bg-emerald-700 text-white">
+              <div className="flex items-center gap-2.5 min-w-0">
+                <User className="w-5 h-5 shrink-0" />
+                <div className="min-w-0">
+                  <h3 className="font-bold text-sm truncate">{selectedStudent.nama}</h3>
+                  <p className="text-[11px] text-emerald-100">
+                    Kelas {selectedStudent.kelas || '-'} • NISN {selectedStudent.nisn || '-'}
+                  </p>
+                </div>
+              </div>
+              <button
+                type="button"
+                onClick={() => setSelectedStudent(null)}
+                className="p-1.5 rounded-lg hover:bg-emerald-600 transition-colors cursor-pointer"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+            <div className="p-5 space-y-2.5 text-xs">
+              <div className="grid grid-cols-3 gap-2 py-1.5 border-b border-slate-100">
+                <span className="text-slate-500">Nama Lengkap</span>
+                <span className="col-span-2 font-semibold text-slate-900">{selectedStudent.nama}</span>
+              </div>
+              <div className="grid grid-cols-3 gap-2 py-1.5 border-b border-slate-100">
+                <span className="text-slate-500">NISN</span>
+                <span className="col-span-2 font-mono text-slate-800">
+                  {selectedStudent.nisn || '-'}
+                </span>
+              </div>
+              <div className="grid grid-cols-3 gap-2 py-1.5 border-b border-slate-100">
+                <span className="text-slate-500">Kelas / JK</span>
+                <span className="col-span-2 text-slate-800">
+                  {selectedStudent.kelas || '-'} ({selectedStudent.jenisKelamin || '-'})
+                </span>
+              </div>
+              <div className="grid grid-cols-3 gap-2 py-1.5 border-b border-slate-100">
+                <span className="text-slate-500">Tempat, Tgl Lahir</span>
+                <span className="col-span-2 text-slate-800">{selectedStudent.ttl || '-'}</span>
+              </div>
+              <div className="grid grid-cols-3 gap-2 py-1.5 border-b border-slate-100">
+                <span className="text-slate-500">Nama Orang Tua</span>
+                <span className="col-span-2 text-slate-800">
+                  {selectedStudent.namaOrangTua || '-'}
+                </span>
+              </div>
+              <div className="grid grid-cols-3 gap-2 py-1.5 border-b border-slate-100">
+                <span className="text-slate-500">Alamat</span>
+                <span className="col-span-2 text-slate-800">{selectedStudent.alamat || '-'}</span>
+              </div>
+              <div className="grid grid-cols-3 gap-2 py-1.5">
+                <span className="text-slate-500">KIP / Rekening</span>
+                <span className="col-span-2 font-mono text-slate-800">
+                  {[selectedStudent.noKip, selectedStudent.noRekening].filter(Boolean).join(' / ') ||
+                    '-'}
+                </span>
+              </div>
+            </div>
           </div>
         </div>
       )}

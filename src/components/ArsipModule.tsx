@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import {
   Archive,
+  ArrowLeft,
   Download,
   FileText,
   Folder,
@@ -33,6 +34,7 @@ export const ArsipModule: React.FC<ArsipModuleProps> = ({
   onChangeFolders,
 }) => {
   const [selectedFolderId, setSelectedFolderId] = useState<string>(folders[0]?.id || '');
+  const [mobileShowDetail, setMobileShowDetail] = useState(false);
   const [newFolderOpen, setNewFolderOpen] = useState(false);
   const [newFolderName, setNewFolderName] = useState('');
   const [search, setSearch] = useState('');
@@ -161,7 +163,11 @@ export const ArsipModule: React.FC<ArsipModuleProps> = ({
 
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
         {/* Folder List */}
-        <div className="lg:col-span-4 bg-white rounded-2xl border border-slate-200 p-4 shadow-xs space-y-2.5">
+        <div
+          className={`lg:col-span-4 bg-white rounded-2xl border border-slate-200 p-4 shadow-xs space-y-2.5 ${
+            mobileShowDetail ? 'hidden lg:block' : 'block'
+          }`}
+        >
           <p className="text-xs font-bold uppercase tracking-wider text-slate-500 px-1">
             Daftar Folder ({folders.length})
           </p>
@@ -184,7 +190,11 @@ export const ArsipModule: React.FC<ArsipModuleProps> = ({
                   >
                     <button
                       type="button"
-                      onClick={() => setSelectedFolderId(folder.id)}
+                      onClick={() => {
+                        setSelectedFolderId(folder.id);
+                        setMobileShowDetail(true);
+                        window.scrollTo({ top: 0, behavior: 'smooth' });
+                      }}
                       className="flex-1 text-left flex items-center gap-2.5 min-w-0 cursor-pointer"
                     >
                       <Folder
@@ -225,7 +235,19 @@ export const ArsipModule: React.FC<ArsipModuleProps> = ({
         </div>
 
         {/* Folder Content */}
-        <div className="lg:col-span-8 bg-white rounded-2xl border border-slate-200 p-5 shadow-xs space-y-4">
+        <div
+          className={`lg:col-span-8 bg-white rounded-2xl border border-slate-200 p-5 shadow-xs space-y-4 ${
+            mobileShowDetail ? 'block' : 'hidden lg:block'
+          }`}
+        >
+          <button
+            type="button"
+            onClick={() => setMobileShowDetail(false)}
+            className="lg:hidden inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-slate-700 bg-slate-100 hover:bg-slate-200 rounded-lg transition-colors cursor-pointer"
+          >
+            <ArrowLeft className="w-3.5 h-3.5" />
+            <span>Kembali ke Daftar Folder</span>
+          </button>
           {activeFolder ? (
             <>
               <div className="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-slate-200">
