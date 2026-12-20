@@ -3,6 +3,7 @@ import express from 'express';
 import cookieParser from 'cookie-parser';
 import crypto from 'node:crypto';
 import fs from 'node:fs/promises';
+import fsSync from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -53,6 +54,7 @@ function requireAuth(req, res, next) {
 }
 
 const app = express();
+app.set('trust proxy', 1);
 app.use(express.json({ limit: '5mb' }));
 app.use(cookieParser());
 
@@ -113,7 +115,9 @@ app.put('/api/state', requireAuth, async (req, res) => {
 });
 
 const distDir = path.join(__dirname, 'dist');
-const isProd = process.env.NODE_ENV === 'production';
+const isProd =
+  process.env.NODE_ENV === 'production' ||
+  (process.env.NODE_ENV !== 'development' && fsSync.existsSync(path.join(distDir, 'index.html')));
 
 if (isProd) {
   app.use(express.static(distDir));
