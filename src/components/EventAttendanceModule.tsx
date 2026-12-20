@@ -1,0 +1,428 @@
+import React, { useState } from 'react';
+import {
+  FileDown,
+  FileSpreadsheet,
+  Pencil,
+  Plus,
+  Printer,
+  Save,
+  Trash2,
+  UserPlus,
+  X,
+} from 'lucide-react';
+import { AppSettings, EventAttendanceConfig, EventEmployee } from '../types';
+import { exportEventAttendanceToExcel } from '../utils/excelExport';
+import { exportEventAttendanceToPdf } from '../utils/pdfExport';
+
+interface EventAttendanceModuleProps {
+  config: EventAttendanceConfig;
+  settings: AppSettings;
+  editMode: boolean;
+  onChange: (next: EventAttendanceConfig) => void;
+}
+
+export const EventAttendanceModule: React.FC<EventAttendanceModuleProps> = ({
+  config,
+  settings,
+  editMode,
+  onChange,
+}) => {
+  const [modalOpen, setModalOpen] = useState(false);
+  const [editingEmp, setEditingEmp] = useState<EventEmployee | null>(null);
+  const [formNama, setFormNama] = useState('');
+  const [formNik, setFormNik] = useState('');
+  const [formNip, setFormNip] = useState('');
+  const [formJabatan, setFormJabatan] = useState('Guru');
+
+  const openAdd = () => {
+    setEditingEmp(null);
+    setFormNama('');
+    setFormNik('');
+    setFormNip('');
+    setFormJabatan('Guru');
+    setModalOpen(true);
+  };
+
+  const openEdit = (emp: EventEmployee) => {
+    setEditingEmp(emp);
+    setFormNama(emp.nama);
+    setFormNik(emp.nik);
+    setFormNip(emp.nip);
+    setFormJabatan(emp.jabatan);
+    setModalOpen(true);
+  };
+
+  const handleSaveEmp = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!formNama.trim()) return;
+    if (editingEmp) {
+      onChange({
+        ...config,
+        employees: config.employees.map((item) =>
+          item.id === editingEmp.id
+            ? {
+                ...item,
+                nama: formNama.trim(),
+                nik: formNik.trim(),
+                nip: formNip.trim(),
+                jabatan: formJabatan.trim() || '-',
+              }
+            : item,
+        ),
+      });
+    } else {
+      onChange({
+        ...config,
+        employees: [
+          ...config.employees,
+          {
+            id: `ev-${Date.now()}`,
+            nama: formNama.trim(),
+            nik: formNik.trim(),
+            nip: formNip.trim(),
+            jabatan: formJabatan.trim() || '-',
+          },
+        ],
+      });
+    }
+    setModalOpen(false);
+  };
+
+  const handleDeleteEmp = (emp: EventEmployee) => {
+    if (!window.confirm(`Hapus "${emp.nama}" dari daftar hadir ini?`)) return;
+    onChange({
+      ...config,
+      employees: config.employees.filter((e) => e.id !== emp.id),
+    });
+  };
+
+  return (
+    <div className="max-w-6xl mx-auto px-4 py-5 space-y-4">
+      {/* Toolbar */}
+      <div className="bg-white rounded-2xl border border-slate-200 p-4 shadow-xs space-y-4 no-print">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h2 className="text-lg font-bold text-slate-900">
+              Daftar Hari Guru dan Pegawai (Kegiatan / Rapat)
+            </h2>
+            <p className="text-xs text-slate-500">
+              Format Tahun Ajaran {settings.year}/{settings.year + 1} • Tambah/kurangi nama otomatis
+              menyesuaikan nomor &amp; tabel tanda tangan
+            </p>
+          </div>
+
+          <div className="flex flex-wrap items-center gap-2">
+            <div className="flex rounded-xl bg-slate-100 p-1 border border-slate-200">
+              <button
+                type="button"
+                onClick={() => onChange({ ...config, showNik: false })}
+                className={`px-3 py-1 rounded-lg text-xs font-semibold transition cursor-pointer ${
+                  !config.showNik
+                    ? 'bg-emerald-700 text-white shadow-xs'
+                    : 'text-slate-600 hover:text-slate-900'
+                }`}
+              >
+                Tanpa NIK (Sheet 1)
+              </button>
+              <button
+                type="button"
+                onClick={() => onChange({ ...config, showNik: true })}
+                className={`px-3 py-1 rounded-lg text-xs font-semibold transition cursor-pointer ${
+                  config.showNik
+                    ? 'bg-emerald-700 text-white shadow-xs'
+                    : 'text-slate-600 hover:text-slate-900'
+                }`}
+              >
+                Dengan NIK (Sheet 2)
+              </button>
+            </div>
+
+            {editMode && (
+              <button
+                type="button"
+                onClick={openAdd}
+                className="px-3.5 py-2 bg-emerald-700 hover:bg-emerald-800 text-white text-xs sm:text-sm font-semibold rounded-xl flex items-center gap-1.5 cursor-pointer"
+              >
+                <UserPlus className="w-4 h-4" />
+                Tambah Nama
+              </button>
+            )}
+
+            <button
+              type="button"
+              onClick={() => exportEventAttendanceToPdf(config, settings)}
+              className="px-3.5 py-2 bg-rose-600 hover:bg-rose-700 text-white text-xs sm:text-sm font-semibold rounded-xl flex items-center gap-1.5 cursor-pointer"
+            >
+              <FileDown className="w-4 h-4" />
+              Cetak PDF
+            </button>
+
+            <button
+              type="button"
+              onClick={() => exportEventAttendanceToExcel(config, settings)}
+              className="px-3 py-2 bg-sky-600 hover:bg-sky-700 text-white text-xs sm:text-sm font-semibold rounded-xl flex items-center gap-1.5 cursor-pointer"
+            >
+              <FileSpreadsheet className="w-4 h-4" />
+              Excel
+            </button>
+
+            <button
+              type="button"
+              onClick={() => window.print()}
+              className="px-3 py-2 bg-slate-800 hover:bg-slate-900 text-white text-xs sm:text-sm font-semibold rounded-xl flex items-center gap-1.5 cursor-pointer"
+            >
+              <Printer className="w-4 h-4" />
+              Print
+            </button>
+          </div>
+        </div>
+
+        {/* Event Info Editor */}
+        {editMode && (
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 pt-3 border-t border-slate-100">
+            <div>
+              <label className="block text-xs font-semibold text-slate-600 mb-1">Kegiatan</label>
+              <input
+                type="text"
+                value={config.kegiatan}
+                onChange={(e) => onChange({ ...config, kegiatan: e.target.value })}
+                placeholder="Contoh: Rapat Dinas Awal Tahun"
+                className="w-full px-3 py-1.5 text-sm border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-600"
+              />
+            </div>
+            <div>
+              <label className="block text-xs font-semibold text-slate-600 mb-1">
+                Hari, Tanggal
+              </label>
+              <input
+                type="text"
+                value={config.hariTanggal}
+                onChange={(e) => onChange({ ...config, hariTanggal: e.target.value })}
+                placeholder="Contoh: Selasa, 08 September 2026"
+                className="w-full px-3 py-1.5 text-sm border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-600"
+              />
+            </div>
+            <div>
+              <label className="block text-xs font-semibold text-slate-600 mb-1">Jam (WIB)</label>
+              <input
+                type="text"
+                value={config.jam}
+                onChange={(e) => onChange({ ...config, jam: e.target.value })}
+                placeholder="Contoh: 08.00"
+                className="w-full px-3 py-1.5 text-sm border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-600"
+              />
+            </div>
+            <div>
+              <label className="block text-xs font-semibold text-slate-600 mb-1">
+                Tanggal Tanda Tangan
+              </label>
+              <input
+                type="text"
+                value={config.tanggalTtd}
+                onChange={(e) => onChange({ ...config, tanggalTtd: e.target.value })}
+                placeholder="Contoh: 08 September 2026"
+                className="w-full px-3 py-1.5 text-sm border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-600"
+              />
+            </div>
+          </div>
+        )}
+      </div>
+
+      {/* Document Preview */}
+      <div className="bg-white rounded-2xl border border-slate-200 p-6 sm:p-10 shadow-xs text-slate-900 overflow-x-auto print:border-0 print:shadow-none print:p-0">
+        <div
+          className="max-w-4xl mx-auto"
+          style={{ fontFamily: "'Times New Roman', Times, serif" }}
+        >
+          {/* Kop Surat */}
+          <div className="flex items-center gap-4 pb-3 border-b-4 border-double border-slate-900 mb-4">
+            <img
+              src="/logo-smpn4pare.jpg"
+              alt="Logo SMPN 4 Pare"
+              className="w-20 h-20 object-contain shrink-0"
+            />
+            <div className="flex-1 text-center leading-snug">
+              <p className="font-bold text-sm uppercase">{settings.schoolHeaderLine1}</p>
+              <p className="font-bold text-base uppercase">{settings.schoolHeaderLine2}</p>
+              <p className="font-bold text-lg uppercase">{settings.schoolName}</p>
+              <p className="text-xs">{settings.schoolAddress}</p>
+              <p className="text-xs">{settings.schoolNssNpsn}</p>
+              <p className="text-xs">{settings.schoolContact}</p>
+            </div>
+          </div>
+
+          <h3 className="text-center font-bold text-base uppercase tracking-wide mb-4">
+            DAFTAR HADIR GURU DAN PEGAWAI
+          </h3>
+
+          <div className="text-sm font-bold space-y-1 mb-4">
+            <p>KEGIATAN : {config.kegiatan || '_________________________________________'}</p>
+            <p>
+              HARI, TANGGAL : {config.hariTanggal || '________________'} &nbsp;&nbsp; JAM :{' '}
+              {config.jam || '______'} WIB
+            </p>
+          </div>
+
+          <table className="attendance-table text-xs text-slate-900">
+            <thead>
+              <tr className="bg-slate-50">
+                <th className="w-10 py-2 text-center font-bold">NO</th>
+                <th className="py-2 px-2 text-center font-bold">N A M A</th>
+                {config.showNik && <th className="w-36 py-2 px-2 text-center font-bold">NIK</th>}
+                <th className="w-44 py-2 px-2 text-center font-bold">N I P</th>
+                <th className="w-28 py-2 px-2 text-center font-bold">JABATAN</th>
+                <th className="w-36 py-2 px-2 text-center font-bold">TANDA TANGAN</th>
+                {editMode && (
+                  <th className="w-16 py-2 px-1 text-center font-bold no-print">AKSI</th>
+                )}
+              </tr>
+            </thead>
+            <tbody>
+              {config.employees.length === 0 ? (
+                <tr>
+                  <td
+                    colSpan={(config.showNik ? 6 : 5) + (editMode ? 1 : 0)}
+                    className="py-8 text-center text-slate-500 italic"
+                  >
+                    Belum ada nama. Aktifkan mode Edit dan klik &ldquo;Tambah Nama&rdquo;.
+                  </td>
+                </tr>
+              ) : (
+                config.employees.map((emp, idx) => (
+                  <tr key={emp.id}>
+                    <td className="py-2 text-center">{idx + 1}</td>
+                    <td className="py-2 px-2">{emp.nama}</td>
+                    {config.showNik && (
+                      <td className="py-2 px-2 text-center">{emp.nik || '-'}</td>
+                    )}
+                    <td className="py-2 px-2 text-center">{emp.nip || '-'}</td>
+                    <td className="py-2 px-2 text-center">{emp.jabatan || '-'}</td>
+                    <td className="py-2 px-3 text-left">{idx + 1}</td>
+                    {editMode && (
+                      <td className="py-1 px-1 text-center no-print">
+                        <div className="flex items-center justify-center gap-1">
+                          <button
+                            type="button"
+                            onClick={() => openEdit(emp)}
+                            className="p-1 text-slate-500 hover:text-emerald-700 hover:bg-emerald-50 rounded cursor-pointer"
+                            title="Edit baris"
+                          >
+                            <Pencil className="w-3.5 h-3.5" />
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => handleDeleteEmp(emp)}
+                            className="p-1 text-slate-500 hover:text-rose-700 hover:bg-rose-50 rounded cursor-pointer"
+                            title="Hapus baris"
+                          >
+                            <Trash2 className="w-3.5 h-3.5" />
+                          </button>
+                        </div>
+                      </td>
+                    )}
+                  </tr>
+                ))
+              )}
+            </tbody>
+          </table>
+
+          <div className="mt-6 flex justify-end pr-8 text-sm">
+            <div className="w-64">
+              <p>
+                {settings.city}, {config.tanggalTtd || '___________________'}
+              </p>
+              <p>{settings.principalTitle}</p>
+              <div className="h-16" />
+              <p className="font-bold">{settings.principalName}</p>
+              <p>{settings.principalNip}</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      {/* Add/Edit Employee Modal */}
+      {modalOpen && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 backdrop-blur-xs p-4 no-print">
+          <div className="w-full max-w-md bg-white rounded-2xl shadow-xl border border-slate-200 overflow-hidden">
+            <div className="flex items-center justify-between px-5 py-4 border-b border-slate-200 bg-slate-50">
+              <h3 className="font-bold text-slate-800 flex items-center gap-2">
+                <Plus className="w-4 h-4 text-emerald-700" />
+                {editingEmp ? 'Edit Data Guru / Pegawai' : 'Tambah Guru / Pegawai'}
+              </h3>
+              <button
+                type="button"
+                onClick={() => setModalOpen(false)}
+                className="p-1 text-slate-400 hover:text-slate-700 rounded-lg"
+              >
+                <X className="w-5 h-5" />
+              </button>
+            </div>
+            <form onSubmit={handleSaveEmp} className="p-5 space-y-3.5">
+              <div>
+                <label className="block text-xs font-semibold text-slate-600 mb-1">
+                  Nama Lengkap <span className="text-rose-600">*</span>
+                </label>
+                <input
+                  type="text"
+                  required
+                  autoFocus
+                  value={formNama}
+                  onChange={(e) => setFormNama(e.target.value)}
+                  className="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-emerald-600"
+                />
+              </div>
+              <div>
+                <label className="block text-xs font-semibold text-slate-600 mb-1">
+                  NIK (opsional)
+                </label>
+                <input
+                  type="text"
+                  value={formNik}
+                  onChange={(e) => setFormNik(e.target.value)}
+                  className="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-emerald-600"
+                />
+              </div>
+              <div>
+                <label className="block text-xs font-semibold text-slate-600 mb-1">
+                  NIP / NIGTT (opsional)
+                </label>
+                <input
+                  type="text"
+                  value={formNip}
+                  onChange={(e) => setFormNip(e.target.value)}
+                  className="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-emerald-600"
+                />
+              </div>
+              <div>
+                <label className="block text-xs font-semibold text-slate-600 mb-1">Jabatan</label>
+                <input
+                  type="text"
+                  value={formJabatan}
+                  onChange={(e) => setFormJabatan(e.target.value)}
+                  placeholder="Guru / Staf TU / PPPK / GTT / PTT"
+                  className="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-emerald-600"
+                />
+              </div>
+              <div className="flex justify-end gap-2 pt-3 border-t border-slate-100">
+                <button
+                  type="button"
+                  onClick={() => setModalOpen(false)}
+                  className="px-4 py-2 text-sm text-slate-600 hover:bg-slate-100 rounded-lg"
+                >
+                  Batal
+                </button>
+                <button
+                  type="submit"
+                  className="px-4 py-2 text-sm font-semibold text-white bg-emerald-700 hover:bg-emerald-800 rounded-lg flex items-center gap-1.5 cursor-pointer"
+                >
+                  <Save className="w-4 h-4" />
+                  Simpan
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+};

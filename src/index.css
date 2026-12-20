@@ -1,0 +1,48 @@
+@import "tailwindcss";
+
+@layer base {
+  @media print {
+    @page {
+      size: landscape;
+      margin: 8mm;
+    }
+
+    body {
+      background: #ffffff !important;
+      -webkit-print-color-adjust: exact !important;
+      print-color-adjust: exact !important;
+    }
+
+    .no-print {
+      display: none !important;
+    }
+
+    .print-page-break {
+      page-break-after: always;
+      break-after: page;
+    }
+
+    .print-page-break:last-child {
+      page-break-after: auto;
+      break-after: auto;
+    }
+  }
+}
+
+/* Custom crisp attendance table styling */
+.attendance-table {
+  border-collapse: collapse;
+  width: 100%;
+  font-family: 'Times New Roman', Times, serif;
+}
+
+.attendance-table th,
+.attendance-table td {
+  border: 1px solid #1e293b;
+}
+
+.holiday-cell {
+  background-color: #9ca3af !important;
+  -webkit-print-color-adjust: exact !important;
+  print-color-adjust: exact !important;
+}
