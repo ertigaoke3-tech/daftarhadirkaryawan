@@ -260,7 +260,7 @@ export const EventAttendanceModule: React.FC<EventAttendanceModuleProps> = ({
                 {config.showNik && <th className="w-36 py-2 px-2 text-center font-bold">NIK</th>}
                 <th className="w-44 py-2 px-2 text-center font-bold">N I P</th>
                 <th className="w-28 py-2 px-2 text-center font-bold">JABATAN</th>
-                <th className="w-36 py-2 px-2 text-center font-bold">TANDA TANGAN</th>
+                <th className="w-44 py-2 px-2 text-center font-bold">TANDA TANGAN</th>
                 {editMode && (
                   <th className="w-16 py-2 px-1 text-center font-bold no-print">AKSI</th>
                 )}
@@ -287,7 +287,7 @@ export const EventAttendanceModule: React.FC<EventAttendanceModuleProps> = ({
                     <td className="py-2 px-2 text-center">{emp.nip || '-'}</td>
                     <td className="py-2 px-2 text-center">{emp.jabatan || '-'}</td>
                     <td
-                      className={`py-2 px-3 ${
+                      className={`py-2 px-1.5 ${
                         (idx + 1) % 2 === 0 ? 'text-center' : 'text-left'
                       }`}
                     >

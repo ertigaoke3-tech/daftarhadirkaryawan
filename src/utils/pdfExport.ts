@@ -1177,14 +1177,14 @@ export async function exportEventAttendanceToPdf(
           0: { cellWidth: 9, halign: 'center' },
           2: { cellWidth: 30, halign: 'center' },
           3: { cellWidth: 35, halign: 'center' },
-          4: { cellWidth: 24, halign: 'center' },
-          5: { cellWidth: 28, halign: 'left' },
+          4: { cellWidth: 22, halign: 'center' },
+          5: { cellWidth: 36 },
         }
       : {
           0: { cellWidth: 10, halign: 'center' },
           2: { cellWidth: 40, halign: 'center' },
-          3: { cellWidth: 28, halign: 'center' },
-          4: { cellWidth: 32, halign: 'left' },
+          3: { cellWidth: 26, halign: 'center' },
+          4: { cellWidth: 40 },
         },
   });
 
