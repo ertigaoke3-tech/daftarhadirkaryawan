@@ -47,7 +47,12 @@ import { EmployeeModal } from './components/EmployeeModal';
 import { SettingsModal } from './components/SettingsModal';
 import { sortEmployeesByGolongan } from './utils/rankSort';
 import { loadStateFromIndexedDb, saveStateToIndexedDb } from './utils/indexedDbStorage';
-import { buildSyncableStatePayload, deleteRemoteFile } from './utils/fileSync';
+import {
+  buildSyncableStatePayload,
+  deleteRemoteFile,
+  fetchSharedStudentDatabase,
+  uploadSharedStudentDatabase,
+} from './utils/fileSync';
 
 const LOCAL_STORAGE_KEY = 'daftar_hadir_smpn4pare_v3';
 
@@ -214,11 +219,15 @@ export function App() {
           if (!cancelled && json.exists && json.data && json.data.schemaVersion === 3) {
             lastUpdatedAtRef.current = json.data.updatedAt || 0;
             skipRemoteSyncSave.current = true;
-            setState({
-              ...INITIAL_STATE,
-              ...json.data,
-              settings: { ...INITIAL_STATE.settings, ...(json.data.settings || {}) },
-            });
+            const sharedDb = await fetchSharedStudentDatabase();
+            if (!cancelled) {
+              setState({
+                ...INITIAL_STATE,
+                ...json.data,
+                studentDatabase: sharedDb || json.data.studentDatabase,
+                settings: { ...INITIAL_STATE.settings, ...(json.data.settings || {}) },
+              });
+            }
             return;
           }
         }
@@ -279,6 +288,12 @@ export function App() {
         setTimeout(() => setSaveNotice(null), 2600);
         return;
       }
+      const resJson = await res.json().catch(() => ({}));
+      if (resJson.persisted === 'client-only') {
+        setSaveNotice('Tersimpan lokal (KV server belum aktif)');
+        setTimeout(() => setSaveNotice(null), 2600);
+        return;
+      }
     } catch {
       setSaveNotice('Tersimpan lokal (offline)');
       setTimeout(() => setSaveNotice(null), 2600);
@@ -288,7 +303,7 @@ export function App() {
     setTimeout(() => setSaveNotice(null), 2200);
   };
 
-  // Cross-device automatic sync on window focus & every 15 seconds
+  // Cross-device automatic sync on window focus, visibility change, & every 5 seconds
   useEffect(() => {
     if (!authenticated) return;
     const syncFromRemote = async () => {
@@ -305,9 +320,11 @@ export function App() {
         ) {
           lastUpdatedAtRef.current = json.data.updatedAt;
           skipRemoteSyncSave.current = true;
+          const sharedDb = await fetchSharedStudentDatabase();
           setState({
             ...INITIAL_STATE,
             ...json.data,
+            studentDatabase: sharedDb || json.data.studentDatabase,
             settings: { ...INITIAL_STATE.settings, ...(json.data.settings || {}) },
           });
         }
@@ -316,11 +333,19 @@ export function App() {
       }
     };
 
-    const interval = setInterval(syncFromRemote, 15000);
+    const onVisibilityChange = () => {
+      if (document.visibilityState === 'visible') {
+        void syncFromRemote();
+      }
+    };
+
+    const interval = setInterval(syncFromRemote, 5000);
     window.addEventListener('focus', syncFromRemote);
+    document.addEventListener('visibilitychange', onVisibilityChange);
     return () => {
       clearInterval(interval);
       window.removeEventListener('focus', syncFromRemote);
+      document.removeEventListener('visibilitychange', onVisibilityChange);
     };
   }, [authenticated]);
 
@@ -992,13 +1017,16 @@ export function App() {
           <DataSiswaLengkapModule
             database={state.studentDatabase}
             editMode={editMode}
-            onUpdateDatabase={(next) =>
-              setState((prev) => {
-                const nextState = { ...prev, studentDatabase: next };
-                void persistState(nextState, 'Data siswa tersimpan otomatis!');
-                return nextState;
-              })
-            }
+            onUpdateDatabase={(next) => {
+              setState((prev) => ({ ...prev, studentDatabase: next }));
+              void (async () => {
+                await uploadSharedStudentDatabase(next);
+                await persistState(
+                  { ...state, studentDatabase: next },
+                  'Data siswa tersimpan & sinkron ke semua device!',
+                );
+              })();
+            }}
           />
         )}
 

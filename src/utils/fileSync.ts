@@ -1,4 +1,4 @@
-import { AppState } from '../types';
+import { AppState, StudentDatabaseState } from '../types';
 
 export async function uploadRemoteFile(
   id: string,
@@ -58,6 +58,43 @@ export async function downloadFileItem(
   a.click();
   document.body.removeChild(a);
   return true;
+}
+
+const SHARED_STUDENT_DB_FILE_ID = 'student_database_shared_v1';
+
+export async function uploadSharedStudentDatabase(
+  db: StudentDatabaseState | undefined,
+): Promise<boolean> {
+  try {
+    if (!db) {
+      await fetch(`/api/files/${SHARED_STUDENT_DB_FILE_ID}`, { method: 'DELETE' });
+      return true;
+    }
+    const res = await fetch(`/api/files/${SHARED_STUDENT_DB_FILE_ID}`, {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(db),
+    });
+    if (!res.ok) return false;
+    const json = await res.json().catch(() => ({}));
+    return json.persisted !== 'client-only';
+  } catch {
+    return false;
+  }
+}
+
+export async function fetchSharedStudentDatabase(): Promise<StudentDatabaseState | null> {
+  try {
+    const res = await fetch(`/api/files/${SHARED_STUDENT_DB_FILE_ID}`);
+    if (!res.ok) return null;
+    const json = await res.json();
+    if (json && Array.isArray(json.students)) {
+      return json as StudentDatabaseState;
+    }
+    return null;
+  } catch {
+    return null;
+  }
 }
 
 /**
