@@ -370,8 +370,8 @@ function drawKeyValueRows(
   startY: number,
   rows: Array<[string, string]>,
   labelX = 28,
-  colonX = 76,
-  valueX = 80,
+  colonX = 88,
+  valueX = 92,
 ): number {
   let y = startY;
   doc.setFont('helvetica', 'normal');

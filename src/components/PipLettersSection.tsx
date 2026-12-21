@@ -682,8 +682,10 @@ const Rows: React.FC<{ rows: Array<[string, string]> }> = ({ rows }) => (
     <tbody>
       {rows.map(([label, val]) => (
         <tr key={label}>
-          <td className="w-1 whitespace-nowrap align-top py-0.5 pl-4 pr-3">{label}</td>
-          <td className="w-4 whitespace-nowrap align-top py-0.5">:</td>
+          <td className="w-60 min-w-[235px] whitespace-nowrap align-top py-0.5 pl-4 pr-2">
+            {label}
+          </td>
+          <td className="whitespace-nowrap align-top py-0.5 pr-1.5">:</td>
           <td className="w-full align-top py-0.5 font-medium">{val || '-'}</td>
         </tr>
       ))}
