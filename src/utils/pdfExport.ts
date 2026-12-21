@@ -338,6 +338,7 @@ function drawLetterTitle(
   y: number,
   title: string,
   nomorSurat: string,
+  nomorPrefix = 'Nomor :',
 ): number {
   const pageWidth = doc.internal.pageSize.getWidth();
   doc.setFont('helvetica', 'bold');
@@ -349,7 +350,7 @@ function drawLetterTitle(
 
   doc.setFontSize(11);
   const nomorSegments = parseNomorSuratSegments(nomorSurat || '-');
-  const segments = [{ text: 'Nomor : ', bold: false }, ...nomorSegments];
+  const segments = [{ text: `${nomorPrefix} `, bold: false }, ...nomorSegments];
   let totalW = 0;
   for (const seg of segments) {
     doc.setFont('helvetica', seg.bold ? 'bold' : 'normal');
@@ -473,7 +474,7 @@ export async function exportSuratTugasGuruPdf(
 ) {
   const doc = createConfiguredPdf();
   let y = await drawLetterHeader(doc, settings);
-  y = drawLetterTitle(doc, y, 'SURAT PERINTAH TUGAS', data.nomorSurat);
+  y = drawLetterTitle(doc, y, 'SURAT PERINTAH TUGAS', data.nomorSurat, 'No. :');
 
   const pageWidth = doc.internal.pageSize.getWidth();
   const maxW = pageWidth - 40;
@@ -506,9 +507,9 @@ export async function exportSuratTugasGuruPdf(
         ['Pangkat/Gol.Ruang', t.pangkatGolongan || '-'],
         ['Jabatan', t.jabatan || '-'],
       ],
-      38,
-      78,
+      44,
       82,
+      86,
     );
   });
 
@@ -516,9 +517,9 @@ export async function exportSuratTugasGuruPdf(
     doc,
     y - 2,
     [['Unit kerja', data.unitKerja || settings.schoolName]],
-    38,
-    78,
+    44,
     82,
+    86,
   );
 
   doc.setFont('helvetica', 'normal');
@@ -547,8 +548,8 @@ export async function exportSuratTugasGuruPdf(
       ['Tempat', data.tempat],
     ],
     44,
-    78,
     82,
+    86,
   );
 
   doc.text('2.', 30, y);

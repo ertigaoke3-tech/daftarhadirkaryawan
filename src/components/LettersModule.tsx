@@ -1563,23 +1563,24 @@ export const LettersModule: React.FC<LettersModuleProps> = ({
                 <div className="text-center mb-5">
                   <h3 className="font-bold text-base underline uppercase">SURAT PERINTAH TUGAS</h3>
                   <p className="text-sm">
-                    No : <FormattedNomorSurat text={stGuru.nomorSurat} />
+                    No. : <FormattedNomorSurat text={stGuru.nomorSurat} />
                   </p>
                 </div>
                 {stGuru.dasarSurat && (
                   <div className="mb-3">
-                    <p>Dasar &nbsp;&nbsp;&nbsp;:</p>
-                    <p className="pl-16">{stGuru.dasarSurat}</p>
+                    <p>Dasar &nbsp;&nbsp;&nbsp;&nbsp;:</p>
+                    <p className="pl-12 text-justify">{stGuru.dasarSurat}</p>
                   </div>
                 )}
-                <p className="pl-16 mb-2">
+                <p className="pl-12 mb-2 text-justify">
                   Yang bertanda tangan di bawah ini Kepala {settings.schoolName} Kabupaten Kediri,
                   dengan ini memberi tugas kepada :
                 </p>
-                <div className="pl-12">
+                <div className="pl-14">
                   {stGuru.teachers.map((t) => (
                     <div key={t.id} className="mb-2">
                       <PreviewRows
+                        labelWidthClass="w-40 min-w-[160px]"
                         rows={[
                           ['N a m a', t.nama],
                           ['N I P', t.nip],
@@ -1589,19 +1590,23 @@ export const LettersModule: React.FC<LettersModuleProps> = ({
                       />
                     </div>
                   ))}
-                  <PreviewRows rows={[['Unit kerja', stGuru.unitKerja]]} />
+                  <PreviewRows
+                    labelWidthClass="w-40 min-w-[160px]"
+                    rows={[['Unit kerja', stGuru.unitKerja]]}
+                  />
                 </div>
                 <p className="mt-3">U n t u k &nbsp;&nbsp;:</p>
                 <div
-                  className={`pl-10 mt-1 flex gap-2 ${stGuru.boldTugas ? 'font-bold' : ''} ${
+                  className={`pl-8 mt-1 flex gap-2 ${stGuru.boldTugas ? 'font-bold' : ''} ${
                     stGuru.centerTugas ? 'justify-center text-center pl-0' : ''
                   }`}
                 >
                   <span>1.</span>
-                  <span>{stGuru.tugas}</span>
+                  <span className="text-justify">{stGuru.tugas}</span>
                 </div>
                 <div className="pl-14 my-2">
                   <PreviewRows
+                    labelWidthClass="w-40 min-w-[160px]"
                     rows={[
                       ['Hari / Tanggal', stGuru.hariTanggal],
                       ['Jam', stGuru.jam],
@@ -1609,9 +1614,15 @@ export const LettersModule: React.FC<LettersModuleProps> = ({
                     ]}
                   />
                 </div>
-                <p className="pl-10">2. Melaksanakan tugas ini dengan penuh tanggung jawab</p>
-                <p className="pl-10">3. Melaporkan Hasil Kegiatan</p>
-                <p className="mt-4">
+                <div className="pl-8 flex gap-2">
+                  <span>2.</span>
+                  <span>Melaksanakan tugas ini dengan penuh tanggung jawab</span>
+                </div>
+                <div className="pl-8 flex gap-2">
+                  <span>3.</span>
+                  <span>Melaporkan Hasil Kegiatan</span>
+                </div>
+                <p className="mt-4 text-justify">
                   Demikian Surat Tugas ini dibuat untuk dilaksanakan dan dipergunakan sebagaimana
                   mestinya. Apabila dikemudian hari terdapat kekeliruan dalam Surat ini, akan
                   diadakan perbaikan.
@@ -2347,12 +2358,15 @@ const TextAreaField: React.FC<{
   </div>
 );
 
-const PreviewRows: React.FC<{ rows: Array<[string, string]> }> = ({ rows }) => (
+const PreviewRows: React.FC<{
+  rows: Array<[string, string]>;
+  labelWidthClass?: string;
+}> = ({ rows, labelWidthClass = 'w-60 min-w-[235px]' }) => (
   <table className="w-full text-[13.5px]">
     <tbody>
       {rows.map(([label, val]) => (
         <tr key={label}>
-          <td className="w-60 min-w-[235px] whitespace-nowrap align-top py-0.5 pl-4 pr-2">
+          <td className={`${labelWidthClass} whitespace-nowrap align-top py-0.5 pl-4 pr-2`}>
             {label}
           </td>
           <td className="whitespace-nowrap align-top py-0.5 pr-1.5">:</td>
