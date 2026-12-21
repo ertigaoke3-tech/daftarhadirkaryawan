@@ -1904,7 +1904,7 @@ export const LettersModule: React.FC<LettersModuleProps> = ({
                       rows={[
                         ['Nama', skSiswa.nama],
                         ['Tempat, tanggal lahir', skSiswa.tempatTanggalLahir],
-                        ['NISN', skSiswa.nisn],
+                        ['Nomor Induk Sekolah Nasional', skSiswa.nisn],
                         ['Nama Orang Tua', skSiswa.namaOrangTua],
                         ['Alamat', skSiswa.alamat],
                         ['Kelas', skSiswa.kelas],
@@ -1944,7 +1944,7 @@ export const LettersModule: React.FC<LettersModuleProps> = ({
                       rows={[
                         ['Nama', skSiswa.nama],
                         ['Tempat, tanggal lahir', skSiswa.tempatTanggalLahir],
-                        ['NISN', skSiswa.nisn],
+                        ['Nomor Induk Sekolah Nasional', skSiswa.nisn],
                         ['Agama', skSiswa.agama],
                         ['Jenis Kelamin', skSiswa.jenisKelamin],
                         ['Nama Orang Tua', skSiswa.namaOrangTua],
@@ -1984,7 +1984,7 @@ export const LettersModule: React.FC<LettersModuleProps> = ({
                     <PreviewRows
                       rows={[
                         ['N a m a', skSiswa.nama],
-                        ['N I S N', skSiswa.nisn],
+                        ['Nomor Induk Sekolah Nasional', skSiswa.nisn],
                         ['Tempat dan Tanggal Lahir', skSiswa.tempatTanggalLahir],
                         ['Nama Orangtua', skSiswa.namaOrangTua],
                         ['Alamat', skSiswa.alamat],
@@ -2024,7 +2024,7 @@ export const LettersModule: React.FC<LettersModuleProps> = ({
                     <PreviewRows
                       rows={[
                         ['N a m a', skSiswa.nama],
-                        ['N I S N', skSiswa.nisn],
+                        ['Nomor Induk Sekolah Nasional', skSiswa.nisn],
                         ['Tempat dan Tanggal Lahir', skSiswa.tempatTanggalLahir],
                         ['Nama Orangtua', skSiswa.namaOrangTua],
                         ['Alamat', skSiswa.alamat],
@@ -2352,9 +2352,9 @@ const PreviewRows: React.FC<{ rows: Array<[string, string]> }> = ({ rows }) => (
     <tbody>
       {rows.map(([label, val]) => (
         <tr key={label}>
-          <td className="w-40 align-top py-0.5 pl-4">{label}</td>
-          <td className="w-4 align-top py-0.5">:</td>
-          <td className="align-top py-0.5 font-medium">{val || '-'}</td>
+          <td className="w-1 whitespace-nowrap align-top py-0.5 pl-4 pr-3">{label}</td>
+          <td className="w-4 whitespace-nowrap align-top py-0.5">:</td>
+          <td className="w-full align-top py-0.5 font-medium">{val || '-'}</td>
         </tr>
       ))}
     </tbody>

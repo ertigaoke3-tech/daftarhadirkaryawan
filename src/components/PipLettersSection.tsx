@@ -682,9 +682,9 @@ const Rows: React.FC<{ rows: Array<[string, string]> }> = ({ rows }) => (
     <tbody>
       {rows.map(([label, val]) => (
         <tr key={label}>
-          <td className="w-44 align-top py-0.5 pl-4">{label}</td>
-          <td className="w-4 align-top py-0.5">:</td>
-          <td className="align-top py-0.5 font-medium">{val || '-'}</td>
+          <td className="w-1 whitespace-nowrap align-top py-0.5 pl-4 pr-3">{label}</td>
+          <td className="w-4 whitespace-nowrap align-top py-0.5">:</td>
+          <td className="w-full align-top py-0.5 font-medium">{val || '-'}</td>
         </tr>
       ))}
     </tbody>
@@ -778,7 +778,7 @@ export const PipKeteranganPreview: React.FC<{
           rows={[
             ['Nama', data.nama],
             ['Tempat, tanggal lahir', data.ttl],
-            ['NISN', data.nisn],
+            ['Nomor Induk Sekolah Nasional', data.nisn],
             ['Nama Orang Tua', data.namaOrangTua],
             ['Alamat', data.alamat],
             ['Kelas', data.kelas],
@@ -823,7 +823,7 @@ export const PipKeteranganPreview: React.FC<{
         <Rows
           rows={[
             ['N a m a', data.nama],
-            ['N I S N', data.nisn],
+            ['Nomor Induk Sekolah Nasional', data.nisn],
             ['Tempat dan Tanggal Lahir', data.ttl],
             ['Nama Orangtua', data.namaOrangTua],
             ['Alamat', data.alamat],
@@ -865,7 +865,7 @@ export const PipKeteranganPreview: React.FC<{
           rows={[
             ['Nama', data.nama],
             ['Tempat, tanggal lahir', data.ttl],
-            ['NISN', data.nisn],
+            ['Nomor Induk Sekolah Nasional', data.nisn],
             ['Nama Orang Tua', data.namaOrangTua],
             ['Alamat', data.alamat],
           ]}
@@ -932,7 +932,7 @@ export const PipKuasaPreview: React.FC<{
           rows={[
             ['Nama', data.siswaNama],
             ['Tempat, tanggal lahir', data.siswaTtl],
-            ['NISN', data.siswaNisn],
+            ['Nomor Induk Sekolah Nasional', data.siswaNisn],
             ['Alamat', data.siswaAlamat],
             ['Asal Sekolah', settings.schoolName],
             ['Nama Wali Penerima', data.penerimaNama],
