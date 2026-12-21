@@ -81,7 +81,7 @@ export const AttendanceModule: React.FC<AttendanceModuleProps> = ({
       if (!activeCategory) return null;
       const out = exportCategoryToPdf(activeCategory, state, true);
       return {
-        folderName: 'Daftar Hadir Guru & Karyawan',
+        folderName: `Daftar Hadir ${activeCategory.label} (${getMonthName(month)} ${year})`,
         ...out,
       };
     });

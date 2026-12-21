@@ -430,11 +430,14 @@ export function App() {
         );
         let nextFolders: ArchiveFolder[];
         if (folderIdx >= 0) {
-          nextFolders = existingFolders.map((folder, i) =>
-            i === folderIdx
-              ? { ...folder, files: [archiveFile, ...folder.files].slice(0, 30) }
-              : folder,
-          );
+          const updatedFolder: ArchiveFolder = {
+            ...existingFolders[folderIdx],
+            files: [archiveFile, ...existingFolders[folderIdx].files].slice(0, 30),
+          };
+          nextFolders = [
+            updatedFolder,
+            ...existingFolders.filter((_, i) => i !== folderIdx),
+          ];
         } else {
           const newFolder: ArchiveFolder = {
             id: `arsip-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,

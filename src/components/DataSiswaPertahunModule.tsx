@@ -113,7 +113,7 @@ export const DataSiswaPertahunModule: React.FC<DataSiswaPertahunModuleProps> = (
       );
       if (!out) return null;
       return {
-        folderName: 'Data Siswa Pertahun',
+        folderName: `Data Siswa TA ${activeYear.tahunAjaran}`,
         ...out,
       };
     });

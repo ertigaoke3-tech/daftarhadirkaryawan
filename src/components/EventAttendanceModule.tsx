@@ -43,8 +43,11 @@ export const EventAttendanceModule: React.FC<EventAttendanceModuleProps> = ({
   useEffect(() => {
     setArchiveSnapshotGenerator(async () => {
       const out = await exportEventAttendanceToPdf(config, settings, true);
+      const kegiatanTitle = config.kegiatan.trim();
       return {
-        folderName: 'Daftar Hadir Guru & Pegawai',
+        folderName: kegiatanTitle
+          ? `Daftar Hadir - ${kegiatanTitle}`
+          : 'Daftar Hadir Guru & Pegawai',
         ...out,
       };
     });
