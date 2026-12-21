@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import {
   AlertCircle,
   Calendar,
@@ -20,6 +20,7 @@ import { parseYearlyClassRosterExcel } from '../utils/studentExcelParser';
 import { exportYearlyRosterToPdf } from '../utils/pdfExport';
 import { PrintPageConfig, triggerBrowserPrint } from '../utils/printConfig';
 import { PrintOptionsSelector } from './PrintOptionsSelector';
+import { setArchiveSnapshotGenerator } from '../utils/archiveRegistry';
 
 interface DataSiswaPertahunModuleProps {
   years: StudentYearGroup[];
@@ -100,6 +101,24 @@ export const DataSiswaPertahunModule: React.FC<DataSiswaPertahunModuleProps> = (
       p: list.filter((s) => s.lp === 'P').length,
     };
   }, [activeYear, filteredStudents]);
+
+  useEffect(() => {
+    setArchiveSnapshotGenerator(async () => {
+      if (!activeYear || filteredStudents.length === 0) return null;
+      const out = exportYearlyRosterToPdf(
+        activeYear.tahunAjaran,
+        filteredStudents,
+        settings,
+        true,
+      );
+      if (!out) return null;
+      return {
+        folderName: 'Data Siswa Pertahun',
+        ...out,
+      };
+    });
+    return () => setArchiveSnapshotGenerator(null);
+  }, [activeYear, filteredStudents, settings]);
 
   const groupedByClass = useMemo(() => {
     const map = new Map<string, YearlyStudent[]>();

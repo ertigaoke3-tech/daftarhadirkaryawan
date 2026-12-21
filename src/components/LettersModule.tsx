@@ -1,4 +1,4 @@
-import React, { useMemo, useRef, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import {
   AlignCenter,
   Bold,
@@ -49,6 +49,7 @@ import {
 import { PrintPageConfig, triggerBrowserPrint } from '../utils/printConfig';
 import { PrintOptionsSelector } from './PrintOptionsSelector';
 import { FormattedNomorSurat, toggleBoldSelection } from '../utils/letterTextFormat';
+import { setArchiveSnapshotGenerator } from '../utils/archiveRegistry';
 
 export type LetterMenuKey = Exclude<
   MenuKey,
@@ -390,18 +391,35 @@ export const LettersModule: React.FC<LettersModuleProps> = ({
     orientation: 'portrait',
   });
 
+  const generatePdf = async (skipDownload: boolean) => {
+    if (menu === 'surat-keterangan-guru') return exportSuratKeteranganGuruPdf(skGuru, settings, skipDownload);
+    if (menu === 'surat-tugas-guru') return exportSuratTugasGuruPdf(stGuru, settings, skipDownload);
+    if (menu === 'surat-pengantar') return exportSuratPengantarPdf(pengantar, settings, skipDownload);
+    if (menu === 'sppd') return exportSppdPdf(sppd, settings, skipDownload);
+    if (menu === 'surat-tugas-siswa') return exportSuratTugasSiswaPdf(stSiswa, settings, skipDownload);
+    if (menu === 'surat-keterangan-siswa') return exportSuratKeteranganSiswaPdf(skSiswa, settings, skipDownload);
+    if (menu === 'surat-keterangan-pip') return exportPipKeteranganPdf(pipKet, settings, skipDownload);
+    if (menu === 'surat-kuasa-pip') return exportPipKuasaPdf(pipKuasa, settings, skipDownload);
+    if (menu === 'surat-kuasa') return exportSuratKuasaPdf(kuasa, settings, skipDownload);
+    return null;
+  };
+
+  useEffect(() => {
+    setArchiveSnapshotGenerator(async () => {
+      const out = await generatePdf(true);
+      if (!out) return null;
+      return {
+        folderName: MENU_TITLES[menu] || 'Arsip Surat',
+        ...out,
+      };
+    });
+    return () => setArchiveSnapshotGenerator(null);
+  }, [menu, settings, skGuru, stGuru, pengantar, sppd, stSiswa, skSiswa, pipKet, pipKuasa, kuasa]);
+
   const handleDownloadPdf = async () => {
     setExporting(true);
     try {
-      if (menu === 'surat-keterangan-guru') await exportSuratKeteranganGuruPdf(skGuru, settings);
-      if (menu === 'surat-tugas-guru') await exportSuratTugasGuruPdf(stGuru, settings);
-      if (menu === 'surat-pengantar') await exportSuratPengantarPdf(pengantar, settings);
-      if (menu === 'sppd') await exportSppdPdf(sppd, settings);
-      if (menu === 'surat-tugas-siswa') await exportSuratTugasSiswaPdf(stSiswa, settings);
-      if (menu === 'surat-keterangan-siswa') await exportSuratKeteranganSiswaPdf(skSiswa, settings);
-      if (menu === 'surat-keterangan-pip') await exportPipKeteranganPdf(pipKet, settings);
-      if (menu === 'surat-kuasa-pip') await exportPipKuasaPdf(pipKuasa, settings);
-      if (menu === 'surat-kuasa') await exportSuratKuasaPdf(kuasa, settings);
+      await generatePdf(false);
     } finally {
       setExporting(false);
     }

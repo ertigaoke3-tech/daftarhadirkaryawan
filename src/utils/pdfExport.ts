@@ -11,6 +11,7 @@ import {
   PipKeteranganData,
   PipKuasaData,
   SppdData,
+  StudentRecord,
   SuratKeteranganGuruData,
   SuratKeteranganSiswaData,
   SuratKuasaData,
@@ -26,6 +27,20 @@ import {
   getPeriodDays,
   getPeriodEndDate,
 } from './dateUtils';
+
+export interface PdfOutputResult {
+  fileName: string;
+  fileType: string;
+  dataUrl: string;
+}
+
+function finalizePdf(doc: jsPDF, fileName: string, skipDownload = false): PdfOutputResult {
+  const dataUrl = doc.output('datauristring');
+  if (!skipDownload) {
+    doc.save(fileName);
+  }
+  return { fileName, fileType: 'application/pdf', dataUrl };
+}
 
 function createConfiguredPdf(): jsPDF {
   const cfg = getActivePrintConfig();
@@ -277,16 +292,27 @@ function appendAttendancePeriodToDoc(
   doc.text(settings.principalNip, sigX, sigY + 24.5);
 }
 
-export function exportCategoryToPdf(category: CategoryGroup, state: AppState) {
+export function exportCategoryToPdf(
+  category: CategoryGroup,
+  state: AppState,
+  skipDownload = false,
+): PdfOutputResult {
   const doc = createConfiguredPdf();
   const { month, year } = state.settings;
   appendAttendancePeriodToDoc(doc, category, state, '1-11', true);
   appendAttendancePeriodToDoc(doc, category, state, '12-22', false);
   appendAttendancePeriodToDoc(doc, category, state, '23-end', false);
-  doc.save(`Daftar_Hadir_${category.label.replace(/\s+/g, '_')}_${getMonthName(month)}_${year}.pdf`);
+  return finalizePdf(
+    doc,
+    `Daftar_Hadir_${category.label.replace(/\s+/g, '_')}_${getMonthName(month)}_${year}.pdf`,
+    skipDownload,
+  );
 }
 
-export function exportAllCategoriesToPdf(state: AppState) {
+export function exportAllCategoriesToPdf(
+  state: AppState,
+  skipDownload = false,
+): PdfOutputResult {
   const doc = createConfiguredPdf();
   const { month, year } = state.settings;
   let first = true;
@@ -296,7 +322,11 @@ export function exportAllCategoriesToPdf(state: AppState) {
       first = false;
     }
   }
-  doc.save(`Daftar_Hadir_Lengkap_${getMonthName(month)}_${year}.pdf`);
+  return finalizePdf(
+    doc,
+    `Daftar_Hadir_Lengkap_${getMonthName(month)}_${year}.pdf`,
+    skipDownload,
+  );
 }
 
 async function drawLetterHeader(
@@ -418,7 +448,8 @@ function drawPrincipalSignature(
 export async function exportSuratKeteranganGuruPdf(
   data: SuratKeteranganGuruData,
   settings: AppSettings,
-) {
+  skipDownload = false,
+): Promise<PdfOutputResult> {
   const doc = createConfiguredPdf();
   let y = await drawLetterHeader(doc, settings);
   y = drawLetterTitle(doc, y, 'SURAT KETERANGAN', data.nomorSurat);
@@ -465,13 +496,18 @@ export async function exportSuratKeteranganGuruPdf(
   y += closing.length * 5.8 + 10;
 
   drawPrincipalSignature(doc, y, settings, data.tanggalSurat);
-  doc.save(`Surat_Keterangan_${(data.nama || 'Guru').replace(/\s+/g, '_')}.pdf`);
+  return finalizePdf(
+    doc,
+    `Surat_Keterangan_${(data.nama || 'Guru').replace(/\s+/g, '_')}.pdf`,
+    skipDownload,
+  );
 }
 
 export async function exportSuratTugasGuruPdf(
   data: SuratTugasGuruData,
   settings: AppSettings,
-) {
+  skipDownload = false,
+): Promise<PdfOutputResult> {
   const doc = createConfiguredPdf();
   let y = await drawLetterHeader(doc, settings);
   y = drawLetterTitle(doc, y, 'SURAT PERINTAH TUGAS', data.nomorSurat, 'No. :');
@@ -567,13 +603,18 @@ export async function exportSuratTugasGuruPdf(
   y += closing.length * 5.5 + 8;
 
   drawPrincipalSignature(doc, y, settings, data.tanggalSurat);
-  doc.save(`Surat_Tugas_${(data.teachers[0]?.nama || 'Guru').replace(/\s+/g, '_')}.pdf`);
+  return finalizePdf(
+    doc,
+    `Surat_Tugas_${(data.teachers[0]?.nama || 'Guru').replace(/\s+/g, '_')}.pdf`,
+    skipDownload,
+  );
 }
 
 export async function exportSuratPengantarPdf(
   data: SuratPengantarData,
   settings: AppSettings,
-) {
+  skipDownload = false,
+): Promise<PdfOutputResult> {
   const doc = createConfiguredPdf();
   let y = await drawLetterHeader(doc, settings);
   const pageWidth = doc.internal.pageSize.getWidth();
@@ -668,10 +709,18 @@ export async function exportSuratPengantarPdf(
     doc.text(settings.principalNip, pageWidth - 78, y + 5);
   }
 
-  doc.save(`Surat_Pengantar_${data.tanggalSurat || 'dokumen'}.pdf`);
+  return finalizePdf(
+    doc,
+    `Surat_Pengantar_${data.tanggalSurat || 'dokumen'}.pdf`,
+    skipDownload,
+  );
 }
 
-export async function exportSppdPdf(data: SppdData, settings: AppSettings) {
+export async function exportSppdPdf(
+  data: SppdData,
+  settings: AppSettings,
+  skipDownload = false,
+): Promise<PdfOutputResult> {
   const doc = createConfiguredPdf();
   let y = await drawLetterHeader(doc, settings);
   const pageWidth = doc.internal.pageSize.getWidth();
@@ -783,13 +832,18 @@ export async function exportSppdPdf(data: SppdData, settings: AppSettings) {
     },
   });
 
-  doc.save(`SPPD_${(data.namaPegawai || 'Pegawai').replace(/\s+/g, '_')}.pdf`);
+  return finalizePdf(
+    doc,
+    `SPPD_${(data.namaPegawai || 'Pegawai').replace(/\s+/g, '_')}.pdf`,
+    skipDownload,
+  );
 }
 
 export async function exportSuratTugasSiswaPdf(
   data: SuratTugasSiswaData,
   settings: AppSettings,
-) {
+  skipDownload = false,
+): Promise<PdfOutputResult> {
   const doc = createConfiguredPdf();
   let y = await drawLetterHeader(doc, settings);
   y = drawLetterTitle(doc, y, 'SURAT TUGAS SISWA', data.nomorSurat);
@@ -855,13 +909,18 @@ export async function exportSuratTugasSiswaPdf(
   y += closing.length * 5.8 + 10;
 
   drawPrincipalSignature(doc, y, settings, data.tanggalSurat);
-  doc.save(`Surat_Tugas_Siswa_${data.tanggalSurat || 'dokumen'}.pdf`);
+  return finalizePdf(
+    doc,
+    `Surat_Tugas_Siswa_${data.tanggalSurat || 'dokumen'}.pdf`,
+    skipDownload,
+  );
 }
 
 export async function exportSuratKeteranganSiswaPdf(
   data: SuratKeteranganSiswaData,
   settings: AppSettings,
-) {
+  skipDownload = false,
+): Promise<PdfOutputResult> {
   const doc = createConfiguredPdf();
   let y = await drawLetterHeader(doc, settings);
   const pageWidth = doc.internal.pageSize.getWidth();
@@ -1072,10 +1131,18 @@ export async function exportSuratKeteranganSiswaPdf(
     drawPrincipalSignature(doc, y, settings, data.tanggalSurat);
   }
 
-  doc.save(`Surat_Keterangan_Siswa_${(data.nama || 'Siswa').replace(/\s+/g, '_')}.pdf`);
+  return finalizePdf(
+    doc,
+    `Surat_Keterangan_Siswa_${(data.nama || 'Siswa').replace(/\s+/g, '_')}.pdf`,
+    skipDownload,
+  );
 }
 
-export async function exportSuratKuasaPdf(data: SuratKuasaData, settings: AppSettings) {
+export async function exportSuratKuasaPdf(
+  data: SuratKuasaData,
+  settings: AppSettings,
+  skipDownload = false,
+): Promise<PdfOutputResult> {
   const doc = createConfiguredPdf();
   let y = await drawLetterHeader(doc, settings);
   y = drawLetterTitle(doc, y, 'SURAT KUASA', data.nomorSurat);
@@ -1141,13 +1208,18 @@ export async function exportSuratKuasaPdf(data: SuratKuasaData, settings: AppSet
   if (data.penerimaNip) doc.text(data.penerimaNip, 25, y + 4.5);
   if (data.pemberiNip) doc.text(data.pemberiNip, pageWidth - 78, y + 4.5);
 
-  doc.save(`Surat_Kuasa_${(data.penerimaNama || 'Dokumen').replace(/\s+/g, '_')}.pdf`);
+  return finalizePdf(
+    doc,
+    `Surat_Kuasa_${(data.penerimaNama || 'Dokumen').replace(/\s+/g, '_')}.pdf`,
+    skipDownload,
+  );
 }
 
 export async function exportEventAttendanceToPdf(
   config: EventAttendanceConfig,
   settings: AppSettings,
-) {
+  skipDownload = false,
+): Promise<PdfOutputResult> {
   const doc = createConfiguredPdf();
   let y = await drawLetterHeader(doc, settings);
 
@@ -1245,13 +1317,18 @@ export async function exportEventAttendanceToPdf(
   doc.setFont('times', 'normal');
   doc.text(settings.principalNip, sigX, sigY + 28);
 
-  doc.save(`Daftar_Hadir_Guru_dan_Pegawai_${settings.year}.pdf`);
+  return finalizePdf(
+    doc,
+    `Daftar_Hadir_Guru_dan_Pegawai_${settings.year}.pdf`,
+    skipDownload,
+  );
 }
 
 export async function exportPipKeteranganPdf(
   data: PipKeteranganData,
   settings: AppSettings,
-) {
+  skipDownload = false,
+): Promise<PdfOutputResult> {
   const doc = createConfiguredPdf();
   let y = await drawLetterHeader(doc, settings);
   const pageWidth = doc.internal.pageSize.getWidth();
@@ -1445,10 +1522,18 @@ export async function exportPipKeteranganPdf(
   }
 
   drawPrincipalSignature(doc, y, settings, data.tanggalSurat);
-  doc.save(`Surat_Keterangan_PIP_${(data.nama || 'Siswa').replace(/\s+/g, '_')}.pdf`);
+  return finalizePdf(
+    doc,
+    `Surat_Keterangan_PIP_${(data.nama || 'Siswa').replace(/\s+/g, '_')}.pdf`,
+    skipDownload,
+  );
 }
 
-export async function exportPipKuasaPdf(data: PipKuasaData, settings: AppSettings) {
+export async function exportPipKuasaPdf(
+  data: PipKuasaData,
+  settings: AppSettings,
+  skipDownload = false,
+): Promise<PdfOutputResult> {
   const doc = createConfiguredPdf();
   const pageWidth = doc.internal.pageSize.getWidth();
   const maxW = pageWidth - 40;
@@ -1648,14 +1733,19 @@ export async function exportPipKuasaPdf(data: PipKuasaData, settings: AppSetting
     doc.text(data.pemberiNama || '........................', pageWidth - 75, y + 20);
   }
 
-  doc.save(`Surat_Kuasa_PIP_${(data.penerimaNama || data.siswaNama || 'PIP').replace(/\s+/g, '_')}.pdf`);
+  return finalizePdf(
+    doc,
+    `Surat_Kuasa_PIP_${(data.penerimaNama || data.siswaNama || 'PIP').replace(/\s+/g, '_')}.pdf`,
+    skipDownload,
+  );
 }
 
 export function exportYearlyRosterToPdf(
   tahunAjaran: string,
   students: YearlyStudent[],
   settings: AppSettings,
-) {
+  skipDownload = false,
+): PdfOutputResult | null {
   const doc = createConfiguredPdf();
   const pageWidth = doc.internal.pageSize.getWidth();
 
@@ -1668,7 +1758,7 @@ export function exportYearlyRosterToPdf(
   });
 
   const sortedClasses = Array.from(groups.keys()).sort();
-  if (sortedClasses.length === 0) return;
+  if (sortedClasses.length === 0) return null;
 
   sortedClasses.forEach((kelas, pageIdx) => {
     if (pageIdx > 0) addConfiguredPage(doc);
@@ -1778,5 +1868,61 @@ export function exportYearlyRosterToPdf(
     doc.text('NIP.', rightX, sigY + 22);
   });
 
-  doc.save(`Daftar_Nama_Siswa_${tahunAjaran.replace(/[^a-zA-Z0-9]/g, '_')}.pdf`);
+  return finalizePdf(
+    doc,
+    `Daftar_Nama_Siswa_${tahunAjaran.replace(/[^a-zA-Z0-9]/g, '_')}.pdf`,
+    skipDownload,
+  );
+}
+
+export function exportStudentDatabaseToPdf(
+  students: StudentRecord[],
+  settings: AppSettings,
+  skipDownload = false,
+): PdfOutputResult {
+  const doc = new jsPDF({ orientation: 'landscape', unit: 'mm', format: 'a4' });
+  const pageWidth = doc.internal.pageSize.getWidth();
+  doc.setFont('helvetica', 'bold');
+  doc.setFontSize(12);
+  doc.text(`DATA SISWA LENGKAP — ${settings.schoolName}`, pageWidth / 2, 12, { align: 'center' });
+  doc.setFont('helvetica', 'normal');
+  doc.setFontSize(9);
+  doc.text(`Total: ${students.length} Siswa`, pageWidth / 2, 17, { align: 'center' });
+
+  autoTable(doc, {
+    startY: 21,
+    head: [
+      [
+        'No.',
+        'Nama Siswa',
+        'NIPD',
+        'NISN',
+        'Tempat Lahir',
+        'Tanggal Lahir',
+        'Alamat Lengkap',
+        'Data Ayah',
+        'Data Ibu',
+      ],
+    ],
+    body: students.map((s, idx) => [
+      String(idx + 1),
+      s.nama,
+      s.nomorInduk || '-',
+      s.nisn || '-',
+      s.tempatLahir || (s.ttl ? s.ttl.split(',')[0]?.trim() : '') || '-',
+      s.tanggalLahir || (s.ttl && s.ttl.includes(',') ? s.ttl.split(',').slice(1).join(',').trim() : '') || '-',
+      s.alamat || '-',
+      [s.namaAyah, s.pekerjaanAyah].filter(Boolean).join(' - ') || '-',
+      [s.namaIbu, s.pekerjaanIbu].filter(Boolean).join(' - ') || '-',
+    ]),
+    theme: 'grid',
+    styles: { fontSize: 7, cellPadding: 1.5 },
+    headStyles: { fillColor: [241, 245, 249], textColor: [15, 23, 42], fontStyle: 'bold' },
+  });
+
+  return finalizePdf(
+    doc,
+    `Data_Siswa_Lengkap_${settings.schoolName.replace(/\s+/g, '_')}.pdf`,
+    skipDownload,
+  );
 }

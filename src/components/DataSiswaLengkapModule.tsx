@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import {
   FileSpreadsheet,
   Search,
@@ -10,17 +10,21 @@ import {
   AlertCircle,
   X,
 } from 'lucide-react';
-import { StudentDatabaseState } from '../types';
+import { AppSettings, StudentDatabaseState } from '../types';
 import { formatTanggalLahirIndo, parseStudentExcelFile } from '../utils/studentExcelParser';
+import { exportStudentDatabaseToPdf } from '../utils/pdfExport';
+import { setArchiveSnapshotGenerator } from '../utils/archiveRegistry';
 
 interface DataSiswaLengkapModuleProps {
   database?: StudentDatabaseState;
+  settings: AppSettings;
   editMode: boolean;
   onUpdateDatabase: (next: StudentDatabaseState | undefined) => void;
 }
 
 export const DataSiswaLengkapModule: React.FC<DataSiswaLengkapModuleProps> = ({
   database,
+  settings,
   editMode,
   onUpdateDatabase,
 }) => {
@@ -32,6 +36,18 @@ export const DataSiswaLengkapModule: React.FC<DataSiswaLengkapModuleProps> = ({
   >(null);
 
   const students = database?.students || [];
+
+  useEffect(() => {
+    setArchiveSnapshotGenerator(async () => {
+      if (students.length === 0) return null;
+      const out = exportStudentDatabaseToPdf(students, settings, true);
+      return {
+        folderName: 'Data Siswa Lengkap',
+        ...out,
+      };
+    });
+    return () => setArchiveSnapshotGenerator(null);
+  }, [students, settings]);
 
   const filtered = useMemo(() => {
     const q = search.trim().toLowerCase();

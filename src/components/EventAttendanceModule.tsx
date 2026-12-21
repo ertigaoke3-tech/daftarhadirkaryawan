@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import {
   FileDown,
   Pencil,
@@ -13,6 +13,7 @@ import { AppSettings, EventAttendanceConfig, EventColWidths, EventEmployee } fro
 import { exportEventAttendanceToPdf } from '../utils/pdfExport';
 import { PrintPageConfig, triggerBrowserPrint } from '../utils/printConfig';
 import { PrintOptionsSelector } from './PrintOptionsSelector';
+import { setArchiveSnapshotGenerator } from '../utils/archiveRegistry';
 
 interface EventAttendanceModuleProps {
   config: EventAttendanceConfig;
@@ -38,6 +39,17 @@ export const EventAttendanceModule: React.FC<EventAttendanceModuleProps> = ({
     paperSize: 'a4',
     orientation: 'portrait',
   });
+
+  useEffect(() => {
+    setArchiveSnapshotGenerator(async () => {
+      const out = await exportEventAttendanceToPdf(config, settings, true);
+      return {
+        folderName: 'Daftar Hadir Guru & Pegawai',
+        ...out,
+      };
+    });
+    return () => setArchiveSnapshotGenerator(null);
+  }, [config, settings]);
 
   const colWidths: Required<EventColWidths> = {
     no: config.colWidths?.no ?? 10,

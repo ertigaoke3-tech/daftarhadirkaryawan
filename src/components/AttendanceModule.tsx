@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import {
   Calendar,
   CalendarOff,
@@ -14,6 +14,7 @@ import { exportAllCategoriesToPdf, exportCategoryToPdf } from '../utils/pdfExpor
 import { PrintPageConfig, triggerBrowserPrint } from '../utils/printConfig';
 import { AttendanceTable } from './AttendanceTable';
 import { PrintOptionsSelector } from './PrintOptionsSelector';
+import { setArchiveSnapshotGenerator } from '../utils/archiveRegistry';
 
 interface AttendanceModuleProps {
   state: AppState;
@@ -74,6 +75,18 @@ export const AttendanceModule: React.FC<AttendanceModuleProps> = ({
       exportCategoryToPdf(activeCategory, state);
     }
   };
+
+  useEffect(() => {
+    setArchiveSnapshotGenerator(async () => {
+      if (!activeCategory) return null;
+      const out = exportCategoryToPdf(activeCategory, state, true);
+      return {
+        folderName: 'Daftar Hadir Guru & Karyawan',
+        ...out,
+      };
+    });
+    return () => setArchiveSnapshotGenerator(null);
+  }, [activeCategory, state]);
 
   return (
     <div className="max-w-[1440px] mx-auto px-4 py-5 space-y-4">

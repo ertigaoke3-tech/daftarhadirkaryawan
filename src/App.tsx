@@ -27,6 +27,8 @@ import { INITIAL_STATE } from './data/initialData';
 import {
   AppSettings,
   AppState,
+  ArchiveFileItem,
+  ArchiveFolder,
   DayAttendance,
   Employee,
   EmployeeFileItem,
@@ -51,8 +53,10 @@ import {
   buildSyncableStatePayload,
   deleteRemoteFile,
   fetchSharedStudentDatabase,
+  uploadRemoteFile,
   uploadSharedStudentDatabase,
 } from './utils/fileSync';
+import { captureCurrentArchiveSnapshot, estimateDataUrlBytes } from './utils/archiveRegistry';
 
 const LOCAL_STORAGE_KEY = 'daftar_hadir_smpn4pare_v3';
 
@@ -400,7 +404,52 @@ export function App() {
   const handleManualSave = async () => {
     setSaving(true);
     try {
-      await persistState(state, 'Berhasil disimpan!');
+      const snapshot = await captureCurrentArchiveSnapshot();
+      let nextState = state;
+      let notice = 'Berhasil disimpan!';
+
+      if (snapshot) {
+        const archiveFile: ArchiveFileItem = {
+          id: `arsip-file-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+          fileName: snapshot.fileName,
+          fileType: snapshot.fileType,
+          fileSize: estimateDataUrlBytes(snapshot.dataUrl),
+          uploadedAt: new Date().toLocaleString('id-ID'),
+          dataUrl: snapshot.dataUrl,
+        };
+        await uploadRemoteFile(
+          archiveFile.id,
+          archiveFile.fileName,
+          archiveFile.fileType,
+          archiveFile.dataUrl,
+        );
+
+        const existingFolders = state.archiveFolders || [];
+        const folderIdx = existingFolders.findIndex(
+          (f) => f.name.toLowerCase() === snapshot.folderName.toLowerCase(),
+        );
+        let nextFolders: ArchiveFolder[];
+        if (folderIdx >= 0) {
+          nextFolders = existingFolders.map((folder, i) =>
+            i === folderIdx
+              ? { ...folder, files: [archiveFile, ...folder.files].slice(0, 30) }
+              : folder,
+          );
+        } else {
+          const newFolder: ArchiveFolder = {
+            id: `arsip-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+            name: snapshot.folderName,
+            createdAt: new Date().toLocaleDateString('id-ID'),
+            files: [archiveFile],
+          };
+          nextFolders = [newFolder, ...existingFolders];
+        }
+        nextState = { ...state, archiveFolders: nextFolders };
+        setState(nextState);
+        notice = `Tersimpan & masuk ke Arsip "${snapshot.folderName}"!`;
+      }
+
+      await persistState(nextState, notice);
     } finally {
       setSaving(false);
     }
@@ -1017,6 +1066,7 @@ export function App() {
         {activeMenu === 'data-siswa-lengkap' && (
           <DataSiswaLengkapModule
             database={state.studentDatabase}
+            settings={state.settings}
             editMode={editMode}
             onUpdateDatabase={(next) => {
               setState((prev) => ({ ...prev, studentDatabase: next }));
