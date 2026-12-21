@@ -11,7 +11,7 @@ import {
   X,
 } from 'lucide-react';
 import { StudentDatabaseState } from '../types';
-import { parseStudentExcelFile } from '../utils/studentExcelParser';
+import { formatTanggalLahirIndo, parseStudentExcelFile } from '../utils/studentExcelParser';
 
 interface DataSiswaLengkapModuleProps {
   database?: StudentDatabaseState;
@@ -175,12 +175,13 @@ export const DataSiswaLengkapModule: React.FC<DataSiswaLengkapModuleProps> = ({
                 {filtered.map((s, idx) => {
                   const tempat =
                     s.tempatLahir || (s.ttl ? s.ttl.split(',')[0]?.trim() : '') || '-';
-                  const tanggal =
+                  const rawTanggal =
                     s.tanggalLahir ||
                     (s.ttl && s.ttl.includes(',')
                       ? s.ttl.split(',').slice(1).join(',').trim()
                       : '') ||
-                    '-';
+                    '';
+                  const tanggal = formatTanggalLahirIndo(rawTanggal) || '-';
                   const dataAyah = [s.namaAyah, s.pekerjaanAyah].filter(Boolean).join(' — ') || '-';
                   const dataIbu = [s.namaIbu, s.pekerjaanIbu].filter(Boolean).join(' — ') || '-';
                   return (
@@ -281,11 +282,12 @@ export const DataSiswaLengkapModule: React.FC<DataSiswaLengkapModuleProps> = ({
               <div className="grid grid-cols-3 gap-2 py-1.5 border-b border-slate-100">
                 <span className="text-slate-500">Tanggal Lahir</span>
                 <span className="col-span-2 text-slate-800">
-                  {selectedStudent.tanggalLahir ||
-                    (selectedStudent.ttl && selectedStudent.ttl.includes(',')
-                      ? selectedStudent.ttl.split(',').slice(1).join(',').trim()
-                      : '') ||
-                    '-'}
+                  {formatTanggalLahirIndo(
+                    selectedStudent.tanggalLahir ||
+                      (selectedStudent.ttl && selectedStudent.ttl.includes(',')
+                        ? selectedStudent.ttl.split(',').slice(1).join(',').trim()
+                        : ''),
+                  ) || '-'}
                 </span>
               </div>
               <div className="grid grid-cols-3 gap-2 py-1.5 border-b border-slate-100">

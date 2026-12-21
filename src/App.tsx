@@ -224,7 +224,8 @@ export function App() {
               setState({
                 ...INITIAL_STATE,
                 ...json.data,
-                studentDatabase: sharedDb || json.data.studentDatabase,
+                studentDatabase:
+                  sharedDb || json.data.studentDatabase || INITIAL_STATE.studentDatabase,
                 settings: { ...INITIAL_STATE.settings, ...(json.data.settings || {}) },
               });
             }

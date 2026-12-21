@@ -1,6 +1,37 @@
 import ExcelJS from 'exceljs';
 import { YearlyStudent } from '../types';
 
+const BULAN_INDO_TITLE = [
+  'Januari',
+  'Februari',
+  'Maret',
+  'April',
+  'Mei',
+  'Juni',
+  'Juli',
+  'Agustus',
+  'September',
+  'Oktober',
+  'November',
+  'Desember',
+];
+
+export function formatTanggalLahirIndo(raw: string): string {
+  const s = (raw || '').trim();
+  if (!s) return '';
+  const isoMatch = s.match(/^(\d{4})-(\d{1,2})-(\d{1,2})$/);
+  if (isoMatch) {
+    const year = isoMatch[1];
+    const monthIdx = Number(isoMatch[2]) - 1;
+    const day = Number(isoMatch[3]);
+    const monthName = BULAN_INDO_TITLE[monthIdx];
+    if (monthName && day >= 1 && day <= 31) {
+      return `${day} ${monthName} ${year}`;
+    }
+  }
+  return s;
+}
+
 export interface DetectedStudentRow {
   id: string;
   nama: string;
@@ -156,14 +187,17 @@ export async function parseStudentExcelFile(file: File): Promise<DetectedExcelRe
     if (!nama || /^\d+$/.test(nama)) continue;
 
     let tempatLahir = getVal(colTempat);
-    let tanggalLahir = getVal(colTglLahir);
+    let tanggalLahir = formatTanggalLahirIndo(getVal(colTglLahir));
     let ttl = getVal(colTtl);
     if (!ttl && (tempatLahir || tanggalLahir)) {
       ttl = [tempatLahir, tanggalLahir].filter(Boolean).join(', ');
     } else if (ttl && (!tempatLahir || !tanggalLahir)) {
       const parts = ttl.split(',').map((p) => p.trim());
       if (!tempatLahir && parts[0]) tempatLahir = parts[0];
-      if (!tanggalLahir && parts.length > 1) tanggalLahir = parts.slice(1).join(', ');
+      if (!tanggalLahir && parts.length > 1) {
+        tanggalLahir = formatTanggalLahirIndo(parts.slice(1).join(', '));
+      }
+      ttl = [tempatLahir, tanggalLahir].filter(Boolean).join(', ');
     }
 
     const alamatBase = getVal(colAlamat);
@@ -180,7 +214,7 @@ export async function parseStudentExcelFile(file: File): Promise<DetectedExcelRe
       alamatParts.push(`No. ${noRumah}`);
     }
     if (kecamatan && !alamatBase.toLowerCase().includes(kecamatan.toLowerCase())) {
-      alamatParts.push(`Kec. ${kecamatan}`);
+      alamatParts.push(/^kec\.?\s/i.test(kecamatan) ? kecamatan : `Kec. ${kecamatan}`);
     }
     const alamatLengkap = alamatParts.filter(Boolean).join(', ');
 

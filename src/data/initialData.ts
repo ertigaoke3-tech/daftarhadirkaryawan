@@ -1,5 +1,6 @@
 import { AppState } from '../types';
 import { INITIAL_STUDENTS_2026_2027 } from './studentYears2026';
+import { INITIAL_STUDENT_DATABASE } from './studentDatabaseDefault';
 
 export const INITIAL_STATE: AppState = {
   schemaVersion: 3,
@@ -138,6 +139,7 @@ export const INITIAL_STATE: AppState = {
   ],
   attendance: {},
   recap: {},
+  studentDatabase: INITIAL_STUDENT_DATABASE,
   yearlyStudents: [
     {
       id: 'ta-2026-2027',
