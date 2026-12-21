@@ -58,6 +58,15 @@ export interface EventEmployee {
   jabatan: string;
 }
 
+export interface EventColWidths {
+  no?: number;
+  nama?: number;
+  nik?: number;
+  nip?: number;
+  jabatan?: number;
+  ttd?: number;
+}
+
 export interface EventAttendanceConfig {
   kegiatan: string;
   hariTanggal: string;
@@ -65,6 +74,7 @@ export interface EventAttendanceConfig {
   tanggalTtd: string;
   showNik: boolean;
   employees: EventEmployee[];
+  colWidths?: EventColWidths;
 }
 
 export interface EmployeeFileItem {

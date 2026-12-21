@@ -166,7 +166,7 @@ export const DataSiswaLengkapModule: React.FC<DataSiswaLengkapModuleProps> = ({
                   <th className="px-3 py-2.5">
                     Alamat Lengkap (Alamat, RT, RW, Nomer Rumah, Kecamatan)
                   </th>
-                  <th className="px-3 py-2.5">Nama Orang Tua (Ayah &amp; Ibu)</th>
+                  <th className="px-3 py-2.5">Nama Ayah dan Ibu</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-200">
@@ -259,7 +259,7 @@ export const DataSiswaLengkapModule: React.FC<DataSiswaLengkapModuleProps> = ({
                 <span className="col-span-2 text-slate-800">{selectedStudent.ttl || '-'}</span>
               </div>
               <div className="grid grid-cols-3 gap-2 py-1.5 border-b border-slate-100">
-                <span className="text-slate-500">Nama Orang Tua</span>
+                <span className="text-slate-500">Nama Ayah dan Ibu</span>
                 <span className="col-span-2 text-slate-800">
                   {selectedStudent.namaOrangTua || '-'}
                 </span>

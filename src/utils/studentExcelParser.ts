@@ -87,24 +87,37 @@ export async function parseStudentExcelFile(file: File): Promise<DetectedExcelRe
   }
 
   const headerRow = ws.getRow(headerRowIdx);
+  const parentRow = headerRowIdx > 1 ? ws.getRow(headerRowIdx - 1) : null;
   const maxCol = Math.max(ws.columnCount, headerRow.cellCount);
   const headers: string[] = [];
+  let lastParent = '';
   for (let c = 1; c <= maxCol; c++) {
-    headers.push(cellToString(headerRow.getCell(c).value));
+    const child = cellToString(headerRow.getCell(c).value);
+    if (parentRow) {
+      const parentCell = cellToString(parentRow.getCell(c).value);
+      if (parentCell) lastParent = parentCell;
+      const combined =
+        lastParent && child && !child.toLowerCase().includes(lastParent.toLowerCase())
+          ? `${lastParent} ${child}`
+          : child || lastParent;
+      headers.push(combined);
+    } else {
+      headers.push(child);
+    }
   }
   const lowerHeaders = headers.map((h) => h.toLowerCase());
 
-  const colNama = findColIndex(lowerHeaders, [/^nama(\s+lengkap|\s+siswa)?$/, /nama/]);
+  const colNama = findColIndex(lowerHeaders, [/^nama(\s+lengkap|\s+siswa)?$/, /\bnama\b(?!.*(ayah|ibu|wali|sekolah))/]);
   const colNisn = findColIndex(lowerHeaders, [/nisn/, /nomor\s*induk\s*sekolah\s*nasional/]);
-  const colNis = findColIndex(lowerHeaders, [/^nipd$/, /^nis$/, /nomor\s*induk(?!.*nasional)/]);
-  const colTtl = findColIndex(lowerHeaders, [/ttl/, /tempat.*lahir/, /tgl.*lahir/]);
-  const colTempat = findColIndex(lowerHeaders, [/^tempat(\s+lahir)?$/]);
-  const colTglLahir = findColIndex(lowerHeaders, [/^t(ang)?g(a)?l(\s+lahir)?$/]);
+  const colNis = findColIndex(lowerHeaders, [/^nipd$/, /\bnipd\b/, /^nis$/, /nomor\s*induk(?!.*nasional)/]);
+  const colTtl = findColIndex(lowerHeaders, [/\bttl\b/, /tempat.*t(ang)?g(a)?l.*lahir/, /tempat.*tgl.*lahir/]);
+  const colTempat = findColIndex(lowerHeaders, [/tempat\s*lahir/, /tmpt\s*lahir/, /^tempat$/]);
+  const colTglLahir = findColIndex(lowerHeaders, [/t(ang)?g(a)?l\s*lahir/, /tgl\.?\s*lahir/]);
   const colJk = findColIndex(lowerHeaders, [/jenis\s*kelamin/, /^jk$/, /^l\/p$/, /kelamin/]);
   const colAgama = findColIndex(lowerHeaders, [/agama/]);
   const colKelas = findColIndex(lowerHeaders, [/kelas/, /rombel/]);
-  const colAyah = findColIndex(lowerHeaders, [/nama\s*ayah/, /^ayah$/]);
-  const colIbu = findColIndex(lowerHeaders, [/nama\s*ibu/, /^ibu$/]);
+  const colAyah = findColIndex(lowerHeaders, [/data\s*ayah.*nama/, /nama\s*ayah/, /^ayah$/]);
+  const colIbu = findColIndex(lowerHeaders, [/data\s*ibu.*nama/, /nama\s*ibu/, /^ibu$/]);
   const colOrtu = findColIndex(lowerHeaders, [/orang\s*tua/, /ortu/, /wali/]);
   const colAlamat = findColIndex(lowerHeaders, [/^alamat(\s+lengkap|\s+jalan)?$/, /alamat/]);
   const colRt = findColIndex(lowerHeaders, [/^rt$/, /\brt\b/]);

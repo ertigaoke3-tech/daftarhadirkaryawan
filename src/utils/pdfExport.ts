@@ -1,6 +1,7 @@
 import jsPDF from 'jspdf';
 import autoTable from 'jspdf-autotable';
 import { getActivePrintConfig, getJsPdfFormat } from './printConfig';
+import { parseBoldSegments } from './letterTextFormat';
 import {
   AppSettings,
   AppState,
@@ -347,9 +348,24 @@ function drawLetterTitle(
   doc.setLineWidth(0.4);
   doc.line(pageWidth / 2 - textWidth / 2, y + 1, pageWidth / 2 + textWidth / 2, y + 1);
 
-  doc.setFont('helvetica', boldNomorSurat ? 'bold' : 'normal');
   doc.setFontSize(11);
-  doc.text(`Nomor : ${nomorSurat || '-'}`, pageWidth / 2, y + 6.5, { align: 'center' });
+  if (boldNomorSurat) {
+    doc.setFont('helvetica', 'bold');
+    doc.text(`Nomor : ${nomorSurat || '-'}`, pageWidth / 2, y + 6.5, { align: 'center' });
+  } else {
+    const segments = parseBoldSegments(`Nomor : ${nomorSurat || '-'}`);
+    let totalW = 0;
+    for (const seg of segments) {
+      doc.setFont('helvetica', seg.bold ? 'bold' : 'normal');
+      totalW += doc.getTextWidth(seg.text);
+    }
+    let cursorX = pageWidth / 2 - totalW / 2;
+    for (const seg of segments) {
+      doc.setFont('helvetica', seg.bold ? 'bold' : 'normal');
+      doc.text(seg.text, cursorX, y + 6.5);
+      cursorX += doc.getTextWidth(seg.text);
+    }
+  }
   doc.setFont('helvetica', 'normal');
   return y + 16;
 }
@@ -1196,17 +1212,19 @@ export async function exportEventAttendanceToPdf(
     },
     columnStyles: config.showNik
       ? {
-          0: { cellWidth: 9, halign: 'center' },
-          2: { cellWidth: 30, halign: 'center' },
-          3: { cellWidth: 35, halign: 'center' },
-          4: { cellWidth: 22, halign: 'center' },
-          5: { cellWidth: 36 },
+          0: { cellWidth: config.colWidths?.no ?? 9, halign: 'center' },
+          1: config.colWidths?.nama ? { cellWidth: config.colWidths.nama } : {},
+          2: { cellWidth: config.colWidths?.nik ?? 30, halign: 'center' },
+          3: { cellWidth: config.colWidths?.nip ?? 35, halign: 'center' },
+          4: { cellWidth: config.colWidths?.jabatan ?? 22, halign: 'center' },
+          5: { cellWidth: config.colWidths?.ttd ?? 36 },
         }
       : {
-          0: { cellWidth: 10, halign: 'center' },
-          2: { cellWidth: 40, halign: 'center' },
-          3: { cellWidth: 26, halign: 'center' },
-          4: { cellWidth: 40 },
+          0: { cellWidth: config.colWidths?.no ?? 10, halign: 'center' },
+          1: config.colWidths?.nama ? { cellWidth: config.colWidths.nama } : {},
+          2: { cellWidth: config.colWidths?.nip ?? 40, halign: 'center' },
+          3: { cellWidth: config.colWidths?.jabatan ?? 26, halign: 'center' },
+          4: { cellWidth: config.colWidths?.ttd ?? 40 },
         },
   });
 

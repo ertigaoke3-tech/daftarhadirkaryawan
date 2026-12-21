@@ -9,7 +9,7 @@ import {
   UserPlus,
   X,
 } from 'lucide-react';
-import { AppSettings, EventAttendanceConfig, EventEmployee } from '../types';
+import { AppSettings, EventAttendanceConfig, EventColWidths, EventEmployee } from '../types';
 import { exportEventAttendanceToPdf } from '../utils/pdfExport';
 import { PrintPageConfig, triggerBrowserPrint } from '../utils/printConfig';
 import { PrintOptionsSelector } from './PrintOptionsSelector';
@@ -37,6 +37,40 @@ export const EventAttendanceModule: React.FC<EventAttendanceModuleProps> = ({
     paperSize: 'a4',
     orientation: 'portrait',
   });
+
+  const colWidths: Required<EventColWidths> = {
+    no: config.colWidths?.no ?? 10,
+    nama: config.colWidths?.nama ?? 58,
+    nik: config.colWidths?.nik ?? 30,
+    nip: config.colWidths?.nip ?? 40,
+    jabatan: config.colWidths?.jabatan ?? 26,
+    ttd: config.colWidths?.ttd ?? 40,
+  };
+
+  const updateColWidth = (key: keyof EventColWidths, value: number) => {
+    const clamped = Math.max(6, Math.min(120, Math.round(value)));
+    onChange({
+      ...config,
+      colWidths: { ...colWidths, [key]: clamped },
+    });
+  };
+
+  const startResizeColumn = (key: keyof EventColWidths, e: React.MouseEvent) => {
+    e.preventDefault();
+    const startX = e.clientX;
+    const startWidthMm = colWidths[key];
+    const pxPerMm = 3.78;
+    const onMouseMove = (moveEvt: MouseEvent) => {
+      const deltaMm = (moveEvt.clientX - startX) / pxPerMm;
+      updateColWidth(key, startWidthMm + deltaMm);
+    };
+    const onMouseUp = () => {
+      window.removeEventListener('mousemove', onMouseMove);
+      window.removeEventListener('mouseup', onMouseUp);
+    };
+    window.addEventListener('mousemove', onMouseMove);
+    window.addEventListener('mouseup', onMouseUp);
+  };
 
   const openAdd = () => {
     setEditingEmp(null);
@@ -260,15 +294,127 @@ export const EventAttendanceModule: React.FC<EventAttendanceModuleProps> = ({
             </p>
           </div>
 
-          <table className="attendance-table text-xs text-slate-900">
+          {editMode && (
+            <div className="no-print mb-3 p-2.5 bg-slate-50 border border-slate-200 rounded-xl flex flex-wrap items-center gap-2 text-[11px] font-sans">
+              <span className="font-bold text-slate-700 mr-1">Lebar Kolom (mm):</span>
+              {(
+                [
+                  ['no', 'NO'],
+                  ['nama', 'NAMA'],
+                  ...(config.showNik ? [['nik', 'NIK']] : []),
+                  ['nip', 'NIP'],
+                  ['jabatan', 'JABATAN'],
+                  ['ttd', 'TTD'],
+                ] as Array<[keyof EventColWidths, string]>
+              ).map(([key, label]) => (
+                <label key={key} className="inline-flex items-center gap-1 bg-white border border-slate-200 rounded-lg px-2 py-1">
+                  <span className="font-semibold text-slate-600">{label}</span>
+                  <input
+                    type="number"
+                    min={6}
+                    max={120}
+                    value={colWidths[key]}
+                    onChange={(e) => updateColWidth(key, Number(e.target.value))}
+                    className="w-12 text-center border border-slate-200 rounded px-1 py-0.5 text-slate-800"
+                  />
+                </label>
+              ))}
+              <button
+                type="button"
+                onClick={() => onChange({ ...config, colWidths: undefined })}
+                className="px-2 py-1 text-slate-600 hover:text-slate-900 hover:bg-slate-200/70 rounded-lg cursor-pointer"
+              >
+                Reset
+              </button>
+              <span className="text-slate-400 hidden sm:inline">
+                (atau geser garis kanan judul kolom)
+              </span>
+            </div>
+          )}
+
+          <table className="attendance-table text-xs text-slate-900" style={{ tableLayout: 'fixed' }}>
             <thead>
               <tr className="bg-slate-50">
-                <th className="w-10 py-2 text-center font-bold">NO</th>
-                <th className="py-2 px-2 text-center font-bold">N A M A</th>
-                {config.showNik && <th className="w-36 py-2 px-2 text-center font-bold">NIK</th>}
-                <th className="w-44 py-2 px-2 text-center font-bold">N I P</th>
-                <th className="w-28 py-2 px-2 text-center font-bold">JABATAN</th>
-                <th className="w-44 py-2 px-2 text-center font-bold">TANDA TANGAN</th>
+                <th
+                  className="py-2 text-center font-bold relative select-none"
+                  style={{ width: `${colWidths.no}mm` }}
+                >
+                  NO
+                  {editMode && (
+                    <span
+                      onMouseDown={(e) => startResizeColumn('no', e)}
+                      className="no-print absolute right-0 top-0 bottom-0 w-1.5 cursor-col-resize hover:bg-emerald-500/40"
+                      title="Geser untuk ubah lebar kolom"
+                    />
+                  )}
+                </th>
+                <th
+                  className="py-2 px-2 text-center font-bold relative select-none"
+                  style={{ width: `${colWidths.nama}mm` }}
+                >
+                  N A M A
+                  {editMode && (
+                    <span
+                      onMouseDown={(e) => startResizeColumn('nama', e)}
+                      className="no-print absolute right-0 top-0 bottom-0 w-1.5 cursor-col-resize hover:bg-emerald-500/40"
+                      title="Geser untuk ubah lebar kolom"
+                    />
+                  )}
+                </th>
+                {config.showNik && (
+                  <th
+                    className="py-2 px-2 text-center font-bold relative select-none"
+                    style={{ width: `${colWidths.nik}mm` }}
+                  >
+                    NIK
+                    {editMode && (
+                      <span
+                        onMouseDown={(e) => startResizeColumn('nik', e)}
+                        className="no-print absolute right-0 top-0 bottom-0 w-1.5 cursor-col-resize hover:bg-emerald-500/40"
+                        title="Geser untuk ubah lebar kolom"
+                      />
+                    )}
+                  </th>
+                )}
+                <th
+                  className="py-2 px-2 text-center font-bold relative select-none"
+                  style={{ width: `${colWidths.nip}mm` }}
+                >
+                  N I P
+                  {editMode && (
+                    <span
+                      onMouseDown={(e) => startResizeColumn('nip', e)}
+                      className="no-print absolute right-0 top-0 bottom-0 w-1.5 cursor-col-resize hover:bg-emerald-500/40"
+                      title="Geser untuk ubah lebar kolom"
+                    />
+                  )}
+                </th>
+                <th
+                  className="py-2 px-2 text-center font-bold relative select-none"
+                  style={{ width: `${colWidths.jabatan}mm` }}
+                >
+                  JABATAN
+                  {editMode && (
+                    <span
+                      onMouseDown={(e) => startResizeColumn('jabatan', e)}
+                      className="no-print absolute right-0 top-0 bottom-0 w-1.5 cursor-col-resize hover:bg-emerald-500/40"
+                      title="Geser untuk ubah lebar kolom"
+                    />
+                  )}
+                </th>
+                <th
+                  className="py-2 px-2 text-center font-bold relative select-none"
+                  style={{ width: `${colWidths.ttd}mm` }}
+                >
+                  TANDA TANGAN
+                  {editMode && (
+                    <span
+                      onMouseDown={(e) => startResizeColumn('ttd', e)}
+                      className="no-print absolute right-0 top-0 bottom-0 w-1.5 cursor-col-resize hover:bg-emerald-500/40"
+                      title="Geser untuk ubah lebar kolom"
+                    />
+                  )}
+                </th>
                 {editMode && (
                   <th className="w-16 py-2 px-1 text-center font-bold no-print">AKSI</th>
                 )}

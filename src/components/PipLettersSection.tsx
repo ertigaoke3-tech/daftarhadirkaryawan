@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useRef } from 'react';
 import { Plus, Trash2 } from 'lucide-react';
 import {
   AppSettings,
@@ -8,6 +8,7 @@ import {
   PipKuasaTemplate,
 } from '../types';
 import { BULAN_INDONESIA } from '../utils/dateUtils';
+import { FormattedLetterText, toggleBoldSelection } from '../utils/letterTextFormat';
 
 function formatIndoDatePreview(isoDate: string): string {
   if (!isoDate) return '-';
@@ -21,7 +22,18 @@ function formatIndoDatePreview(isoDate: string): string {
 export const PipKeteranganForm: React.FC<{
   data: PipKeteranganData;
   onChange: (next: PipKeteranganData) => void;
-}> = ({ data, onChange }) => (
+}> = ({ data, onChange }) => {
+  const nomorInputRef = useRef<HTMLInputElement>(null);
+
+  const handleBoldNomor = () => {
+    const el = nomorInputRef.current;
+    const start = el?.selectionStart ?? 0;
+    const end = el?.selectionEnd ?? 0;
+    onChange({ ...data, nomorSurat: toggleBoldSelection(data.nomorSurat, start, end) });
+    requestAnimationFrame(() => el?.focus());
+  };
+
+  return (
   <>
     <div>
       <label className="block text-xs font-semibold text-slate-600 mb-1">
@@ -45,23 +57,28 @@ export const PipKeteranganForm: React.FC<{
           <label className="block text-xs font-semibold text-slate-600">Nomor Surat</label>
           <button
             type="button"
-            onClick={() => onChange({ ...data, boldNomorSurat: !data.boldNomorSurat })}
+            onMouseDown={(e) => e.preventDefault()}
+            onClick={handleBoldNomor}
             className={`px-2 py-0.5 rounded text-[11px] font-bold border transition cursor-pointer ${
-              data.boldNomorSurat
+              data.nomorSurat.includes('**')
                 ? 'bg-emerald-700 text-white border-emerald-700'
                 : 'bg-white text-slate-600 border-slate-300 hover:bg-slate-50'
             }`}
-            title="Tebalkan (Bold) Nomor Surat"
+            title="Blok sebagian teks lalu klik B untuk menebalkan bagian yang dipilih"
           >
             B
           </button>
         </div>
         <input
+          ref={nomorInputRef}
           type="text"
           value={data.nomorSurat}
           onChange={(e) => onChange({ ...data, nomorSurat: e.target.value })}
           className="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm"
         />
+        <p className="text-[10px] text-slate-400 mt-0.5">
+          Blok teks yang ingin ditebalkan lalu klik <strong>B</strong>.
+        </p>
       </div>
       <div>
         <label className="block text-xs font-semibold text-slate-600 mb-1">Tanggal Surat</label>
@@ -377,7 +394,8 @@ export const PipKeteranganForm: React.FC<{
       </>
     )}
   </>
-);
+  );
+};
 
 export const PipKuasaForm: React.FC<{
   data: PipKuasaData;
@@ -649,7 +667,7 @@ export const PipKeteranganPreview: React.FC<{
     <div className="text-center mb-5">
       <h3 className="font-bold text-base underline uppercase">SURAT KETERANGAN</h3>
       <p className={`text-sm ${data.boldNomorSurat ? 'font-bold' : ''}`}>
-        Nomor : {data.nomorSurat}
+        Nomor : <FormattedLetterText text={data.nomorSurat} />
       </p>
     </div>
 

@@ -60,6 +60,7 @@ export const DataSiswaPertahunModule: React.FC<DataSiswaPertahunModuleProps> = (
   const [formNis, setFormNis] = useState('');
   const [formNama, setFormNama] = useState('');
   const [formLp, setFormLp] = useState('L');
+  const [formPosition, setFormPosition] = useState<number>(1);
 
   const activeYear = years.find((y) => y.id === selectedYearId) || years[0];
 
@@ -167,16 +168,27 @@ export const DataSiswaPertahunModule: React.FC<DataSiswaPertahunModuleProps> = (
   };
 
   const openAddStudent = () => {
+    const defaultKelas = kelasFilter !== 'Semua' ? kelasFilter : '7A';
+    const classCount = activeYear
+      ? activeYear.students.filter(
+          (s) => s.kelas.toUpperCase() === defaultKelas.toUpperCase(),
+        ).length
+      : 0;
     setStudentModal({ open: true, editing: null });
     setFormTingkat(tingkatFilter !== 'Semua' ? tingkatFilter : 'Kelas 7');
-    setFormKelas(kelasFilter !== 'Semua' ? kelasFilter : '7A');
+    setFormKelas(defaultKelas);
     setFormWali('');
     setFormNis('');
     setFormNama('');
     setFormLp('L');
+    setFormPosition(classCount + 1);
   };
 
   const openEditStudent = (s: YearlyStudent) => {
+    const classStudents = activeYear
+      ? activeYear.students.filter((st) => st.kelas.toUpperCase() === s.kelas.toUpperCase())
+      : [];
+    const pos = classStudents.findIndex((st) => st.id === s.id);
     setStudentModal({ open: true, editing: s });
     setFormTingkat(s.tingkat);
     setFormKelas(s.kelas);
@@ -184,44 +196,59 @@ export const DataSiswaPertahunModule: React.FC<DataSiswaPertahunModuleProps> = (
     setFormNis(s.nis);
     setFormNama(s.nama);
     setFormLp(s.lp || 'L');
+    setFormPosition(pos >= 0 ? pos + 1 : 1);
   };
 
   const handleSaveStudent = (e: React.FormEvent) => {
     e.preventDefault();
     if (!activeYear || !formNama.trim()) return;
-    if (studentModal.editing) {
-      const updated = activeYear.students.map((s) =>
-        s.id === studentModal.editing!.id
-          ? {
-              ...s,
-              tingkat: formTingkat,
-              kelas: formKelas.trim() || '-',
-              waliKelas: formWali.trim(),
-              nis: formNis.trim(),
-              nama: formNama.trim(),
-              lp: formLp,
-            }
-          : s,
-      );
-      onChangeYears(
-        years.map((y) => (y.id === activeYear.id ? { ...y, students: updated } : y)),
-      );
-    } else {
-      const created: YearlyStudent = {
-        id: `ys-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
-        tingkat: formTingkat,
-        kelas: formKelas.trim() || '-',
-        waliKelas: formWali.trim(),
-        nis: formNis.trim(),
-        nama: formNama.trim(),
-        lp: formLp,
-      };
-      onChangeYears(
-        years.map((y) =>
-          y.id === activeYear.id ? { ...y, students: [created, ...y.students] } : y,
-        ),
-      );
+    const targetKelas = formKelas.trim() || '-';
+    const remaining = studentModal.editing
+      ? activeYear.students.filter((s) => s.id !== studentModal.editing!.id)
+      : [...activeYear.students];
+
+    const item: YearlyStudent = studentModal.editing
+      ? {
+          ...studentModal.editing,
+          tingkat: formTingkat,
+          kelas: targetKelas,
+          waliKelas: formWali.trim(),
+          nis: formNis.trim(),
+          nama: formNama.trim(),
+          lp: formLp,
+        }
+      : {
+          id: `ys-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+          tingkat: formTingkat,
+          kelas: targetKelas,
+          waliKelas: formWali.trim(),
+          nis: formNis.trim(),
+          nama: formNama.trim(),
+          lp: formLp,
+        };
+
+    const classIndices: number[] = [];
+    remaining.forEach((s, i) => {
+      if (s.kelas.toUpperCase() === targetKelas.toUpperCase()) classIndices.push(i);
+    });
+
+    const desiredPos = Math.max(1, Number(formPosition) || classIndices.length + 1);
+    let insertIdx = remaining.length;
+    if (classIndices.length > 0) {
+      if (desiredPos <= 1) {
+        insertIdx = classIndices[0];
+      } else if (desiredPos > classIndices.length) {
+        insertIdx = classIndices[classIndices.length - 1] + 1;
+      } else {
+        insertIdx = classIndices[desiredPos - 1];
+      }
     }
+
+    const nextStudents = [...remaining];
+    nextStudents.splice(insertIdx, 0, item);
+    onChangeYears(
+      years.map((y) => (y.id === activeYear.id ? { ...y, students: nextStudents } : y)),
+    );
     setStudentModal({ open: false, editing: null });
   };
 
@@ -745,6 +772,21 @@ export const DataSiswaPertahunModule: React.FC<DataSiswaPertahunModuleProps> = (
                   onChange={(e) => setFormWali(e.target.value)}
                   className="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm"
                 />
+              </div>
+              <div>
+                <label className="block text-xs font-semibold text-slate-600 mb-1">
+                  Posisi Nomor Urut di Kelas {formKelas || '-'}
+                </label>
+                <input
+                  type="number"
+                  min={1}
+                  value={formPosition}
+                  onChange={(e) => setFormPosition(Number(e.target.value))}
+                  className="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm"
+                />
+                <p className="text-[11px] text-slate-500 mt-1">
+                  Isi nomor urut (misal 5, 7, atau 9) untuk menyisipkan siswa di tengah daftar kelas.
+                </p>
               </div>
               <div className="flex justify-end gap-2 pt-3 border-t border-slate-100">
                 <button

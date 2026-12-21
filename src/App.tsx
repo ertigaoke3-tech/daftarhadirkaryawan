@@ -403,23 +403,34 @@ export function App() {
   const activeCategoryForModal =
     state.categories.find((c) => c.id === employeeModal.categoryId) || state.categories[0];
 
-  const handleSaveEmployee = (data: Omit<Employee, 'id'>) => {
+  const handleSaveEmployee = (data: Omit<Employee, 'id'>, position?: number) => {
     setState((prev) => ({
       ...prev,
       categories: prev.categories.map((cat) => {
         if (cat.id !== employeeModal.categoryId) return cat;
-        const updatedList = employeeModal.editing
-          ? cat.employees.map((e) =>
-              e.id === employeeModal.editing!.id ? { ...e, ...data } : e,
-            )
-          : [
-              ...cat.employees,
-              { id: `emp-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`, ...data },
-            ];
-        return {
-          ...cat,
-          employees: sortEmployeesByGolongan(updatedList),
+        if (employeeModal.editing) {
+          const oldIdx = cat.employees.findIndex((e) => e.id === employeeModal.editing!.id);
+          const rest = cat.employees.filter((e) => e.id !== employeeModal.editing!.id);
+          const updatedItem: Employee = { ...employeeModal.editing, ...data };
+          const insertIdx = Math.max(
+            0,
+            Math.min(rest.length, (position ?? (oldIdx >= 0 ? oldIdx + 1 : rest.length + 1)) - 1),
+          );
+          const nextList = [...rest];
+          nextList.splice(insertIdx, 0, updatedItem);
+          return { ...cat, employees: nextList };
+        }
+        const newItem: Employee = {
+          id: `emp-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+          ...data,
         };
+        const insertIdx = Math.max(
+          0,
+          Math.min(cat.employees.length, (position ?? cat.employees.length + 1) - 1),
+        );
+        const nextList = [...cat.employees];
+        nextList.splice(insertIdx, 0, newItem);
+        return { ...cat, employees: nextList };
       }),
     }));
   };
@@ -549,8 +560,21 @@ export function App() {
     });
   };
 
-  const isGuruActive = GURU_MENU_ITEMS.some((i) => i.key === activeMenu);
-  const isSiswaActive = SISWA_MENU_ITEMS.some((i) => i.key === activeMenu);
+  const visibleGuruMenuItems =
+    userRole === 'client'
+      ? GURU_MENU_ITEMS.filter((i) =>
+          ['daftar-hadir', 'daftar-hari-guru', 'file-guru'].includes(i.key),
+        )
+      : GURU_MENU_ITEMS;
+  const visibleSiswaMenuItems =
+    userRole === 'client'
+      ? SISWA_MENU_ITEMS.filter((i) =>
+          ['data-siswa-lengkap', 'data-siswa-pertahun'].includes(i.key),
+        )
+      : SISWA_MENU_ITEMS;
+
+  const isGuruActive = visibleGuruMenuItems.some((i) => i.key === activeMenu);
+  const isSiswaActive = visibleSiswaMenuItems.some((i) => i.key === activeMenu);
 
   const navigateTo = (key: MenuKey) => {
     setActiveMenu(key);
@@ -614,7 +638,7 @@ export function App() {
                 </button>
                 {openDropdown === 'guru' && (
                   <div className="absolute left-0 mt-1.5 w-72 bg-white rounded-2xl shadow-xl border border-slate-200 py-1.5 z-50">
-                    {GURU_MENU_ITEMS.map((item) => {
+                    {visibleGuruMenuItems.map((item) => {
                       const Icon = item.icon;
                       const active = activeMenu === item.key;
                       return (
@@ -633,16 +657,18 @@ export function App() {
                         </button>
                       );
                     })}
-                    <a
-                      href="https://kinerja-auto-approve-production.up.railway.app"
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      onClick={() => setOpenDropdown(null)}
-                      className="w-full text-left px-4 py-2.5 text-xs font-semibold flex items-center gap-2.5 transition text-slate-700 hover:bg-emerald-50 hover:text-emerald-800 border-t border-slate-100"
-                    >
-                      <Award className="w-4 h-4 shrink-0 text-emerald-700" />
-                      <span>Kinerja</span>
-                    </a>
+                    {userRole !== 'client' && (
+                      <a
+                        href="https://kinerja-auto-approve-production.up.railway.app"
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        onClick={() => setOpenDropdown(null)}
+                        className="w-full text-left px-4 py-2.5 text-xs font-semibold flex items-center gap-2.5 transition text-slate-700 hover:bg-emerald-50 hover:text-emerald-800 border-t border-slate-100"
+                      >
+                        <Award className="w-4 h-4 shrink-0 text-emerald-700" />
+                        <span>Kinerja</span>
+                      </a>
+                    )}
                   </div>
                 )}
               </div>
@@ -663,7 +689,7 @@ export function App() {
                 </button>
                 {openDropdown === 'siswa' && (
                   <div className="absolute left-0 mt-1.5 w-60 bg-white rounded-2xl shadow-xl border border-slate-200 py-1.5 z-50">
-                    {SISWA_MENU_ITEMS.map((item) => {
+                    {visibleSiswaMenuItems.map((item) => {
                       const Icon = item.icon;
                       const active = activeMenu === item.key;
                       return (
@@ -682,31 +708,23 @@ export function App() {
                         </button>
                       );
                     })}
-                    <a
-                      href="https://kinerja-auto-approve-production.up.railway.app"
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      onClick={() => setOpenDropdown(null)}
-                      className="w-full text-left px-4 py-2.5 text-xs font-semibold flex items-center gap-2.5 transition text-slate-700 hover:bg-emerald-50 hover:text-emerald-800 border-t border-slate-100"
-                    >
-                      <Award className="w-4 h-4 shrink-0 text-emerald-700" />
-                      <span>Kinerja</span>
-                    </a>
                   </div>
                 )}
               </div>
-              <button
-                type="button"
-                onClick={() => navigateTo('arsip')}
-                className={`px-3.5 py-2 rounded-xl text-xs font-bold transition flex items-center gap-1.5 cursor-pointer ${
-                  activeMenu === 'arsip'
-                    ? 'bg-emerald-700 text-white shadow-xs'
-                    : 'text-slate-700 hover:bg-slate-100'
-                }`}
-              >
-                <Archive className="w-4 h-4" />
-                <span>ARSIP</span>
-              </button>
+              {userRole !== 'client' && (
+                <button
+                  type="button"
+                  onClick={() => navigateTo('arsip')}
+                  className={`px-3.5 py-2 rounded-xl text-xs font-bold transition flex items-center gap-1.5 cursor-pointer ${
+                    activeMenu === 'arsip'
+                      ? 'bg-emerald-700 text-white shadow-xs'
+                      : 'text-slate-700 hover:bg-slate-100'
+                  }`}
+                >
+                  <Archive className="w-4 h-4" />
+                  <span>ARSIP</span>
+                </button>
+              )}
             </nav>
 
             <div className="flex items-center gap-1.5 sm:gap-2">
@@ -830,7 +848,7 @@ export function App() {
                   }`}
                 >
                   <div className="divide-y divide-slate-100">
-                    {GURU_MENU_ITEMS.map((item) => {
+                    {visibleGuruMenuItems.map((item) => {
                       const Icon = item.icon;
                       return (
                         <button
@@ -848,16 +866,18 @@ export function App() {
                         </button>
                       );
                     })}
-                    <a
-                      href="https://kinerja-auto-approve-production.up.railway.app"
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      onClick={() => setMobileMenuOpen(false)}
-                      className="w-full text-left px-4 py-2.5 text-xs font-semibold flex items-center gap-2.5 text-slate-700 hover:bg-emerald-50 hover:text-emerald-800"
-                    >
-                      <Award className="w-4 h-4 text-emerald-700 shrink-0" />
-                      <span>Kinerja</span>
-                    </a>
+                    {userRole !== 'client' && (
+                      <a
+                        href="https://kinerja-auto-approve-production.up.railway.app"
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        onClick={() => setMobileMenuOpen(false)}
+                        className="w-full text-left px-4 py-2.5 text-xs font-semibold flex items-center gap-2.5 text-slate-700 hover:bg-emerald-50 hover:text-emerald-800"
+                      >
+                        <Award className="w-4 h-4 text-emerald-700 shrink-0" />
+                        <span>Kinerja</span>
+                      </a>
+                    )}
                   </div>
                 </div>
               </div>
@@ -884,7 +904,7 @@ export function App() {
                   }`}
                 >
                   <div className="divide-y divide-slate-100">
-                    {SISWA_MENU_ITEMS.map((item) => {
+                    {visibleSiswaMenuItems.map((item) => {
                       const Icon = item.icon;
                       return (
                         <button
@@ -902,32 +922,24 @@ export function App() {
                         </button>
                       );
                     })}
-                    <a
-                      href="https://kinerja-auto-approve-production.up.railway.app"
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      onClick={() => setMobileMenuOpen(false)}
-                      className="w-full text-left px-4 py-2.5 text-xs font-semibold flex items-center gap-2.5 text-slate-700 hover:bg-emerald-50 hover:text-emerald-800"
-                    >
-                      <Award className="w-4 h-4 text-emerald-700 shrink-0" />
-                      <span>Kinerja</span>
-                    </a>
                   </div>
                 </div>
               </div>
 
-              <button
-                type="button"
-                onClick={() => navigateTo('arsip')}
-                className={`w-full text-left px-3 py-2.5 rounded-xl text-xs font-bold flex items-center gap-2 transition ${
-                  activeMenu === 'arsip'
-                    ? 'bg-emerald-700 text-white'
-                    : 'bg-slate-50 text-slate-700 hover:bg-slate-100'
-                }`}
-              >
-                <Archive className="w-4 h-4" />
-                <span>ARSIP</span>
-              </button>
+              {userRole !== 'client' && (
+                <button
+                  type="button"
+                  onClick={() => navigateTo('arsip')}
+                  className={`w-full text-left px-3 py-2.5 rounded-xl text-xs font-bold flex items-center gap-2 transition ${
+                    activeMenu === 'arsip'
+                      ? 'bg-emerald-700 text-white'
+                      : 'bg-slate-50 text-slate-700 hover:bg-slate-100'
+                  }`}
+                >
+                  <Archive className="w-4 h-4" />
+                  <span>ARSIP</span>
+                </button>
+              )}
             </div>
           </div>
         </div>
@@ -1041,6 +1053,14 @@ export function App() {
         open={employeeModal.open}
         initial={employeeModal.editing}
         categoryLabel={activeCategoryForModal?.label || ''}
+        totalCount={activeCategoryForModal?.employees.length || 0}
+        initialPosition={
+          employeeModal.editing && activeCategoryForModal
+            ? activeCategoryForModal.employees.findIndex(
+                (e) => e.id === employeeModal.editing!.id,
+              ) + 1
+            : undefined
+        }
         onClose={() => setEmployeeModal((prev) => ({ ...prev, open: false }))}
         onSave={handleSaveEmployee}
       />

@@ -6,14 +6,18 @@ interface EmployeeModalProps {
   open: boolean;
   initial?: Employee | null;
   categoryLabel: string;
+  totalCount: number;
+  initialPosition?: number;
   onClose: () => void;
-  onSave: (data: Omit<Employee, 'id'>) => void;
+  onSave: (data: Omit<Employee, 'id'>, position?: number) => void;
 }
 
 export const EmployeeModal: React.FC<EmployeeModalProps> = ({
   open,
   initial,
   categoryLabel,
+  totalCount,
+  initialPosition,
   onClose,
   onSave,
 }) => {
@@ -22,6 +26,7 @@ export const EmployeeModal: React.FC<EmployeeModalProps> = ({
   const [golongan, setGolongan] = useState('-');
   const [jabatanBaris1, setJabatanBaris1] = useState('');
   const [jabatanBaris2, setJabatanBaris2] = useState('');
+  const [position, setPosition] = useState<number>(totalCount + 1);
 
   useEffect(() => {
     if (open) {
@@ -30,21 +35,27 @@ export const EmployeeModal: React.FC<EmployeeModalProps> = ({
       setGolongan(initial?.golongan || '-');
       setJabatanBaris1(initial?.jabatanBaris1 || '');
       setJabatanBaris2(initial?.jabatanBaris2 || '');
+      setPosition(initial ? initialPosition || 1 : totalCount + 1);
     }
-  }, [open, initial]);
+  }, [open, initial, totalCount, initialPosition]);
 
   if (!open) return null;
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     if (!nama.trim()) return;
-    onSave({
-      nama: nama.trim(),
-      nip: nip.trim(),
-      golongan: golongan.trim() || '-',
-      jabatanBaris1: jabatanBaris1.trim(),
-      jabatanBaris2: jabatanBaris2.trim() || undefined,
-    });
+    const maxPos = initial ? Math.max(1, totalCount) : totalCount + 1;
+    const clampedPos = Math.max(1, Math.min(maxPos, Number(position) || maxPos));
+    onSave(
+      {
+        nama: nama.trim(),
+        nip: nip.trim(),
+        golongan: golongan.trim() || '-',
+        jabatanBaris1: jabatanBaris1.trim(),
+        jabatanBaris2: jabatanBaris2.trim() || undefined,
+      },
+      clampedPos,
+    );
     onClose();
   };
 
@@ -131,6 +142,23 @@ export const EmployeeModal: React.FC<EmployeeModalProps> = ({
                 className="w-full px-3 py-2 border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-600"
               />
             </div>
+          </div>
+
+          <div>
+            <label className="block text-sm font-medium text-slate-700 mb-1">
+              Posisi Nomor Urut (1 - {initial ? Math.max(1, totalCount) : totalCount + 1})
+            </label>
+            <input
+              type="number"
+              min={1}
+              max={initial ? Math.max(1, totalCount) : totalCount + 1}
+              value={position}
+              onChange={(e) => setPosition(Number(e.target.value))}
+              className="w-full px-3 py-2 border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-600"
+            />
+            <p className="text-[11px] text-slate-500 mt-1">
+              Isi nomor urut (misal 5, 6, atau 32) untuk menyisipkan nama di tengah tabel.
+            </p>
           </div>
 
           <div className="flex justify-end gap-2 pt-3 border-t border-slate-100">
