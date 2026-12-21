@@ -18,6 +18,8 @@ import {
 import { AppSettings, StudentYearGroup, YearlyStudent } from '../types';
 import { parseYearlyClassRosterExcel } from '../utils/studentExcelParser';
 import { exportYearlyRosterToPdf } from '../utils/pdfExport';
+import { PrintPageConfig, triggerBrowserPrint } from '../utils/printConfig';
+import { PrintOptionsSelector } from './PrintOptionsSelector';
 
 interface DataSiswaPertahunModuleProps {
   years: StudentYearGroup[];
@@ -39,6 +41,10 @@ export const DataSiswaPertahunModule: React.FC<DataSiswaPertahunModuleProps> = (
   const [search, setSearch] = useState('');
   const [uploading, setUploading] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [printConfig, setPrintConfig] = useState<PrintPageConfig>({
+    paperSize: 'a4',
+    orientation: 'portrait',
+  });
 
   const [newYearOpen, setNewYearOpen] = useState(false);
   const [newYearLabel, setNewYearLabel] = useState('2027/2028');
@@ -284,6 +290,7 @@ export const DataSiswaPertahunModule: React.FC<DataSiswaPertahunModuleProps> = (
 
             {activeYear && filteredStudents.length > 0 && (
               <>
+                <PrintOptionsSelector value={printConfig} onChange={setPrintConfig} />
                 <button
                   type="button"
                   onClick={() =>
@@ -300,7 +307,7 @@ export const DataSiswaPertahunModule: React.FC<DataSiswaPertahunModuleProps> = (
                 </button>
                 <button
                   type="button"
-                  onClick={() => window.print()}
+                  onClick={() => triggerBrowserPrint(printConfig)}
                   className="px-3 py-2 bg-slate-800 hover:bg-slate-900 text-white text-xs font-semibold rounded-xl flex items-center gap-1.5 cursor-pointer"
                 >
                   <Printer className="w-4 h-4" />

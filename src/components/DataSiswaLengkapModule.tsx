@@ -39,6 +39,7 @@ export const DataSiswaLengkapModule: React.FC<DataSiswaLengkapModuleProps> = ({
     return students.filter(
       (s) =>
         s.nama.toLowerCase().includes(q) ||
+        s.nomorInduk.toLowerCase().includes(q) ||
         s.nisn.toLowerCase().includes(q) ||
         s.kelas.toLowerCase().includes(q) ||
         s.namaOrangTua.toLowerCase().includes(q) ||
@@ -157,14 +158,15 @@ export const DataSiswaLengkapModule: React.FC<DataSiswaLengkapModuleProps> = ({
             <table className="w-full text-xs text-left border-collapse">
               <thead>
                 <tr className="bg-slate-100 text-slate-700 border-b border-slate-200">
-                  <th className="px-3 py-2.5 text-center w-10">No</th>
+                  <th className="px-3 py-2.5 text-center w-10">No.</th>
                   <th className="px-3 py-2.5">Nama Siswa</th>
+                  <th className="px-3 py-2.5 text-center">NIPD</th>
                   <th className="px-3 py-2.5 text-center">NISN</th>
-                  <th className="px-3 py-2.5 text-center">Kelas</th>
-                  <th className="px-3 py-2.5">Tempat, Tgl Lahir</th>
-                  <th className="px-3 py-2.5">Nama Orang Tua</th>
-                  <th className="px-3 py-2.5">Alamat</th>
-                  <th className="px-3 py-2.5">No. KIP / Rekening</th>
+                  <th className="px-3 py-2.5">Tempat, Tanggal Lahir</th>
+                  <th className="px-3 py-2.5">
+                    Alamat Lengkap (Alamat, RT, RW, Nomer Rumah, Kecamatan)
+                  </th>
+                  <th className="px-3 py-2.5">Nama Orang Tua (Ayah &amp; Ibu)</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-200">
@@ -177,16 +179,13 @@ export const DataSiswaLengkapModule: React.FC<DataSiswaLengkapModuleProps> = ({
                   >
                     <td className="px-3 py-2 text-center text-slate-500">{idx + 1}</td>
                     <td className="px-3 py-2 font-semibold text-slate-900">{s.nama}</td>
+                    <td className="px-3 py-2 text-center font-mono">{s.nomorInduk || '-'}</td>
                     <td className="px-3 py-2 text-center font-mono">{s.nisn || '-'}</td>
-                    <td className="px-3 py-2 text-center">{s.kelas || '-'}</td>
                     <td className="px-3 py-2">{s.ttl || '-'}</td>
-                    <td className="px-3 py-2">{s.namaOrangTua || '-'}</td>
-                    <td className="px-3 py-2 max-w-xs truncate" title={s.alamat}>
+                    <td className="px-3 py-2 max-w-sm" title={s.alamat}>
                       {s.alamat || '-'}
                     </td>
-                    <td className="px-3 py-2 font-mono text-[11px]">
-                      {[s.noKip, s.noRekening].filter(Boolean).join(' / ') || '-'}
-                    </td>
+                    <td className="px-3 py-2">{s.namaOrangTua || '-'}</td>
                   </tr>
                 ))}
               </tbody>
@@ -244,9 +243,9 @@ export const DataSiswaLengkapModule: React.FC<DataSiswaLengkapModuleProps> = ({
                 <span className="col-span-2 font-semibold text-slate-900">{selectedStudent.nama}</span>
               </div>
               <div className="grid grid-cols-3 gap-2 py-1.5 border-b border-slate-100">
-                <span className="text-slate-500">NISN</span>
+                <span className="text-slate-500">NIPD / NISN</span>
                 <span className="col-span-2 font-mono text-slate-800">
-                  {selectedStudent.nisn || '-'}
+                  {selectedStudent.nomorInduk || '-'} / {selectedStudent.nisn || '-'}
                 </span>
               </div>
               <div className="grid grid-cols-3 gap-2 py-1.5 border-b border-slate-100">

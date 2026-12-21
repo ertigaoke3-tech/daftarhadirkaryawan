@@ -1,5 +1,6 @@
 import jsPDF from 'jspdf';
 import autoTable from 'jspdf-autotable';
+import { getActivePrintConfig, getJsPdfFormat } from './printConfig';
 import {
   AppSettings,
   AppState,
@@ -24,6 +25,20 @@ import {
   getPeriodDays,
   getPeriodEndDate,
 } from './dateUtils';
+
+function createConfiguredPdf(): jsPDF {
+  const cfg = getActivePrintConfig();
+  return new jsPDF({
+    orientation: cfg.orientation,
+    unit: 'mm',
+    format: getJsPdfFormat(cfg.paperSize),
+  });
+}
+
+function addConfiguredPage(doc: jsPDF): void {
+  const cfg = getActivePrintConfig();
+  doc.addPage(getJsPdfFormat(cfg.paperSize), cfg.orientation);
+}
 
 function formatIndoDate(isoDate: string): string {
   if (!isoDate) return '-';
@@ -73,7 +88,7 @@ function appendAttendancePeriodToDoc(
   isFirstPage: boolean,
 ) {
   if (!isFirstPage) {
-    doc.addPage('a4', 'landscape');
+    addConfiguredPage(doc);
   }
 
   const { settings, holidays, attendance, recap } = state;
@@ -245,7 +260,7 @@ function appendAttendancePeriodToDoc(
   const pageHeight = doc.internal.pageSize.getHeight();
   let sigY = finalY + 6;
   if (sigY + 26 > pageHeight) {
-    doc.addPage('a4', 'landscape');
+    addConfiguredPage(doc);
     sigY = 18;
   }
 
@@ -262,7 +277,7 @@ function appendAttendancePeriodToDoc(
 }
 
 export function exportCategoryToPdf(category: CategoryGroup, state: AppState) {
-  const doc = new jsPDF({ orientation: 'landscape', unit: 'mm', format: 'a4' });
+  const doc = createConfiguredPdf();
   const { month, year } = state.settings;
   appendAttendancePeriodToDoc(doc, category, state, '1-11', true);
   appendAttendancePeriodToDoc(doc, category, state, '12-22', false);
@@ -271,7 +286,7 @@ export function exportCategoryToPdf(category: CategoryGroup, state: AppState) {
 }
 
 export function exportAllCategoriesToPdf(state: AppState) {
-  const doc = new jsPDF({ orientation: 'landscape', unit: 'mm', format: 'a4' });
+  const doc = createConfiguredPdf();
   const { month, year } = state.settings;
   let first = true;
   for (const cat of state.categories) {
@@ -317,7 +332,13 @@ async function drawLetterHeader(
   return 51;
 }
 
-function drawLetterTitle(doc: jsPDF, y: number, title: string, nomorSurat: string): number {
+function drawLetterTitle(
+  doc: jsPDF,
+  y: number,
+  title: string,
+  nomorSurat: string,
+  boldNomorSurat = false,
+): number {
   const pageWidth = doc.internal.pageSize.getWidth();
   doc.setFont('helvetica', 'bold');
   doc.setFontSize(13);
@@ -326,9 +347,10 @@ function drawLetterTitle(doc: jsPDF, y: number, title: string, nomorSurat: strin
   doc.setLineWidth(0.4);
   doc.line(pageWidth / 2 - textWidth / 2, y + 1, pageWidth / 2 + textWidth / 2, y + 1);
 
-  doc.setFont('helvetica', 'normal');
+  doc.setFont('helvetica', boldNomorSurat ? 'bold' : 'normal');
   doc.setFontSize(11);
   doc.text(`Nomor : ${nomorSurat || '-'}`, pageWidth / 2, y + 6.5, { align: 'center' });
+  doc.setFont('helvetica', 'normal');
   return y + 16;
 }
 
@@ -382,9 +404,9 @@ export async function exportSuratKeteranganGuruPdf(
   data: SuratKeteranganGuruData,
   settings: AppSettings,
 ) {
-  const doc = new jsPDF({ orientation: 'portrait', unit: 'mm', format: 'a4' });
+  const doc = createConfiguredPdf();
   let y = await drawLetterHeader(doc, settings);
-  y = drawLetterTitle(doc, y, 'SURAT KETERANGAN', data.nomorSurat);
+  y = drawLetterTitle(doc, y, 'SURAT KETERANGAN', data.nomorSurat, Boolean(data.boldNomorSurat));
 
   const pageWidth = doc.internal.pageSize.getWidth();
   const maxW = pageWidth - 40;
@@ -435,9 +457,9 @@ export async function exportSuratTugasGuruPdf(
   data: SuratTugasGuruData,
   settings: AppSettings,
 ) {
-  const doc = new jsPDF({ orientation: 'portrait', unit: 'mm', format: 'a4' });
+  const doc = createConfiguredPdf();
   let y = await drawLetterHeader(doc, settings);
-  y = drawLetterTitle(doc, y, 'SURAT PERINTAH TUGAS', data.nomorSurat);
+  y = drawLetterTitle(doc, y, 'SURAT PERINTAH TUGAS', data.nomorSurat, Boolean(data.boldNomorSurat));
 
   const pageWidth = doc.internal.pageSize.getWidth();
   const maxW = pageWidth - 40;
@@ -537,7 +559,7 @@ export async function exportSuratPengantarPdf(
   data: SuratPengantarData,
   settings: AppSettings,
 ) {
-  const doc = new jsPDF({ orientation: 'portrait', unit: 'mm', format: 'a4' });
+  const doc = createConfiguredPdf();
   let y = await drawLetterHeader(doc, settings);
   const pageWidth = doc.internal.pageSize.getWidth();
 
@@ -563,7 +585,7 @@ export async function exportSuratPengantarPdf(
   doc.text(`       ${data.tujuanKota}`, 118, y);
   y += 12;
 
-  y = drawLetterTitle(doc, y, 'S U R A T - P E N G A N T A R', data.nomorSurat);
+  y = drawLetterTitle(doc, y, 'S U R A T - P E N G A N T A R', data.nomorSurat, Boolean(data.boldNomorSurat));
 
   autoTable(doc, {
     startY: y,
@@ -635,7 +657,7 @@ export async function exportSuratPengantarPdf(
 }
 
 export async function exportSppdPdf(data: SppdData, settings: AppSettings) {
-  const doc = new jsPDF({ orientation: 'portrait', unit: 'mm', format: 'a4' });
+  const doc = createConfiguredPdf();
   let y = await drawLetterHeader(doc, settings);
   const pageWidth = doc.internal.pageSize.getWidth();
 
@@ -696,7 +718,7 @@ export async function exportSppdPdf(data: SppdData, settings: AppSettings) {
   drawPrincipalSignature(doc, y, settings, data.tanggalDikeluarkan);
 
   // Page 2: SPPD Back Sheet
-  doc.addPage('a4', 'portrait');
+  addConfiguredPage(doc);
   autoTable(doc, {
     startY: 16,
     body: [
@@ -753,9 +775,9 @@ export async function exportSuratTugasSiswaPdf(
   data: SuratTugasSiswaData,
   settings: AppSettings,
 ) {
-  const doc = new jsPDF({ orientation: 'portrait', unit: 'mm', format: 'a4' });
+  const doc = createConfiguredPdf();
   let y = await drawLetterHeader(doc, settings);
-  y = drawLetterTitle(doc, y, 'SURAT TUGAS SISWA', data.nomorSurat);
+  y = drawLetterTitle(doc, y, 'SURAT TUGAS SISWA', data.nomorSurat, Boolean(data.boldNomorSurat));
 
   const maxW = doc.internal.pageSize.getWidth() - 40;
   doc.setFont('helvetica', 'normal');
@@ -825,7 +847,7 @@ export async function exportSuratKeteranganSiswaPdf(
   data: SuratKeteranganSiswaData,
   settings: AppSettings,
 ) {
-  const doc = new jsPDF({ orientation: 'portrait', unit: 'mm', format: 'a4' });
+  const doc = createConfiguredPdf();
   let y = await drawLetterHeader(doc, settings);
   const pageWidth = doc.internal.pageSize.getWidth();
   const maxW = pageWidth - 40;
@@ -837,7 +859,7 @@ export async function exportSuratKeteranganSiswaPdf(
     kehilangan: 'SURAT KETERANGAN KEHILANGAN',
     'penulisan-ijazah': 'SURAT KETERANGAN',
   };
-  y = drawLetterTitle(doc, y, titleMap[data.template], data.nomorSurat);
+  y = drawLetterTitle(doc, y, titleMap[data.template], data.nomorSurat, Boolean(data.boldNomorSurat));
 
   doc.setFont('helvetica', 'normal');
   doc.setFontSize(10.5);
@@ -1039,9 +1061,9 @@ export async function exportSuratKeteranganSiswaPdf(
 }
 
 export async function exportSuratKuasaPdf(data: SuratKuasaData, settings: AppSettings) {
-  const doc = new jsPDF({ orientation: 'portrait', unit: 'mm', format: 'a4' });
+  const doc = createConfiguredPdf();
   let y = await drawLetterHeader(doc, settings);
-  y = drawLetterTitle(doc, y, 'SURAT KUASA', data.nomorSurat);
+  y = drawLetterTitle(doc, y, 'SURAT KUASA', data.nomorSurat, Boolean(data.boldNomorSurat));
 
   const maxW = doc.internal.pageSize.getWidth() - 40;
   doc.setFont('helvetica', 'normal');
@@ -1111,7 +1133,7 @@ export async function exportEventAttendanceToPdf(
   config: EventAttendanceConfig,
   settings: AppSettings,
 ) {
-  const doc = new jsPDF({ orientation: 'portrait', unit: 'mm', format: 'a4' });
+  const doc = createConfiguredPdf();
   let y = await drawLetterHeader(doc, settings);
 
   const pageWidth = doc.internal.pageSize.getWidth();
@@ -1192,7 +1214,7 @@ export async function exportEventAttendanceToPdf(
   const pageHeight = doc.internal.pageSize.getHeight();
   let sigY = finalY;
   if (sigY + 30 > pageHeight) {
-    doc.addPage('a4', 'portrait');
+    addConfiguredPage(doc);
     sigY = 20;
   }
 
@@ -1213,12 +1235,12 @@ export async function exportPipKeteranganPdf(
   data: PipKeteranganData,
   settings: AppSettings,
 ) {
-  const doc = new jsPDF({ orientation: 'portrait', unit: 'mm', format: 'a4' });
+  const doc = createConfiguredPdf();
   let y = await drawLetterHeader(doc, settings);
   const pageWidth = doc.internal.pageSize.getWidth();
   const maxW = pageWidth - 40;
 
-  y = drawLetterTitle(doc, y, 'SURAT KETERANGAN', data.nomorSurat);
+  y = drawLetterTitle(doc, y, 'SURAT KETERANGAN', data.nomorSurat, Boolean(data.boldNomorSurat));
   doc.setFont('helvetica', 'normal');
   doc.setFontSize(10.5);
 
@@ -1410,7 +1432,7 @@ export async function exportPipKeteranganPdf(
 }
 
 export async function exportPipKuasaPdf(data: PipKuasaData, settings: AppSettings) {
-  const doc = new jsPDF({ orientation: 'portrait', unit: 'mm', format: 'a4' });
+  const doc = createConfiguredPdf();
   const pageWidth = doc.internal.pageSize.getWidth();
   const maxW = pageWidth - 40;
   let y = 20;
@@ -1617,7 +1639,7 @@ export function exportYearlyRosterToPdf(
   students: YearlyStudent[],
   settings: AppSettings,
 ) {
-  const doc = new jsPDF({ orientation: 'portrait', unit: 'mm', format: 'a4' });
+  const doc = createConfiguredPdf();
   const pageWidth = doc.internal.pageSize.getWidth();
 
   // Group students by kelas
@@ -1632,7 +1654,7 @@ export function exportYearlyRosterToPdf(
   if (sortedClasses.length === 0) return;
 
   sortedClasses.forEach((kelas, pageIdx) => {
-    if (pageIdx > 0) doc.addPage('a4', 'portrait');
+    if (pageIdx > 0) addConfiguredPage(doc);
     const list = groups.get(kelas) || [];
     const waliKelas = list[0]?.waliKelas || '-';
     const countL = list.filter((s) => s.lp === 'L').length;

@@ -11,7 +11,9 @@ import {
 import { AppState, DayAttendance, Employee, PeriodKey, RecapEntry } from '../types';
 import { BULAN_INDONESIA, getDaysInMonth, getMonthName, getPeriodLabel } from '../utils/dateUtils';
 import { exportAllCategoriesToPdf, exportCategoryToPdf } from '../utils/pdfExport';
+import { PrintPageConfig, triggerBrowserPrint } from '../utils/printConfig';
 import { AttendanceTable } from './AttendanceTable';
+import { PrintOptionsSelector } from './PrintOptionsSelector';
 
 interface AttendanceModuleProps {
   state: AppState;
@@ -51,6 +53,10 @@ export const AttendanceModule: React.FC<AttendanceModuleProps> = ({
     state.categories[0]?.id || 'guru-tetap',
   );
   const [activePeriod, setActivePeriod] = useState<PeriodKey | 'all'>('1-11');
+  const [printConfig, setPrintConfig] = useState<PrintPageConfig>({
+    paperSize: 'a4',
+    orientation: 'landscape',
+  });
 
   const activeCategory =
     state.categories.find((c) => c.id === activeCategoryId) || state.categories[0];
@@ -222,9 +228,11 @@ export const AttendanceModule: React.FC<AttendanceModuleProps> = ({
               PDF Semua
             </button>
 
+            <PrintOptionsSelector value={printConfig} onChange={setPrintConfig} />
+
             <button
               type="button"
-              onClick={() => window.print()}
+              onClick={() => triggerBrowserPrint(printConfig)}
               className="px-3 py-2 bg-slate-800 hover:bg-slate-900 text-white text-xs sm:text-sm font-semibold rounded-xl flex items-center gap-1.5 cursor-pointer"
             >
               <Printer className="w-4 h-4" />

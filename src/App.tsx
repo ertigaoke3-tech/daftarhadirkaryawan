@@ -20,6 +20,7 @@ import {
   Menu,
   X,
   Archive,
+  Award,
   ShieldCheck,
 } from 'lucide-react';
 import { INITIAL_STATE } from './data/initialData';
@@ -268,13 +269,20 @@ export function App() {
       // Ignore localStorage 5MB quota errors; IndexedDB stores large files
     }
     try {
-      await fetch('/api/state', {
+      const res = await fetch('/api/state', {
         method: 'PUT',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(buildSyncableStatePayload(stamped)),
       });
+      if (!res.ok) {
+        setSaveNotice('Tersimpan lokal (gagal sinkron server)');
+        setTimeout(() => setSaveNotice(null), 2600);
+        return;
+      }
     } catch {
-      // Offline / IndexedDB only
+      setSaveNotice('Tersimpan lokal (offline)');
+      setTimeout(() => setSaveNotice(null), 2600);
+      return;
     }
     setSaveNotice(noticeText);
     setTimeout(() => setSaveNotice(null), 2200);
@@ -625,6 +633,16 @@ export function App() {
                         </button>
                       );
                     })}
+                    <a
+                      href="https://kinerja-auto-approve-production.up.railway.app"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      onClick={() => setOpenDropdown(null)}
+                      className="w-full text-left px-4 py-2.5 text-xs font-semibold flex items-center gap-2.5 transition text-slate-700 hover:bg-emerald-50 hover:text-emerald-800 border-t border-slate-100"
+                    >
+                      <Award className="w-4 h-4 shrink-0 text-emerald-700" />
+                      <span>Kinerja</span>
+                    </a>
                   </div>
                 )}
               </div>
@@ -664,6 +682,16 @@ export function App() {
                         </button>
                       );
                     })}
+                    <a
+                      href="https://kinerja-auto-approve-production.up.railway.app"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      onClick={() => setOpenDropdown(null)}
+                      className="w-full text-left px-4 py-2.5 text-xs font-semibold flex items-center gap-2.5 transition text-slate-700 hover:bg-emerald-50 hover:text-emerald-800 border-t border-slate-100"
+                    >
+                      <Award className="w-4 h-4 shrink-0 text-emerald-700" />
+                      <span>Kinerja</span>
+                    </a>
                   </div>
                 )}
               </div>
@@ -820,6 +848,16 @@ export function App() {
                         </button>
                       );
                     })}
+                    <a
+                      href="https://kinerja-auto-approve-production.up.railway.app"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      onClick={() => setMobileMenuOpen(false)}
+                      className="w-full text-left px-4 py-2.5 text-xs font-semibold flex items-center gap-2.5 text-slate-700 hover:bg-emerald-50 hover:text-emerald-800"
+                    >
+                      <Award className="w-4 h-4 text-emerald-700 shrink-0" />
+                      <span>Kinerja</span>
+                    </a>
                   </div>
                 </div>
               </div>
@@ -864,6 +902,16 @@ export function App() {
                         </button>
                       );
                     })}
+                    <a
+                      href="https://kinerja-auto-approve-production.up.railway.app"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      onClick={() => setMobileMenuOpen(false)}
+                      className="w-full text-left px-4 py-2.5 text-xs font-semibold flex items-center gap-2.5 text-slate-700 hover:bg-emerald-50 hover:text-emerald-800"
+                    >
+                      <Award className="w-4 h-4 text-emerald-700 shrink-0" />
+                      <span>Kinerja</span>
+                    </a>
                   </div>
                 </div>
               </div>

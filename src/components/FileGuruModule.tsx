@@ -39,6 +39,10 @@ function normalizeNameKey(nama: string): string {
     .toLowerCase()
     .replace(/[.,']/g, ' ')
     .replace(/\b(s\s*pd\s*i?|s\s*si|s\s*kom|s\s*sos|s\s*s|s\s*i\s*pust|m\s*pd|drs|dra|gr)\b/g, ' ')
+    .replace(/\bmasyhida\b/g, 'masyida')
+    .replace(/\bn\s+d\s+l\b/g, 'ndl')
+    .replace(/\beny\b/g, 'eni')
+    .replace(/\brofik\s+atul\b.*$/g, 'rofik atul')
     .replace(/\s+/g, ' ')
     .trim();
 }

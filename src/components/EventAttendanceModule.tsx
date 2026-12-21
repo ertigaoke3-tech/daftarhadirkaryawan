@@ -11,6 +11,8 @@ import {
 } from 'lucide-react';
 import { AppSettings, EventAttendanceConfig, EventEmployee } from '../types';
 import { exportEventAttendanceToPdf } from '../utils/pdfExport';
+import { PrintPageConfig, triggerBrowserPrint } from '../utils/printConfig';
+import { PrintOptionsSelector } from './PrintOptionsSelector';
 
 interface EventAttendanceModuleProps {
   config: EventAttendanceConfig;
@@ -31,6 +33,10 @@ export const EventAttendanceModule: React.FC<EventAttendanceModuleProps> = ({
   const [formNik, setFormNik] = useState('');
   const [formNip, setFormNip] = useState('');
   const [formJabatan, setFormJabatan] = useState('Guru');
+  const [printConfig, setPrintConfig] = useState<PrintPageConfig>({
+    paperSize: 'a4',
+    orientation: 'portrait',
+  });
 
   const openAdd = () => {
     setEditingEmp(null);
@@ -146,6 +152,8 @@ export const EventAttendanceModule: React.FC<EventAttendanceModuleProps> = ({
               </button>
             )}
 
+            <PrintOptionsSelector value={printConfig} onChange={setPrintConfig} />
+
             <button
               type="button"
               onClick={() => exportEventAttendanceToPdf(config, settings)}
@@ -157,7 +165,7 @@ export const EventAttendanceModule: React.FC<EventAttendanceModuleProps> = ({
 
             <button
               type="button"
-              onClick={() => window.print()}
+              onClick={() => triggerBrowserPrint(printConfig)}
               className="px-3 py-2 bg-slate-800 hover:bg-slate-900 text-white text-xs sm:text-sm font-semibold rounded-xl flex items-center gap-1.5 cursor-pointer"
             >
               <Printer className="w-4 h-4" />

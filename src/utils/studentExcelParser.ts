@@ -96,15 +96,21 @@ export async function parseStudentExcelFile(file: File): Promise<DetectedExcelRe
 
   const colNama = findColIndex(lowerHeaders, [/^nama(\s+lengkap|\s+siswa)?$/, /nama/]);
   const colNisn = findColIndex(lowerHeaders, [/nisn/, /nomor\s*induk\s*sekolah\s*nasional/]);
-  const colNis = findColIndex(lowerHeaders, [/^nis$/, /nomor\s*induk(?!.*nasional)/]);
+  const colNis = findColIndex(lowerHeaders, [/^nipd$/, /^nis$/, /nomor\s*induk(?!.*nasional)/]);
   const colTtl = findColIndex(lowerHeaders, [/ttl/, /tempat.*lahir/, /tgl.*lahir/]);
   const colTempat = findColIndex(lowerHeaders, [/^tempat(\s+lahir)?$/]);
   const colTglLahir = findColIndex(lowerHeaders, [/^t(ang)?g(a)?l(\s+lahir)?$/]);
   const colJk = findColIndex(lowerHeaders, [/jenis\s*kelamin/, /^jk$/, /^l\/p$/, /kelamin/]);
   const colAgama = findColIndex(lowerHeaders, [/agama/]);
   const colKelas = findColIndex(lowerHeaders, [/kelas/, /rombel/]);
-  const colOrtu = findColIndex(lowerHeaders, [/orang\s*tua/, /ortu/, /wali/, /ayah/, /ibu/]);
-  const colAlamat = findColIndex(lowerHeaders, [/alamat/]);
+  const colAyah = findColIndex(lowerHeaders, [/nama\s*ayah/, /^ayah$/]);
+  const colIbu = findColIndex(lowerHeaders, [/nama\s*ibu/, /^ibu$/]);
+  const colOrtu = findColIndex(lowerHeaders, [/orang\s*tua/, /ortu/, /wali/]);
+  const colAlamat = findColIndex(lowerHeaders, [/^alamat(\s+lengkap|\s+jalan)?$/, /alamat/]);
+  const colRt = findColIndex(lowerHeaders, [/^rt$/, /\brt\b/]);
+  const colRw = findColIndex(lowerHeaders, [/^rw$/, /\brw\b/]);
+  const colNoRumah = findColIndex(lowerHeaders, [/no(mor)?\.?\s*rumah/, /^dusun$/]);
+  const colKecamatan = findColIndex(lowerHeaders, [/kecamatan/, /\bkec\.?\b/]);
   const colSekolahAsal = findColIndex(lowerHeaders, [/sekolah\s*asal/, /asal\s*sekolah/]);
   const colKip = findColIndex(lowerHeaders, [/kip/]);
   const colNominal = findColIndex(lowerHeaders, [/nominal/, /jumlah\s*dana/, /besaran/]);
@@ -118,12 +124,10 @@ export async function parseStudentExcelFile(file: File): Promise<DetectedExcelRe
     const row = ws.getRow(r);
     const getVal = (idx: number) => (idx >= 0 ? cellToString(row.getCell(idx + 1).value) : '');
 
-    const rawColumns: Record<string, string> = {};
     let nonEmptyCount = 0;
-    headers.forEach((h, idx) => {
+    headers.forEach((_h, idx) => {
       const v = cellToString(row.getCell(idx + 1).value);
       if (v) nonEmptyCount++;
-      if (h) rawColumns[h] = v;
     });
     if (nonEmptyCount === 0) continue;
 
@@ -137,6 +141,31 @@ export async function parseStudentExcelFile(file: File): Promise<DetectedExcelRe
       ttl = [t, d].filter(Boolean).join(', ');
     }
 
+    const alamatBase = getVal(colAlamat);
+    const rt = getVal(colRt);
+    const rw = getVal(colRw);
+    const noRumah = getVal(colNoRumah);
+    const kecamatan = getVal(colKecamatan);
+    const alamatParts = [alamatBase];
+    if (rt || rw) {
+      const rtrw = [rt ? `RT ${rt}` : '', rw ? `RW ${rw}` : ''].filter(Boolean).join('/');
+      if (rtrw && !/\bRT\b/i.test(alamatBase)) alamatParts.push(rtrw);
+    }
+    if (noRumah && !alamatBase.toLowerCase().includes(noRumah.toLowerCase())) {
+      alamatParts.push(`No. ${noRumah}`);
+    }
+    if (kecamatan && !alamatBase.toLowerCase().includes(kecamatan.toLowerCase())) {
+      alamatParts.push(`Kec. ${kecamatan}`);
+    }
+    const alamatLengkap = alamatParts.filter(Boolean).join(', ');
+
+    const ayah = getVal(colAyah);
+    const ibu = getVal(colIbu);
+    const namaOrangTua =
+      ayah || ibu
+        ? [ayah ? `Ayah: ${ayah}` : '', ibu ? `Ibu: ${ibu}` : ''].filter(Boolean).join(' / ')
+        : getVal(colOrtu);
+
     students.push({
       id: `xl-${r}-${Date.now()}`,
       nama,
@@ -146,8 +175,8 @@ export async function parseStudentExcelFile(file: File): Promise<DetectedExcelRe
       jenisKelamin: getVal(colJk),
       agama: getVal(colAgama),
       kelas: getVal(colKelas),
-      namaOrangTua: getVal(colOrtu),
-      alamat: getVal(colAlamat),
+      namaOrangTua,
+      alamat: alamatLengkap,
       sekolahAsal: getVal(colSekolahAsal),
       noKip: getVal(colKip),
       nominal: getVal(colNominal),
@@ -155,7 +184,7 @@ export async function parseStudentExcelFile(file: File): Promise<DetectedExcelRe
       virtualAccount: getVal(colVa),
       nomorPeserta: getVal(colPeserta),
       tahunLulus: getVal(colLulus),
-      rawColumns,
+      rawColumns: {},
     });
   }
 

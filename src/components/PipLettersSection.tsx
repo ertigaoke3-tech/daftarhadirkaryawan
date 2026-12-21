@@ -41,7 +41,21 @@ export const PipKeteranganForm: React.FC<{
 
     <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
       <div>
-        <label className="block text-xs font-semibold text-slate-600 mb-1">Nomor Surat</label>
+        <div className="flex items-center justify-between mb-1">
+          <label className="block text-xs font-semibold text-slate-600">Nomor Surat</label>
+          <button
+            type="button"
+            onClick={() => onChange({ ...data, boldNomorSurat: !data.boldNomorSurat })}
+            className={`px-2 py-0.5 rounded text-[11px] font-bold border transition cursor-pointer ${
+              data.boldNomorSurat
+                ? 'bg-emerald-700 text-white border-emerald-700'
+                : 'bg-white text-slate-600 border-slate-300 hover:bg-slate-50'
+            }`}
+            title="Tebalkan (Bold) Nomor Surat"
+          >
+            B
+          </button>
+        </div>
         <input
           type="text"
           value={data.nomorSurat}
@@ -634,7 +648,9 @@ export const PipKeteranganPreview: React.FC<{
   <>
     <div className="text-center mb-5">
       <h3 className="font-bold text-base underline uppercase">SURAT KETERANGAN</h3>
-      <p className="text-sm">Nomor : {data.nomorSurat}</p>
+      <p className={`text-sm ${data.boldNomorSurat ? 'font-bold' : ''}`}>
+        Nomor : {data.nomorSurat}
+      </p>
     </div>
 
     {data.template === 'aktivasi' && (

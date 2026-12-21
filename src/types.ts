@@ -176,6 +176,7 @@ export type MenuKey =
 
 export interface LetterBase {
   nomorSurat: string;
+  boldNomorSurat?: boolean;
   tanggalSurat: string; // YYYY-MM-DD
 }
 

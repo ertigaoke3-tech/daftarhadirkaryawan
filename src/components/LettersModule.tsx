@@ -44,6 +44,8 @@ import {
   PipKuasaForm,
   PipKuasaPreview,
 } from './PipLettersSection';
+import { PrintPageConfig, triggerBrowserPrint } from '../utils/printConfig';
+import { PrintOptionsSelector } from './PrintOptionsSelector';
 
 export type LetterMenuKey = Exclude<
   MenuKey,
@@ -368,6 +370,11 @@ export const LettersModule: React.FC<LettersModuleProps> = ({
       'Pengambilan / pengurusan berkas administrasi sekolah di Dinas Pendidikan Kabupaten Kediri.',
   });
 
+  const [printConfig, setPrintConfig] = useState<PrintPageConfig>({
+    paperSize: 'a4',
+    orientation: 'portrait',
+  });
+
   const handleDownloadPdf = async () => {
     setExporting(true);
     try {
@@ -432,7 +439,8 @@ export const LettersModule: React.FC<LettersModuleProps> = ({
           </p>
         </div>
 
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2">
+          <PrintOptionsSelector value={printConfig} onChange={setPrintConfig} />
           <button
             type="button"
             disabled={exporting}
@@ -444,7 +452,7 @@ export const LettersModule: React.FC<LettersModuleProps> = ({
           </button>
           <button
             type="button"
-            onClick={() => window.print()}
+            onClick={() => triggerBrowserPrint(printConfig)}
             className="px-4 py-2.5 bg-slate-800 hover:bg-slate-900 text-white text-sm font-semibold rounded-xl flex items-center gap-2 cursor-pointer"
           >
             <Printer className="w-4 h-4" />
@@ -468,6 +476,10 @@ export const LettersModule: React.FC<LettersModuleProps> = ({
                     label="Nomor Surat"
                     value={skGuru.nomorSurat}
                     onChange={(v) => setSkGuru({ ...skGuru, nomorSurat: v })}
+                    bold={Boolean(skGuru.boldNomorSurat)}
+                    onToggleBold={() =>
+                      setSkGuru({ ...skGuru, boldNomorSurat: !skGuru.boldNomorSurat })
+                    }
                   />
                   <InputField
                     label="Tanggal Surat"
@@ -532,6 +544,10 @@ export const LettersModule: React.FC<LettersModuleProps> = ({
                     label="Nomor Surat"
                     value={stGuru.nomorSurat}
                     onChange={(v) => setStGuru({ ...stGuru, nomorSurat: v })}
+                    bold={Boolean(stGuru.boldNomorSurat)}
+                    onToggleBold={() =>
+                      setStGuru({ ...stGuru, boldNomorSurat: !stGuru.boldNomorSurat })
+                    }
                   />
                   <InputField
                     label="Tanggal Surat"
@@ -707,6 +723,10 @@ export const LettersModule: React.FC<LettersModuleProps> = ({
                     label="Nomor Surat"
                     value={pengantar.nomorSurat}
                     onChange={(v) => setPengantar({ ...pengantar, nomorSurat: v })}
+                    bold={Boolean(pengantar.boldNomorSurat)}
+                    onToggleBold={() =>
+                      setPengantar({ ...pengantar, boldNomorSurat: !pengantar.boldNomorSurat })
+                    }
                   />
                   <InputField
                     label="Tanggal Surat"
@@ -896,6 +916,10 @@ export const LettersModule: React.FC<LettersModuleProps> = ({
                     label="Nomor Surat"
                     value={stSiswa.nomorSurat}
                     onChange={(v) => setStSiswa({ ...stSiswa, nomorSurat: v })}
+                    bold={Boolean(stSiswa.boldNomorSurat)}
+                    onToggleBold={() =>
+                      setStSiswa({ ...stSiswa, boldNomorSurat: !stSiswa.boldNomorSurat })
+                    }
                   />
                   <InputField
                     label="Tanggal Surat"
@@ -1146,6 +1170,10 @@ export const LettersModule: React.FC<LettersModuleProps> = ({
                     label="Nomor Surat"
                     value={skSiswa.nomorSurat}
                     onChange={(v) => setSkSiswa({ ...skSiswa, nomorSurat: v })}
+                    bold={Boolean(skSiswa.boldNomorSurat)}
+                    onToggleBold={() =>
+                      setSkSiswa({ ...skSiswa, boldNomorSurat: !skSiswa.boldNomorSurat })
+                    }
                   />
                   <InputField
                     label="Tanggal Surat"
@@ -1297,6 +1325,10 @@ export const LettersModule: React.FC<LettersModuleProps> = ({
                     label="Nomor Surat"
                     value={kuasa.nomorSurat}
                     onChange={(v) => setKuasa({ ...kuasa, nomorSurat: v })}
+                    bold={Boolean(kuasa.boldNomorSurat)}
+                    onToggleBold={() =>
+                      setKuasa({ ...kuasa, boldNomorSurat: !kuasa.boldNomorSurat })
+                    }
                   />
                   <InputField
                     label="Tanggal Surat"
@@ -1440,7 +1472,9 @@ export const LettersModule: React.FC<LettersModuleProps> = ({
               <>
                 <div className="text-center mb-5">
                   <h3 className="font-bold text-base underline uppercase">SURAT KETERANGAN</h3>
-                  <p className="text-sm">Nomor : {skGuru.nomorSurat}</p>
+                  <p className={`text-sm ${skGuru.boldNomorSurat ? 'font-bold' : ''}`}>
+                    Nomor : {skGuru.nomorSurat}
+                  </p>
                 </div>
                 <p className="mb-2">Yang bertanda tangan dibawah ini :</p>
                 <PreviewRows
@@ -1478,7 +1512,9 @@ export const LettersModule: React.FC<LettersModuleProps> = ({
               <>
                 <div className="text-center mb-5">
                   <h3 className="font-bold text-base underline uppercase">SURAT PERINTAH TUGAS</h3>
-                  <p className="text-sm">No : {stGuru.nomorSurat}</p>
+                  <p className={`text-sm ${stGuru.boldNomorSurat ? 'font-bold' : ''}`}>
+                    No : {stGuru.nomorSurat}
+                  </p>
                 </div>
                 {stGuru.dasarSurat && (
                   <div className="mb-3">
@@ -1552,7 +1588,9 @@ export const LettersModule: React.FC<LettersModuleProps> = ({
                   <h3 className="font-bold text-base underline uppercase">
                     S U R A T - P E N G A N T A R
                   </h3>
-                  <p className="text-sm">Nomor : {pengantar.nomorSurat}</p>
+                  <p className={`text-sm ${pengantar.boldNomorSurat ? 'font-bold' : ''}`}>
+                    Nomor : {pengantar.nomorSurat}
+                  </p>
                 </div>
                 <table className="w-full border-collapse border border-slate-900 text-xs mb-10">
                   <thead>
@@ -1726,7 +1764,9 @@ export const LettersModule: React.FC<LettersModuleProps> = ({
               <>
                 <div className="text-center mb-5">
                   <h3 className="font-bold text-base underline uppercase">SURAT TUGAS SISWA</h3>
-                  <p className="text-sm">Nomor : {stSiswa.nomorSurat}</p>
+                  <p className={`text-sm ${stSiswa.boldNomorSurat ? 'font-bold' : ''}`}>
+                    Nomor : {stSiswa.nomorSurat}
+                  </p>
                 </div>
                 {stSiswa.dasarSurat && (
                   <p className="mb-3">
@@ -1792,7 +1832,9 @@ export const LettersModule: React.FC<LettersModuleProps> = ({
                         ? 'SURAT KETERANGAN KEHILANGAN'
                         : 'SURAT KETERANGAN'}
                   </h3>
-                  <p className="text-sm">Nomor : {skSiswa.nomorSurat}</p>
+                  <p className={`text-sm ${skSiswa.boldNomorSurat ? 'font-bold' : ''}`}>
+                    Nomor : {skSiswa.nomorSurat}
+                  </p>
                 </div>
 
                 {skSiswa.template === 'lomba' && (
@@ -2027,7 +2069,9 @@ export const LettersModule: React.FC<LettersModuleProps> = ({
               <>
                 <div className="text-center mb-5">
                   <h3 className="font-bold text-base underline uppercase">SURAT KUASA</h3>
-                  <p className="text-sm">Nomor : {kuasa.nomorSurat}</p>
+                  <p className={`text-sm ${kuasa.boldNomorSurat ? 'font-bold' : ''}`}>
+                    Nomor : {kuasa.nomorSurat}
+                  </p>
                 </div>
                 <p className="mb-2">Yang bertanda tangan di bawah ini:</p>
                 <PreviewRows
@@ -2157,9 +2201,27 @@ const InputField: React.FC<{
   value: string;
   onChange: (val: string) => void;
   type?: string;
-}> = ({ label, value, onChange, type = 'text' }) => (
+  bold?: boolean;
+  onToggleBold?: () => void;
+}> = ({ label, value, onChange, type = 'text', bold, onToggleBold }) => (
   <div>
-    <label className="block text-xs font-semibold text-slate-600 mb-1">{label}</label>
+    <div className="flex items-center justify-between mb-1">
+      <label className="block text-xs font-semibold text-slate-600">{label}</label>
+      {onToggleBold && (
+        <button
+          type="button"
+          onClick={onToggleBold}
+          className={`px-2 py-0.5 rounded text-[11px] font-bold border transition cursor-pointer ${
+            bold
+              ? 'bg-emerald-700 text-white border-emerald-700'
+              : 'bg-white text-slate-600 border-slate-300 hover:bg-slate-50'
+          }`}
+          title={`Tebalkan (Bold) ${label}`}
+        >
+          B
+        </button>
+      )}
+    </div>
     <input
       type={type}
       value={value}

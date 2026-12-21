@@ -72,5 +72,11 @@ export function buildSyncableStatePayload(state: AppState): AppState {
       ...folder,
       files: folder.files.map((f) => ({ ...f, dataUrl: '' })),
     })),
+    studentDatabase: state.studentDatabase
+      ? {
+          ...state.studentDatabase,
+          students: state.studentDatabase.students.map((s) => ({ ...s, rawColumns: {} })),
+        }
+      : undefined,
   };
 }
