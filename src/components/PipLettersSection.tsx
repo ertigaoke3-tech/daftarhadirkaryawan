@@ -778,7 +778,7 @@ export const PipKeteranganPreview: React.FC<{
           rows={[
             ['Nama', data.nama],
             ['Tempat, tanggal lahir', data.ttl],
-            ['Nomor Induk Sekolah Nasional', data.nisn],
+            ['NISN', data.nisn],
             ['Nama Orang Tua', data.namaOrangTua],
             ['Alamat', data.alamat],
             ['Kelas', data.kelas],
@@ -865,7 +865,7 @@ export const PipKeteranganPreview: React.FC<{
           rows={[
             ['Nama', data.nama],
             ['Tempat, tanggal lahir', data.ttl],
-            ['Nomor Induk Sekolah Nasional', data.nisn],
+            ['NISN', data.nisn],
             ['Nama Orang Tua', data.namaOrangTua],
             ['Alamat', data.alamat],
           ]}
@@ -932,7 +932,7 @@ export const PipKuasaPreview: React.FC<{
           rows={[
             ['Nama', data.siswaNama],
             ['Tempat, tanggal lahir', data.siswaTtl],
-            ['Nomor Induk Sekolah Nasional', data.siswaNisn],
+            ['NISN', data.siswaNisn],
             ['Alamat', data.siswaAlamat],
             ['Asal Sekolah', settings.schoolName],
             ['Nama Wali Penerima', data.penerimaNama],

@@ -890,7 +890,7 @@ export async function exportSuratKeteranganSiswaPdf(
     y = drawKeyValueRows(doc, y, [
       ['Nama', data.nama],
       ['Tempat, tanggal lahir', data.tempatTanggalLahir],
-      ['Nomor Induk Sekolah Nasional', data.nisn],
+      ['NISN', data.nisn],
       ['Nama Orang Tua', data.namaOrangTua],
       ['Alamat', data.alamat],
       ['Kelas', data.kelas],
@@ -923,7 +923,7 @@ export async function exportSuratKeteranganSiswaPdf(
     y = drawKeyValueRows(doc, y, [
       ['Nama', data.nama],
       ['Tempat, tanggal lahir', data.tempatTanggalLahir],
-      ['Nomor Induk Sekolah Nasional', data.nisn],
+      ['NISN', data.nisn],
       ['Agama', data.agama],
       ['Jenis Kelamin', data.jenisKelamin],
       ['Nama Orang Tua', data.namaOrangTua],
@@ -1341,7 +1341,7 @@ export async function exportPipKeteranganPdf(
     y = drawKeyValueRows(doc, y, [
       ['Nama', data.nama],
       ['Tempat, tanggal lahir', data.ttl],
-      ['Nomor Induk Sekolah Nasional', data.nisn],
+      ['NISN', data.nisn],
       ['Nama Orang Tua', data.namaOrangTua],
       ['Alamat', data.alamat],
       ['Kelas', data.kelas],
@@ -1418,7 +1418,7 @@ export async function exportPipKeteranganPdf(
     y = drawKeyValueRows(doc, y, [
       ['Nama', data.nama],
       ['Tempat, tanggal lahir', data.ttl],
-      ['Nomor Induk Sekolah Nasional', data.nisn],
+      ['NISN', data.nisn],
       ['Nama Orang Tua', data.namaOrangTua],
       ['Alamat', data.alamat],
     ]);
@@ -1473,7 +1473,7 @@ export async function exportPipKuasaPdf(data: PipKuasaData, settings: AppSetting
     y = drawKeyValueRows(doc, y, [
       ['Nama', data.siswaNama],
       ['Tempat, tanggal lahir', data.siswaTtl],
-      ['Nomor Induk Sekolah Nasional', data.siswaNisn],
+      ['NISN', data.siswaNisn],
       ['Alamat', data.siswaAlamat],
       ['Asal Sekolah', settings.schoolName],
       ['Nama Wali Penerima', data.penerimaNama],

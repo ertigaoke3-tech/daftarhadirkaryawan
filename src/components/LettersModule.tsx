@@ -6,8 +6,10 @@ import {
   FileSpreadsheet,
   Plus,
   Printer,
+  Search,
   Trash2,
   UserCheck,
+  X,
 } from 'lucide-react';
 import {
   AppSettings,
@@ -246,6 +248,18 @@ export const LettersModule: React.FC<LettersModuleProps> = ({
   });
 
   const dbStudents = studentDatabase?.students || [];
+  const [studentSearch, setStudentSearch] = useState('');
+  const filteredDbStudents = useMemo(() => {
+    const q = studentSearch.trim().toLowerCase();
+    if (!q) return dbStudents;
+    return dbStudents.filter(
+      (s) =>
+        s.nama.toLowerCase().includes(q) ||
+        s.nisn.toLowerCase().includes(q) ||
+        s.nomorInduk.toLowerCase().includes(q) ||
+        s.kelas.toLowerCase().includes(q),
+    );
+  }, [dbStudents, studentSearch]);
 
   const applyDetectedStudent = (s: StudentRecord) => {
     setSkSiswa((prev) => ({
@@ -1100,23 +1114,76 @@ export const LettersModule: React.FC<LettersModuleProps> = ({
                 </div>
 
                 {dbStudents.length > 0 ? (
-                  <select
-                    defaultValue=""
-                    onChange={(e) => {
-                      const found = dbStudents.find((x) => x.id === e.target.value);
-                      if (found) applyDetectedStudent(found);
-                    }}
-                    className="w-full px-2.5 py-1.5 text-xs border border-emerald-300 rounded-lg bg-white"
-                  >
-                    <option value="" disabled>
-                      -- Pilih Siswa dari DATA SISWA LENGKAP --
-                    </option>
-                    {dbStudents.map((s, idx) => (
-                      <option key={s.id} value={s.id}>
-                        {idx + 1}. {s.nama} {s.kelas ? `(${s.kelas})` : ''}
-                      </option>
-                    ))}
-                  </select>
+                  <div className="space-y-2">
+                    <div className="relative">
+                      <Search className="w-3.5 h-3.5 text-emerald-700 absolute left-2.5 top-1/2 -translate-y-1/2" />
+                      <input
+                        type="text"
+                        value={studentSearch}
+                        onChange={(e) => setStudentSearch(e.target.value)}
+                        placeholder="Cari nama siswa, NISN, NIPD, atau kelas..."
+                        className="w-full pl-8 pr-7 py-1.5 text-xs border border-emerald-300 rounded-lg bg-white focus:outline-none focus:ring-2 focus:ring-emerald-600"
+                      />
+                      {studentSearch && (
+                        <button
+                          type="button"
+                          onClick={() => setStudentSearch('')}
+                          className="absolute right-2 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-700 cursor-pointer"
+                          title="Hapus pencarian"
+                        >
+                          <X className="w-3.5 h-3.5" />
+                        </button>
+                      )}
+                    </div>
+
+                    {studentSearch.trim() ? (
+                      <div className="max-h-48 overflow-y-auto rounded-lg border border-emerald-200 bg-white divide-y divide-slate-100">
+                        {filteredDbStudents.length === 0 ? (
+                          <p className="px-3 py-2.5 text-xs text-slate-500 text-center">
+                            Siswa &ldquo;{studentSearch}&rdquo; tidak ditemukan.
+                          </p>
+                        ) : (
+                          filteredDbStudents.slice(0, 50).map((s) => (
+                            <button
+                              key={s.id}
+                              type="button"
+                              onClick={() => {
+                                applyDetectedStudent(s);
+                                setStudentSearch('');
+                              }}
+                              className="w-full text-left px-3 py-2 text-xs hover:bg-emerald-50 flex items-center justify-between gap-2 cursor-pointer"
+                            >
+                              <span className="font-semibold text-slate-800 truncate">
+                                {s.nama}
+                              </span>
+                              <span className="text-[11px] text-slate-500 shrink-0">
+                                {s.kelas ? `Kelas ${s.kelas}` : ''}{' '}
+                                {s.nisn ? `• ${s.nisn}` : ''}
+                              </span>
+                            </button>
+                          ))
+                        )}
+                      </div>
+                    ) : (
+                      <select
+                        defaultValue=""
+                        onChange={(e) => {
+                          const found = dbStudents.find((x) => x.id === e.target.value);
+                          if (found) applyDetectedStudent(found);
+                        }}
+                        className="w-full px-2.5 py-1.5 text-xs border border-emerald-300 rounded-lg bg-white"
+                      >
+                        <option value="" disabled>
+                          -- Pilih Siswa dari DATA SISWA LENGKAP ({dbStudents.length}) --
+                        </option>
+                        {dbStudents.map((s, idx) => (
+                          <option key={s.id} value={s.id}>
+                            {idx + 1}. {s.nama} {s.kelas ? `(${s.kelas})` : ''}
+                          </option>
+                        ))}
+                      </select>
+                    )}
+                  </div>
                 ) : (
                   <p className="text-[11px] text-emerald-800">
                     Belum ada data siswa. Upload file Excel (.xlsx) di menu{' '}
@@ -1837,7 +1904,7 @@ export const LettersModule: React.FC<LettersModuleProps> = ({
                       rows={[
                         ['Nama', skSiswa.nama],
                         ['Tempat, tanggal lahir', skSiswa.tempatTanggalLahir],
-                        ['Nomor Induk Sekolah Nasional', skSiswa.nisn],
+                        ['NISN', skSiswa.nisn],
                         ['Nama Orang Tua', skSiswa.namaOrangTua],
                         ['Alamat', skSiswa.alamat],
                         ['Kelas', skSiswa.kelas],
@@ -1877,7 +1944,7 @@ export const LettersModule: React.FC<LettersModuleProps> = ({
                       rows={[
                         ['Nama', skSiswa.nama],
                         ['Tempat, tanggal lahir', skSiswa.tempatTanggalLahir],
-                        ['Nomor Induk Sekolah Nasional', skSiswa.nisn],
+                        ['NISN', skSiswa.nisn],
                         ['Agama', skSiswa.agama],
                         ['Jenis Kelamin', skSiswa.jenisKelamin],
                         ['Nama Orang Tua', skSiswa.namaOrangTua],
