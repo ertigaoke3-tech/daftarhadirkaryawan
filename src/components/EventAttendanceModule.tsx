@@ -33,6 +33,7 @@ export const EventAttendanceModule: React.FC<EventAttendanceModuleProps> = ({
   const [formNik, setFormNik] = useState('');
   const [formNip, setFormNip] = useState('');
   const [formJabatan, setFormJabatan] = useState('Guru');
+  const [formPosition, setFormPosition] = useState<number>(config.employees.length + 1);
   const [printConfig, setPrintConfig] = useState<PrintPageConfig>({
     paperSize: 'a4',
     orientation: 'portrait',
@@ -78,15 +79,18 @@ export const EventAttendanceModule: React.FC<EventAttendanceModuleProps> = ({
     setFormNik('');
     setFormNip('');
     setFormJabatan('Guru');
+    setFormPosition(config.employees.length + 1);
     setModalOpen(true);
   };
 
   const openEdit = (emp: EventEmployee) => {
+    const idx = config.employees.findIndex((e) => e.id === emp.id);
     setEditingEmp(emp);
     setFormNama(emp.nama);
     setFormNik(emp.nik);
     setFormNip(emp.nip);
     setFormJabatan(emp.jabatan);
+    setFormPosition(idx >= 0 ? idx + 1 : 1);
     setModalOpen(true);
   };
 
@@ -94,34 +98,33 @@ export const EventAttendanceModule: React.FC<EventAttendanceModuleProps> = ({
     e.preventDefault();
     if (!formNama.trim()) return;
     if (editingEmp) {
-      onChange({
-        ...config,
-        employees: config.employees.map((item) =>
-          item.id === editingEmp.id
-            ? {
-                ...item,
-                nama: formNama.trim(),
-                nik: formNik.trim(),
-                nip: formNip.trim(),
-                jabatan: formJabatan.trim() || '-',
-              }
-            : item,
-        ),
-      });
+      const rest = config.employees.filter((item) => item.id !== editingEmp.id);
+      const updatedItem: EventEmployee = {
+        ...editingEmp,
+        nama: formNama.trim(),
+        nik: formNik.trim(),
+        nip: formNip.trim(),
+        jabatan: formJabatan.trim() || '-',
+      };
+      const insertIdx = Math.max(0, Math.min(rest.length, (Number(formPosition) || 1) - 1));
+      const nextList = [...rest];
+      nextList.splice(insertIdx, 0, updatedItem);
+      onChange({ ...config, employees: nextList });
     } else {
-      onChange({
-        ...config,
-        employees: [
-          ...config.employees,
-          {
-            id: `ev-${Date.now()}`,
-            nama: formNama.trim(),
-            nik: formNik.trim(),
-            nip: formNip.trim(),
-            jabatan: formJabatan.trim() || '-',
-          },
-        ],
-      });
+      const newItem: EventEmployee = {
+        id: `ev-${Date.now()}`,
+        nama: formNama.trim(),
+        nik: formNik.trim(),
+        nip: formNip.trim(),
+        jabatan: formJabatan.trim() || '-',
+      };
+      const insertIdx = Math.max(
+        0,
+        Math.min(config.employees.length, (Number(formPosition) || config.employees.length + 1) - 1),
+      );
+      const nextList = [...config.employees];
+      nextList.splice(insertIdx, 0, newItem);
+      onChange({ ...config, employees: nextList });
     }
     setModalOpen(false);
   };
@@ -551,6 +554,30 @@ export const EventAttendanceModule: React.FC<EventAttendanceModuleProps> = ({
                   placeholder="Guru / Staf TU / PPPK / GTT / PTT"
                   className="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-emerald-600"
                 />
+              </div>
+              <div>
+                <label className="block text-xs font-semibold text-slate-600 mb-1">
+                  Posisi Nomor Urut (1 -{' '}
+                  {editingEmp
+                    ? Math.max(1, config.employees.length)
+                    : config.employees.length + 1}
+                  )
+                </label>
+                <input
+                  type="number"
+                  min={1}
+                  max={
+                    editingEmp
+                      ? Math.max(1, config.employees.length)
+                      : config.employees.length + 1
+                  }
+                  value={formPosition}
+                  onChange={(e) => setFormPosition(Number(e.target.value))}
+                  className="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-emerald-600"
+                />
+                <p className="text-[11px] text-slate-500 mt-1">
+                  Isi nomor urut (misal 5, 6, atau 32) untuk menyisipkan nama di tengah tabel.
+                </p>
               </div>
               <div className="flex justify-end gap-2 pt-3 border-t border-slate-100">
                 <button

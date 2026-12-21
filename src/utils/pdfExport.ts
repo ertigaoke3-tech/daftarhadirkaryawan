@@ -1,7 +1,7 @@
 import jsPDF from 'jspdf';
 import autoTable from 'jspdf-autotable';
 import { getActivePrintConfig, getJsPdfFormat } from './printConfig';
-import { parseBoldSegments } from './letterTextFormat';
+import { parseNomorSuratSegments } from './letterTextFormat';
 import {
   AppSettings,
   AppState,
@@ -353,7 +353,8 @@ function drawLetterTitle(
     doc.setFont('helvetica', 'bold');
     doc.text(`Nomor : ${nomorSurat || '-'}`, pageWidth / 2, y + 6.5, { align: 'center' });
   } else {
-    const segments = parseBoldSegments(`Nomor : ${nomorSurat || '-'}`);
+    const nomorSegments = parseNomorSuratSegments(nomorSurat || '-');
+    const segments = [{ text: 'Nomor : ', bold: false }, ...nomorSegments];
     let totalW = 0;
     for (const seg of segments) {
       doc.setFont('helvetica', seg.bold ? 'bold' : 'normal');

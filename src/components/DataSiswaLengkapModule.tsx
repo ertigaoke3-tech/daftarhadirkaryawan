@@ -162,32 +162,48 @@ export const DataSiswaLengkapModule: React.FC<DataSiswaLengkapModuleProps> = ({
                   <th className="px-3 py-2.5">Nama Siswa</th>
                   <th className="px-3 py-2.5 text-center">NIPD</th>
                   <th className="px-3 py-2.5 text-center">NISN</th>
-                  <th className="px-3 py-2.5">Tempat, Tanggal Lahir</th>
+                  <th className="px-3 py-2.5">Tempat Lahir</th>
+                  <th className="px-3 py-2.5">Tanggal Lahir</th>
                   <th className="px-3 py-2.5">
                     Alamat Lengkap (Alamat, RT, RW, Nomer Rumah, Kecamatan)
                   </th>
-                  <th className="px-3 py-2.5">Nama Ayah dan Ibu</th>
+                  <th className="px-3 py-2.5">Data Ayah (Nama dan Pekerjaan)</th>
+                  <th className="px-3 py-2.5">Data Ibu (Nama dan Pekerjaan)</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-200">
-                {filtered.map((s, idx) => (
-                  <tr
-                    key={s.id}
-                    onClick={() => setSelectedStudent(s)}
-                    className="hover:bg-emerald-50/70 cursor-pointer transition-colors"
-                    title="Klik untuk melihat detail siswa"
-                  >
-                    <td className="px-3 py-2 text-center text-slate-500">{idx + 1}</td>
-                    <td className="px-3 py-2 font-semibold text-slate-900">{s.nama}</td>
-                    <td className="px-3 py-2 text-center font-mono">{s.nomorInduk || '-'}</td>
-                    <td className="px-3 py-2 text-center font-mono">{s.nisn || '-'}</td>
-                    <td className="px-3 py-2">{s.ttl || '-'}</td>
-                    <td className="px-3 py-2 max-w-sm" title={s.alamat}>
-                      {s.alamat || '-'}
-                    </td>
-                    <td className="px-3 py-2">{s.namaOrangTua || '-'}</td>
-                  </tr>
-                ))}
+                {filtered.map((s, idx) => {
+                  const tempat =
+                    s.tempatLahir || (s.ttl ? s.ttl.split(',')[0]?.trim() : '') || '-';
+                  const tanggal =
+                    s.tanggalLahir ||
+                    (s.ttl && s.ttl.includes(',')
+                      ? s.ttl.split(',').slice(1).join(',').trim()
+                      : '') ||
+                    '-';
+                  const dataAyah = [s.namaAyah, s.pekerjaanAyah].filter(Boolean).join(' — ') || '-';
+                  const dataIbu = [s.namaIbu, s.pekerjaanIbu].filter(Boolean).join(' — ') || '-';
+                  return (
+                    <tr
+                      key={s.id}
+                      onClick={() => setSelectedStudent(s)}
+                      className="hover:bg-emerald-50/70 cursor-pointer transition-colors"
+                      title="Klik untuk melihat detail siswa"
+                    >
+                      <td className="px-3 py-2 text-center text-slate-500">{idx + 1}</td>
+                      <td className="px-3 py-2 font-semibold text-slate-900">{s.nama}</td>
+                      <td className="px-3 py-2 text-center font-mono">{s.nomorInduk || '-'}</td>
+                      <td className="px-3 py-2 text-center font-mono">{s.nisn || '-'}</td>
+                      <td className="px-3 py-2">{tempat}</td>
+                      <td className="px-3 py-2">{tanggal}</td>
+                      <td className="px-3 py-2 max-w-sm" title={s.alamat}>
+                        {s.alamat || '-'}
+                      </td>
+                      <td className="px-3 py-2">{dataAyah}</td>
+                      <td className="px-3 py-2">{dataIbu}</td>
+                    </tr>
+                  );
+                })}
               </tbody>
             </table>
           </div>
@@ -255,13 +271,37 @@ export const DataSiswaLengkapModule: React.FC<DataSiswaLengkapModuleProps> = ({
                 </span>
               </div>
               <div className="grid grid-cols-3 gap-2 py-1.5 border-b border-slate-100">
-                <span className="text-slate-500">Tempat, Tgl Lahir</span>
-                <span className="col-span-2 text-slate-800">{selectedStudent.ttl || '-'}</span>
+                <span className="text-slate-500">Tempat Lahir</span>
+                <span className="col-span-2 text-slate-800">
+                  {selectedStudent.tempatLahir ||
+                    (selectedStudent.ttl ? selectedStudent.ttl.split(',')[0]?.trim() : '') ||
+                    '-'}
+                </span>
               </div>
               <div className="grid grid-cols-3 gap-2 py-1.5 border-b border-slate-100">
-                <span className="text-slate-500">Nama Ayah dan Ibu</span>
+                <span className="text-slate-500">Tanggal Lahir</span>
                 <span className="col-span-2 text-slate-800">
-                  {selectedStudent.namaOrangTua || '-'}
+                  {selectedStudent.tanggalLahir ||
+                    (selectedStudent.ttl && selectedStudent.ttl.includes(',')
+                      ? selectedStudent.ttl.split(',').slice(1).join(',').trim()
+                      : '') ||
+                    '-'}
+                </span>
+              </div>
+              <div className="grid grid-cols-3 gap-2 py-1.5 border-b border-slate-100">
+                <span className="text-slate-500">Data Ayah</span>
+                <span className="col-span-2 text-slate-800">
+                  {[selectedStudent.namaAyah, selectedStudent.pekerjaanAyah]
+                    .filter(Boolean)
+                    .join(' — ') || '-'}
+                </span>
+              </div>
+              <div className="grid grid-cols-3 gap-2 py-1.5 border-b border-slate-100">
+                <span className="text-slate-500">Data Ibu</span>
+                <span className="col-span-2 text-slate-800">
+                  {[selectedStudent.namaIbu, selectedStudent.pekerjaanIbu]
+                    .filter(Boolean)
+                    .join(' — ') || '-'}
                 </span>
               </div>
               <div className="grid grid-cols-3 gap-2 py-1.5 border-b border-slate-100">

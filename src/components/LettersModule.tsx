@@ -46,7 +46,7 @@ import {
 } from './PipLettersSection';
 import { PrintPageConfig, triggerBrowserPrint } from '../utils/printConfig';
 import { PrintOptionsSelector } from './PrintOptionsSelector';
-import { FormattedLetterText, toggleBoldSelection } from '../utils/letterTextFormat';
+import { FormattedNomorSurat, toggleBoldSelection } from '../utils/letterTextFormat';
 
 export type LetterMenuKey = Exclude<
   MenuKey,
@@ -1456,7 +1456,7 @@ export const LettersModule: React.FC<LettersModuleProps> = ({
                 <div className="text-center mb-5">
                   <h3 className="font-bold text-base underline uppercase">SURAT KETERANGAN</h3>
                   <p className={`text-sm ${skGuru.boldNomorSurat ? 'font-bold' : ''}`}>
-                    Nomor : <FormattedLetterText text={skGuru.nomorSurat} />
+                    Nomor : <FormattedNomorSurat text={skGuru.nomorSurat} />
                   </p>
                 </div>
                 <p className="mb-2">Yang bertanda tangan dibawah ini :</p>
@@ -1496,7 +1496,7 @@ export const LettersModule: React.FC<LettersModuleProps> = ({
                 <div className="text-center mb-5">
                   <h3 className="font-bold text-base underline uppercase">SURAT PERINTAH TUGAS</h3>
                   <p className={`text-sm ${stGuru.boldNomorSurat ? 'font-bold' : ''}`}>
-                    No : <FormattedLetterText text={stGuru.nomorSurat} />
+                    No : <FormattedNomorSurat text={stGuru.nomorSurat} />
                   </p>
                 </div>
                 {stGuru.dasarSurat && (
@@ -1572,7 +1572,7 @@ export const LettersModule: React.FC<LettersModuleProps> = ({
                     S U R A T - P E N G A N T A R
                   </h3>
                   <p className={`text-sm ${pengantar.boldNomorSurat ? 'font-bold' : ''}`}>
-                    Nomor : <FormattedLetterText text={pengantar.nomorSurat} />
+                    Nomor : <FormattedNomorSurat text={pengantar.nomorSurat} />
                   </p>
                 </div>
                 <table className="w-full border-collapse border border-slate-900 text-xs mb-10">
@@ -1748,7 +1748,7 @@ export const LettersModule: React.FC<LettersModuleProps> = ({
                 <div className="text-center mb-5">
                   <h3 className="font-bold text-base underline uppercase">SURAT TUGAS SISWA</h3>
                   <p className={`text-sm ${stSiswa.boldNomorSurat ? 'font-bold' : ''}`}>
-                    Nomor : <FormattedLetterText text={stSiswa.nomorSurat} />
+                    Nomor : <FormattedNomorSurat text={stSiswa.nomorSurat} />
                   </p>
                 </div>
                 {stSiswa.dasarSurat && (
@@ -1816,7 +1816,7 @@ export const LettersModule: React.FC<LettersModuleProps> = ({
                         : 'SURAT KETERANGAN'}
                   </h3>
                   <p className={`text-sm ${skSiswa.boldNomorSurat ? 'font-bold' : ''}`}>
-                    Nomor : <FormattedLetterText text={skSiswa.nomorSurat} />
+                    Nomor : <FormattedNomorSurat text={skSiswa.nomorSurat} />
                   </p>
                 </div>
 
@@ -2053,7 +2053,7 @@ export const LettersModule: React.FC<LettersModuleProps> = ({
                 <div className="text-center mb-5">
                   <h3 className="font-bold text-base underline uppercase">SURAT KUASA</h3>
                   <p className={`text-sm ${kuasa.boldNomorSurat ? 'font-bold' : ''}`}>
-                    Nomor : <FormattedLetterText text={kuasa.nomorSurat} />
+                    Nomor : <FormattedNomorSurat text={kuasa.nomorSurat} />
                   </p>
                 </div>
                 <p className="mb-2">Yang bertanda tangan di bawah ini:</p>

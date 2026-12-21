@@ -8,7 +8,7 @@ import {
   PipKuasaTemplate,
 } from '../types';
 import { BULAN_INDONESIA } from '../utils/dateUtils';
-import { FormattedLetterText, toggleBoldSelection } from '../utils/letterTextFormat';
+import { FormattedNomorSurat, toggleBoldSelection } from '../utils/letterTextFormat';
 
 function formatIndoDatePreview(isoDate: string): string {
   if (!isoDate) return '-';
@@ -667,7 +667,7 @@ export const PipKeteranganPreview: React.FC<{
     <div className="text-center mb-5">
       <h3 className="font-bold text-base underline uppercase">SURAT KETERANGAN</h3>
       <p className={`text-sm ${data.boldNomorSurat ? 'font-bold' : ''}`}>
-        Nomor : <FormattedLetterText text={data.nomorSurat} />
+        Nomor : <FormattedNomorSurat text={data.nomorSurat} />
       </p>
     </div>
 

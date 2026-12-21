@@ -94,10 +94,16 @@ export interface StudentRecord {
   nisn: string;
   nomorInduk: string;
   ttl: string;
+  tempatLahir?: string;
+  tanggalLahir?: string;
   jenisKelamin: string;
   agama: string;
   kelas: string;
   namaOrangTua: string;
+  namaAyah?: string;
+  pekerjaanAyah?: string;
+  namaIbu?: string;
+  pekerjaanIbu?: string;
   alamat: string;
   sekolahAsal: string;
   noKip: string;

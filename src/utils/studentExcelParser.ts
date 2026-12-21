@@ -7,10 +7,16 @@ export interface DetectedStudentRow {
   nisn: string;
   nomorInduk: string;
   ttl: string;
+  tempatLahir: string;
+  tanggalLahir: string;
   jenisKelamin: string;
   agama: string;
   kelas: string;
   namaOrangTua: string;
+  namaAyah: string;
+  pekerjaanAyah: string;
+  namaIbu: string;
+  pekerjaanIbu: string;
   alamat: string;
   sekolahAsal: string;
   noKip: string;
@@ -117,7 +123,9 @@ export async function parseStudentExcelFile(file: File): Promise<DetectedExcelRe
   const colAgama = findColIndex(lowerHeaders, [/agama/]);
   const colKelas = findColIndex(lowerHeaders, [/kelas/, /rombel/]);
   const colAyah = findColIndex(lowerHeaders, [/data\s*ayah.*nama/, /nama\s*ayah/, /^ayah$/]);
+  const colPekerjaanAyah = findColIndex(lowerHeaders, [/data\s*ayah.*pekerjaan/, /pekerjaan\s*ayah/]);
   const colIbu = findColIndex(lowerHeaders, [/data\s*ibu.*nama/, /nama\s*ibu/, /^ibu$/]);
+  const colPekerjaanIbu = findColIndex(lowerHeaders, [/data\s*ibu.*pekerjaan/, /pekerjaan\s*ibu/]);
   const colOrtu = findColIndex(lowerHeaders, [/orang\s*tua/, /ortu/, /wali/]);
   const colAlamat = findColIndex(lowerHeaders, [/^alamat(\s+lengkap|\s+jalan)?$/, /alamat/]);
   const colRt = findColIndex(lowerHeaders, [/^rt$/, /\brt\b/]);
@@ -147,11 +155,15 @@ export async function parseStudentExcelFile(file: File): Promise<DetectedExcelRe
     const nama = getVal(colNama) || cellToString(row.getCell(2).value) || cellToString(row.getCell(1).value);
     if (!nama || /^\d+$/.test(nama)) continue;
 
+    let tempatLahir = getVal(colTempat);
+    let tanggalLahir = getVal(colTglLahir);
     let ttl = getVal(colTtl);
-    if (!ttl && (colTempat >= 0 || colTglLahir >= 0)) {
-      const t = getVal(colTempat);
-      const d = getVal(colTglLahir);
-      ttl = [t, d].filter(Boolean).join(', ');
+    if (!ttl && (tempatLahir || tanggalLahir)) {
+      ttl = [tempatLahir, tanggalLahir].filter(Boolean).join(', ');
+    } else if (ttl && (!tempatLahir || !tanggalLahir)) {
+      const parts = ttl.split(',').map((p) => p.trim());
+      if (!tempatLahir && parts[0]) tempatLahir = parts[0];
+      if (!tanggalLahir && parts.length > 1) tanggalLahir = parts.slice(1).join(', ');
     }
 
     const alamatBase = getVal(colAlamat);
@@ -173,7 +185,9 @@ export async function parseStudentExcelFile(file: File): Promise<DetectedExcelRe
     const alamatLengkap = alamatParts.filter(Boolean).join(', ');
 
     const ayah = getVal(colAyah);
+    const pekerjaanAyah = getVal(colPekerjaanAyah);
     const ibu = getVal(colIbu);
+    const pekerjaanIbu = getVal(colPekerjaanIbu);
     const namaOrangTua =
       ayah || ibu
         ? [ayah ? `Ayah: ${ayah}` : '', ibu ? `Ibu: ${ibu}` : ''].filter(Boolean).join(' / ')
@@ -185,10 +199,16 @@ export async function parseStudentExcelFile(file: File): Promise<DetectedExcelRe
       nisn: getVal(colNisn),
       nomorInduk: getVal(colNis),
       ttl,
+      tempatLahir,
+      tanggalLahir,
       jenisKelamin: getVal(colJk),
       agama: getVal(colAgama),
       kelas: getVal(colKelas),
       namaOrangTua,
+      namaAyah: ayah,
+      pekerjaanAyah,
+      namaIbu: ibu,
+      pekerjaanIbu,
       alamat: alamatLengkap,
       sekolahAsal: getVal(colSekolahAsal),
       noKip: getVal(colKip),

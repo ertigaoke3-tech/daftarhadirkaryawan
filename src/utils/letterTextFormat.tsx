@@ -41,8 +41,34 @@ export function toggleBoldSelection(value: string, start: number, end: number): 
   return `${before}**${selected}**${after}`;
 }
 
+export function parseNomorSuratSegments(input: string): BoldSegment[] {
+  if (!input) return [{ text: '', bold: false }];
+  if (input.includes('**')) return parseBoldSegments(input);
+  const match = input.match(/^([^/]*\/\s*)([^/]+)(.*)$/);
+  if (!match) return [{ text: input, bold: false }];
+  const [, prefix, middle, suffix] = match;
+  const trimmedMiddle = middle.trimEnd();
+  const trailingWs = middle.slice(trimmedMiddle.length);
+  const segments: BoldSegment[] = [];
+  if (prefix) segments.push({ text: prefix, bold: false });
+  if (trimmedMiddle) segments.push({ text: trimmedMiddle, bold: true });
+  if (trailingWs + suffix) segments.push({ text: trailingWs + suffix, bold: false });
+  return segments.length > 0 ? segments : [{ text: input, bold: false }];
+}
+
 export const FormattedLetterText: React.FC<{ text: string }> = ({ text }) => {
   const segments = parseBoldSegments(text);
+  return (
+    <>
+      {segments.map((seg, idx) =>
+        seg.bold ? <strong key={idx}>{seg.text}</strong> : <React.Fragment key={idx}>{seg.text}</React.Fragment>,
+      )}
+    </>
+  );
+};
+
+export const FormattedNomorSurat: React.FC<{ text: string }> = ({ text }) => {
+  const segments = parseNomorSuratSegments(text);
   return (
     <>
       {segments.map((seg, idx) =>
