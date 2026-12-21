@@ -20,15 +20,14 @@ export function parseBoldSegments(input: string): BoldSegment[] {
 
 export function toggleBoldSelection(value: string, start: number, end: number): string {
   if (start < 0 || end < 0 || start === end) {
-    if (value.startsWith('**') && value.endsWith('**') && value.length > 4) {
-      return value.slice(2, -2);
-    }
-    return value ? `**${value}**` : value;
+    return value;
   }
 
-  const before = value.slice(0, start);
-  const selected = value.slice(start, end);
-  const after = value.slice(end);
+  const selStart = Math.min(start, end);
+  const selEnd = Math.max(start, end);
+  const before = value.slice(0, selStart);
+  const selected = value.slice(selStart, selEnd);
+  const after = value.slice(selEnd);
 
   if (selected.startsWith('**') && selected.endsWith('**') && selected.length > 4) {
     return before + selected.slice(2, -2) + after;

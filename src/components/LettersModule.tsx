@@ -1455,7 +1455,7 @@ export const LettersModule: React.FC<LettersModuleProps> = ({
               <>
                 <div className="text-center mb-5">
                   <h3 className="font-bold text-base underline uppercase">SURAT KETERANGAN</h3>
-                  <p className={`text-sm ${skGuru.boldNomorSurat ? 'font-bold' : ''}`}>
+                  <p className="text-sm">
                     Nomor : <FormattedNomorSurat text={skGuru.nomorSurat} />
                   </p>
                 </div>
@@ -1495,7 +1495,7 @@ export const LettersModule: React.FC<LettersModuleProps> = ({
               <>
                 <div className="text-center mb-5">
                   <h3 className="font-bold text-base underline uppercase">SURAT PERINTAH TUGAS</h3>
-                  <p className={`text-sm ${stGuru.boldNomorSurat ? 'font-bold' : ''}`}>
+                  <p className="text-sm">
                     No : <FormattedNomorSurat text={stGuru.nomorSurat} />
                   </p>
                 </div>
@@ -1571,7 +1571,7 @@ export const LettersModule: React.FC<LettersModuleProps> = ({
                   <h3 className="font-bold text-base underline uppercase">
                     S U R A T - P E N G A N T A R
                   </h3>
-                  <p className={`text-sm ${pengantar.boldNomorSurat ? 'font-bold' : ''}`}>
+                  <p className="text-sm">
                     Nomor : <FormattedNomorSurat text={pengantar.nomorSurat} />
                   </p>
                 </div>
@@ -1747,7 +1747,7 @@ export const LettersModule: React.FC<LettersModuleProps> = ({
               <>
                 <div className="text-center mb-5">
                   <h3 className="font-bold text-base underline uppercase">SURAT TUGAS SISWA</h3>
-                  <p className={`text-sm ${stSiswa.boldNomorSurat ? 'font-bold' : ''}`}>
+                  <p className="text-sm">
                     Nomor : <FormattedNomorSurat text={stSiswa.nomorSurat} />
                   </p>
                 </div>
@@ -1815,7 +1815,7 @@ export const LettersModule: React.FC<LettersModuleProps> = ({
                         ? 'SURAT KETERANGAN KEHILANGAN'
                         : 'SURAT KETERANGAN'}
                   </h3>
-                  <p className={`text-sm ${skSiswa.boldNomorSurat ? 'font-bold' : ''}`}>
+                  <p className="text-sm">
                     Nomor : <FormattedNomorSurat text={skSiswa.nomorSurat} />
                   </p>
                 </div>
@@ -2052,7 +2052,7 @@ export const LettersModule: React.FC<LettersModuleProps> = ({
               <>
                 <div className="text-center mb-5">
                   <h3 className="font-bold text-base underline uppercase">SURAT KUASA</h3>
-                  <p className={`text-sm ${kuasa.boldNomorSurat ? 'font-bold' : ''}`}>
+                  <p className="text-sm">
                     Nomor : <FormattedNomorSurat text={kuasa.nomorSurat} />
                   </p>
                 </div>
@@ -2187,12 +2187,33 @@ const InputField: React.FC<{
   supportSelectionBold?: boolean;
 }> = ({ label, value, onChange, type = 'text', supportSelectionBold }) => {
   const inputRef = useRef<HTMLInputElement>(null);
+  const selectionRef = useRef<{ start: number; end: number }>({ start: 0, end: 0 });
+  const [hint, setHint] = useState<string | null>(null);
+
+  const captureSelection = () => {
+    const el = inputRef.current;
+    if (!el) return;
+    const start = el.selectionStart ?? 0;
+    const end = el.selectionEnd ?? 0;
+    if (start !== end) {
+      selectionRef.current = { start, end };
+      setHint(null);
+    }
+  };
 
   const handleBoldClick = () => {
     const el = inputRef.current;
-    const start = el?.selectionStart ?? 0;
-    const end = el?.selectionEnd ?? 0;
+    const liveStart = el?.selectionStart ?? 0;
+    const liveEnd = el?.selectionEnd ?? 0;
+    const start = liveStart !== liveEnd ? liveStart : selectionRef.current.start;
+    const end = liveStart !== liveEnd ? liveEnd : selectionRef.current.end;
+    if (start === end) {
+      setHint('Blok/pilih sebagian teks nomor surat terlebih dahulu.');
+      return;
+    }
+    setHint(null);
     onChange(toggleBoldSelection(value, start, end));
+    selectionRef.current = { start: 0, end: 0 };
     requestAnimationFrame(() => el?.focus());
   };
 
@@ -2203,7 +2224,10 @@ const InputField: React.FC<{
         {supportSelectionBold && (
           <button
             type="button"
-            onMouseDown={(e) => e.preventDefault()}
+            onMouseDown={(e) => {
+              captureSelection();
+              e.preventDefault();
+            }}
             onClick={handleBoldClick}
             className={`px-2 py-0.5 rounded text-[11px] font-bold border transition cursor-pointer ${
               value.includes('**')
@@ -2221,11 +2245,19 @@ const InputField: React.FC<{
         type={type}
         value={value}
         onChange={(e) => onChange(e.target.value)}
+        onSelect={captureSelection}
+        onMouseUp={captureSelection}
+        onKeyUp={captureSelection}
+        onTouchEnd={captureSelection}
         className="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-emerald-600"
       />
       {supportSelectionBold && (
-        <p className="text-[10px] text-slate-400 mt-0.5">
-          Blok teks yang ingin ditebalkan lalu klik <strong>B</strong>.
+        <p className={`text-[10px] mt-0.5 ${hint ? 'text-amber-600 font-semibold' : 'text-slate-400'}`}>
+          {hint || (
+            <>
+              Blok teks yang ingin ditebalkan lalu klik <strong>B</strong>.
+            </>
+          )}
         </p>
       )}
     </div>

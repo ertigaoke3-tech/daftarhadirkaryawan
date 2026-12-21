@@ -338,7 +338,6 @@ function drawLetterTitle(
   y: number,
   title: string,
   nomorSurat: string,
-  boldNomorSurat = false,
 ): number {
   const pageWidth = doc.internal.pageSize.getWidth();
   doc.setFont('helvetica', 'bold');
@@ -349,23 +348,18 @@ function drawLetterTitle(
   doc.line(pageWidth / 2 - textWidth / 2, y + 1, pageWidth / 2 + textWidth / 2, y + 1);
 
   doc.setFontSize(11);
-  if (boldNomorSurat) {
-    doc.setFont('helvetica', 'bold');
-    doc.text(`Nomor : ${nomorSurat || '-'}`, pageWidth / 2, y + 6.5, { align: 'center' });
-  } else {
-    const nomorSegments = parseNomorSuratSegments(nomorSurat || '-');
-    const segments = [{ text: 'Nomor : ', bold: false }, ...nomorSegments];
-    let totalW = 0;
-    for (const seg of segments) {
-      doc.setFont('helvetica', seg.bold ? 'bold' : 'normal');
-      totalW += doc.getTextWidth(seg.text);
-    }
-    let cursorX = pageWidth / 2 - totalW / 2;
-    for (const seg of segments) {
-      doc.setFont('helvetica', seg.bold ? 'bold' : 'normal');
-      doc.text(seg.text, cursorX, y + 6.5);
-      cursorX += doc.getTextWidth(seg.text);
-    }
+  const nomorSegments = parseNomorSuratSegments(nomorSurat || '-');
+  const segments = [{ text: 'Nomor : ', bold: false }, ...nomorSegments];
+  let totalW = 0;
+  for (const seg of segments) {
+    doc.setFont('helvetica', seg.bold ? 'bold' : 'normal');
+    totalW += doc.getTextWidth(seg.text);
+  }
+  let cursorX = pageWidth / 2 - totalW / 2;
+  for (const seg of segments) {
+    doc.setFont('helvetica', seg.bold ? 'bold' : 'normal');
+    doc.text(seg.text, cursorX, y + 6.5);
+    cursorX += doc.getTextWidth(seg.text);
   }
   doc.setFont('helvetica', 'normal');
   return y + 16;
@@ -423,7 +417,7 @@ export async function exportSuratKeteranganGuruPdf(
 ) {
   const doc = createConfiguredPdf();
   let y = await drawLetterHeader(doc, settings);
-  y = drawLetterTitle(doc, y, 'SURAT KETERANGAN', data.nomorSurat, Boolean(data.boldNomorSurat));
+  y = drawLetterTitle(doc, y, 'SURAT KETERANGAN', data.nomorSurat);
 
   const pageWidth = doc.internal.pageSize.getWidth();
   const maxW = pageWidth - 40;
@@ -476,7 +470,7 @@ export async function exportSuratTugasGuruPdf(
 ) {
   const doc = createConfiguredPdf();
   let y = await drawLetterHeader(doc, settings);
-  y = drawLetterTitle(doc, y, 'SURAT PERINTAH TUGAS', data.nomorSurat, Boolean(data.boldNomorSurat));
+  y = drawLetterTitle(doc, y, 'SURAT PERINTAH TUGAS', data.nomorSurat);
 
   const pageWidth = doc.internal.pageSize.getWidth();
   const maxW = pageWidth - 40;
@@ -602,7 +596,7 @@ export async function exportSuratPengantarPdf(
   doc.text(`       ${data.tujuanKota}`, 118, y);
   y += 12;
 
-  y = drawLetterTitle(doc, y, 'S U R A T - P E N G A N T A R', data.nomorSurat, Boolean(data.boldNomorSurat));
+  y = drawLetterTitle(doc, y, 'S U R A T - P E N G A N T A R', data.nomorSurat);
 
   autoTable(doc, {
     startY: y,
@@ -794,7 +788,7 @@ export async function exportSuratTugasSiswaPdf(
 ) {
   const doc = createConfiguredPdf();
   let y = await drawLetterHeader(doc, settings);
-  y = drawLetterTitle(doc, y, 'SURAT TUGAS SISWA', data.nomorSurat, Boolean(data.boldNomorSurat));
+  y = drawLetterTitle(doc, y, 'SURAT TUGAS SISWA', data.nomorSurat);
 
   const maxW = doc.internal.pageSize.getWidth() - 40;
   doc.setFont('helvetica', 'normal');
@@ -876,7 +870,7 @@ export async function exportSuratKeteranganSiswaPdf(
     kehilangan: 'SURAT KETERANGAN KEHILANGAN',
     'penulisan-ijazah': 'SURAT KETERANGAN',
   };
-  y = drawLetterTitle(doc, y, titleMap[data.template], data.nomorSurat, Boolean(data.boldNomorSurat));
+  y = drawLetterTitle(doc, y, titleMap[data.template], data.nomorSurat);
 
   doc.setFont('helvetica', 'normal');
   doc.setFontSize(10.5);
@@ -1080,7 +1074,7 @@ export async function exportSuratKeteranganSiswaPdf(
 export async function exportSuratKuasaPdf(data: SuratKuasaData, settings: AppSettings) {
   const doc = createConfiguredPdf();
   let y = await drawLetterHeader(doc, settings);
-  y = drawLetterTitle(doc, y, 'SURAT KUASA', data.nomorSurat, Boolean(data.boldNomorSurat));
+  y = drawLetterTitle(doc, y, 'SURAT KUASA', data.nomorSurat);
 
   const maxW = doc.internal.pageSize.getWidth() - 40;
   doc.setFont('helvetica', 'normal');
@@ -1259,7 +1253,7 @@ export async function exportPipKeteranganPdf(
   const pageWidth = doc.internal.pageSize.getWidth();
   const maxW = pageWidth - 40;
 
-  y = drawLetterTitle(doc, y, 'SURAT KETERANGAN', data.nomorSurat, Boolean(data.boldNomorSurat));
+  y = drawLetterTitle(doc, y, 'SURAT KETERANGAN', data.nomorSurat);
   doc.setFont('helvetica', 'normal');
   doc.setFontSize(10.5);
 

@@ -1,4 +1,4 @@
-import React, { useRef } from 'react';
+import React, { useRef, useState } from 'react';
 import { Plus, Trash2 } from 'lucide-react';
 import {
   AppSettings,
@@ -24,12 +24,33 @@ export const PipKeteranganForm: React.FC<{
   onChange: (next: PipKeteranganData) => void;
 }> = ({ data, onChange }) => {
   const nomorInputRef = useRef<HTMLInputElement>(null);
+  const selectionRef = useRef<{ start: number; end: number }>({ start: 0, end: 0 });
+  const [nomorHint, setNomorHint] = useState<string | null>(null);
+
+  const captureSelection = () => {
+    const el = nomorInputRef.current;
+    if (!el) return;
+    const start = el.selectionStart ?? 0;
+    const end = el.selectionEnd ?? 0;
+    if (start !== end) {
+      selectionRef.current = { start, end };
+      setNomorHint(null);
+    }
+  };
 
   const handleBoldNomor = () => {
     const el = nomorInputRef.current;
-    const start = el?.selectionStart ?? 0;
-    const end = el?.selectionEnd ?? 0;
+    const liveStart = el?.selectionStart ?? 0;
+    const liveEnd = el?.selectionEnd ?? 0;
+    const start = liveStart !== liveEnd ? liveStart : selectionRef.current.start;
+    const end = liveStart !== liveEnd ? liveEnd : selectionRef.current.end;
+    if (start === end) {
+      setNomorHint('Blok/pilih sebagian teks nomor surat terlebih dahulu.');
+      return;
+    }
+    setNomorHint(null);
     onChange({ ...data, nomorSurat: toggleBoldSelection(data.nomorSurat, start, end) });
+    selectionRef.current = { start: 0, end: 0 };
     requestAnimationFrame(() => el?.focus());
   };
 
@@ -57,7 +78,10 @@ export const PipKeteranganForm: React.FC<{
           <label className="block text-xs font-semibold text-slate-600">Nomor Surat</label>
           <button
             type="button"
-            onMouseDown={(e) => e.preventDefault()}
+            onMouseDown={(e) => {
+              captureSelection();
+              e.preventDefault();
+            }}
             onClick={handleBoldNomor}
             className={`px-2 py-0.5 rounded text-[11px] font-bold border transition cursor-pointer ${
               data.nomorSurat.includes('**')
@@ -74,10 +98,18 @@ export const PipKeteranganForm: React.FC<{
           type="text"
           value={data.nomorSurat}
           onChange={(e) => onChange({ ...data, nomorSurat: e.target.value })}
+          onSelect={captureSelection}
+          onMouseUp={captureSelection}
+          onKeyUp={captureSelection}
+          onTouchEnd={captureSelection}
           className="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm"
         />
-        <p className="text-[10px] text-slate-400 mt-0.5">
-          Blok teks yang ingin ditebalkan lalu klik <strong>B</strong>.
+        <p className={`text-[10px] mt-0.5 ${nomorHint ? 'text-amber-600 font-semibold' : 'text-slate-400'}`}>
+          {nomorHint || (
+            <>
+              Blok teks yang ingin ditebalkan lalu klik <strong>B</strong>.
+            </>
+          )}
         </p>
       </div>
       <div>
@@ -666,7 +698,7 @@ export const PipKeteranganPreview: React.FC<{
   <>
     <div className="text-center mb-5">
       <h3 className="font-bold text-base underline uppercase">SURAT KETERANGAN</h3>
-      <p className={`text-sm ${data.boldNomorSurat ? 'font-bold' : ''}`}>
+      <p className="text-sm">
         Nomor : <FormattedNomorSurat text={data.nomorSurat} />
       </p>
     </div>
