@@ -306,8 +306,8 @@ export const EventAttendanceModule: React.FC<EventAttendanceModuleProps> = ({
                 </p>
               </div>
             </div>
-            <div className="border-t-[3px] border-slate-900" />
-            <div className="border-t border-slate-900 mt-[2px]" />
+            <div className="border-t border-slate-900" />
+            <div className="border-t-[3px] border-slate-900 mt-[2px]" />
           </div>
 
           <h3 className="text-center font-bold text-base uppercase tracking-wide mb-3">

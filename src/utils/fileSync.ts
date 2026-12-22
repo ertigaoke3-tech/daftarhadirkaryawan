@@ -1,4 +1,4 @@
-import { AppState, StudentDatabaseState } from '../types';
+import { AppState, StudentDatabaseState, StudentYearGroup } from '../types';
 
 export async function uploadRemoteFile(
   id: string,
@@ -97,6 +97,37 @@ export async function fetchSharedStudentDatabase(): Promise<StudentDatabaseState
   }
 }
 
+const SHARED_YEARLY_STUDENTS_FILE_ID = 'yearly_students_shared_v1';
+
+export async function uploadSharedYearlyStudents(
+  years: StudentYearGroup[] | undefined,
+): Promise<boolean> {
+  try {
+    if (!years) return true;
+    const res = await fetch(`/api/files/${SHARED_YEARLY_STUDENTS_FILE_ID}`, {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(years),
+    });
+    if (!res.ok) return false;
+    const json = await res.json().catch(() => ({}));
+    return json.persisted !== 'client-only';
+  } catch {
+    return false;
+  }
+}
+
+export async function fetchSharedYearlyStudents(): Promise<StudentYearGroup[] | null> {
+  try {
+    const res = await fetch(`/api/files/${SHARED_YEARLY_STUDENTS_FILE_ID}`);
+    if (!res.ok) return null;
+    const json = await res.json();
+    return Array.isArray(json) ? (json as StudentYearGroup[]) : null;
+  } catch {
+    return null;
+  }
+}
+
 /**
  * Strip heavy base64 dataUrl payloads from employeeFiles & archiveFolders before sending
  * /api/state so the state JSON stays small and syncs reliably across all devices.
@@ -114,6 +145,14 @@ export function buildSyncableStatePayload(state: AppState): AppState {
           ...state.studentDatabase,
           students: state.studentDatabase.students.map((s) => ({ ...s, rawColumns: {} })),
         }
+      : undefined,
+    letterSamples: state.letterSamples
+      ? Object.fromEntries(
+          Object.entries(state.letterSamples).map(([k, v]) => [
+            k,
+            v ? { ...v, dataUrl: '' } : v,
+          ]),
+        )
       : undefined,
   };
 }

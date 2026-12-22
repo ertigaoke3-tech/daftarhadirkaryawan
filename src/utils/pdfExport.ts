@@ -359,10 +359,10 @@ async function drawLetterHeader(
     : `Website : ${settings.schoolContact}`;
   doc.text(contactText, centerX, 49.1, { align: 'center' });
 
-  // Garis atas tebal, garis bawah tipis (sesuai gambar kop surat)
-  doc.setLineWidth(1.0);
-  doc.line(20, 51.5, pageWidth - 20, 51.5);
+  // Garis atas tipis, garis bawah tebal (sesuai gambar kop surat)
   doc.setLineWidth(0.3);
+  doc.line(20, 51.5, pageWidth - 20, 51.5);
+  doc.setLineWidth(1.0);
   doc.line(20, 52.8, pageWidth - 20, 52.8);
 
   return 60;

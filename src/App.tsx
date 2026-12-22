@@ -53,8 +53,10 @@ import {
   buildSyncableStatePayload,
   deleteRemoteFile,
   fetchSharedStudentDatabase,
+  fetchSharedYearlyStudents,
   uploadRemoteFile,
   uploadSharedStudentDatabase,
+  uploadSharedYearlyStudents,
 } from './utils/fileSync';
 import { captureCurrentArchiveSnapshot, estimateDataUrlBytes } from './utils/archiveRegistry';
 
@@ -223,13 +225,18 @@ export function App() {
           if (!cancelled && json.exists && json.data && json.data.schemaVersion === 3) {
             lastUpdatedAtRef.current = json.data.updatedAt || 0;
             skipRemoteSyncSave.current = true;
-            const sharedDb = await fetchSharedStudentDatabase();
+            const [sharedDb, sharedYearly] = await Promise.all([
+              fetchSharedStudentDatabase(),
+              fetchSharedYearlyStudents(),
+            ]);
             if (!cancelled) {
               setState({
                 ...INITIAL_STATE,
                 ...json.data,
                 studentDatabase:
                   sharedDb || json.data.studentDatabase || INITIAL_STATE.studentDatabase,
+                yearlyStudents:
+                  sharedYearly || json.data.yearlyStudents || INITIAL_STATE.yearlyStudents,
                 settings: { ...INITIAL_STATE.settings, ...(json.data.settings || {}) },
               });
             }
@@ -325,11 +332,15 @@ export function App() {
         ) {
           lastUpdatedAtRef.current = json.data.updatedAt;
           skipRemoteSyncSave.current = true;
-          const sharedDb = await fetchSharedStudentDatabase();
+          const [sharedDb, sharedYearly] = await Promise.all([
+            fetchSharedStudentDatabase(),
+            fetchSharedYearlyStudents(),
+          ]);
           setState({
             ...INITIAL_STATE,
             ...json.data,
             studentDatabase: sharedDb || json.data.studentDatabase,
+            yearlyStudents: sharedYearly || json.data.yearlyStudents,
             settings: { ...INITIAL_STATE.settings, ...(json.data.settings || {}) },
           });
         }
@@ -1072,14 +1083,18 @@ export function App() {
             settings={state.settings}
             editMode={editMode}
             onUpdateDatabase={(next) => {
-              setState((prev) => ({ ...prev, studentDatabase: next }));
-              void (async () => {
-                await uploadSharedStudentDatabase(next);
-                await persistState(
-                  { ...state, studentDatabase: next },
-                  'Data siswa tersimpan & sinkron ke semua device!',
-                );
-              })();
+              skipRemoteSyncSave.current = true;
+              setState((prev) => {
+                const nextState = { ...prev, studentDatabase: next };
+                void (async () => {
+                  await uploadSharedStudentDatabase(next);
+                  await persistState(
+                    nextState,
+                    'Data siswa tersimpan & sinkron ke semua device!',
+                  );
+                })();
+                return nextState;
+              });
             }}
           />
         )}
@@ -1089,13 +1104,20 @@ export function App() {
             years={state.yearlyStudents || []}
             settings={state.settings}
             editMode={editMode}
-            onChangeYears={(next) =>
+            onChangeYears={(next) => {
+              skipRemoteSyncSave.current = true;
               setState((prev) => {
                 const nextState = { ...prev, yearlyStudents: next };
-                void persistState(nextState, 'Data tahunan tersimpan otomatis!');
+                void (async () => {
+                  await uploadSharedYearlyStudents(next);
+                  await persistState(
+                    nextState,
+                    'Data tahunan tersimpan & sinkron ke semua device!',
+                  );
+                })();
                 return nextState;
-              })
-            }
+              });
+            }}
           />
         )}
 
@@ -1125,8 +1147,19 @@ export function App() {
               settings={state.settings}
               categories={state.categories}
               studentDatabase={state.studentDatabase}
+              letterSamples={state.letterSamples}
               editMode={editMode}
               onUpdateSettings={handleUpdateSettings}
+              onSaveLetterSample={(targetMenu, sample) =>
+                setState((prev) => {
+                  const nextSamples = { ...(prev.letterSamples || {}) };
+                  if (sample) nextSamples[targetMenu] = sample;
+                  else delete nextSamples[targetMenu];
+                  const nextState = { ...prev, letterSamples: nextSamples };
+                  void persistState(nextState, 'Contoh surat tersimpan & sinkron ke semua device!');
+                  return nextState;
+                })
+              }
             />
           )}
       </main>

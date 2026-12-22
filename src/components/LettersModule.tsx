@@ -2,18 +2,21 @@ import React, { useEffect, useMemo, useRef, useState } from 'react';
 import {
   AlignCenter,
   Bold,
+  Download,
   FileDown,
   FileSpreadsheet,
   Plus,
   Printer,
   Search,
   Trash2,
+  Upload,
   UserCheck,
   X,
 } from 'lucide-react';
 import {
   AppSettings,
   CategoryGroup,
+  LetterSampleRecord,
   MenuKey,
   PipKeteranganData,
   PipKuasaData,
@@ -50,6 +53,8 @@ import { PrintPageConfig, triggerBrowserPrint } from '../utils/printConfig';
 import { PrintOptionsSelector } from './PrintOptionsSelector';
 import { FormattedNomorSurat, toggleBoldSelection } from '../utils/letterTextFormat';
 import { setArchiveSnapshotGenerator } from '../utils/archiveRegistry';
+import { parseLetterSampleFile } from '../utils/letterSampleParser';
+import { downloadFileItem, uploadRemoteFile } from '../utils/fileSync';
 
 export type LetterMenuKey = Exclude<
   MenuKey,
@@ -67,8 +72,10 @@ interface LettersModuleProps {
   settings: AppSettings;
   categories: CategoryGroup[];
   studentDatabase?: StudentDatabaseState;
+  letterSamples?: Partial<Record<MenuKey, LetterSampleRecord>>;
   editMode: boolean;
   onUpdateSettings: (next: AppSettings) => void;
+  onSaveLetterSample?: (menu: LetterMenuKey, sample: LetterSampleRecord | undefined) => void;
 }
 
 function todayIso(): string {
@@ -108,8 +115,10 @@ export const LettersModule: React.FC<LettersModuleProps> = ({
   settings,
   categories,
   studentDatabase,
+  letterSamples,
   editMode,
   onUpdateSettings,
+  onSaveLetterSample,
 }) => {
   const allEmployees = useMemo(
     () => categories.flatMap((c) => c.employees),
@@ -117,6 +126,9 @@ export const LettersModule: React.FC<LettersModuleProps> = ({
   );
 
   const [exporting, setExporting] = useState(false);
+  const [sampleNotice, setSampleNotice] = useState<string | null>(null);
+  const [uploadingSample, setUploadingSample] = useState(false);
+  const appliedSampleIdRef = useRef<Record<string, string>>({});
 
   const [skGuru, setSkGuru] = useState<SuratKeteranganGuruData>({
     nomorSurat: '425 /     / 418.20.2.76.04 / 2026',
@@ -459,6 +471,157 @@ export const LettersModule: React.FC<LettersModuleProps> = ({
       'Pengambilan / pengurusan berkas administrasi sekolah di Dinas Pendidikan Kabupaten Kediri.',
   });
 
+  const applyExtractedSampleToMenu = (
+    targetMenu: LetterMenuKey,
+    ext: Record<string, string>,
+  ) => {
+    if (targetMenu === 'surat-keterangan-guru') {
+      setSkGuru((prev) => ({
+        ...prev,
+        nomorSurat: ext.nomorSurat || prev.nomorSurat,
+        nama: ext.nama || prev.nama,
+        nip: ext.nip || prev.nip,
+        pangkatGolongan: ext.pangkatGolongan || prev.pangkatGolongan,
+        jabatan: ext.jabatan || prev.jabatan,
+        unitKerja: ext.unitKerja || prev.unitKerja,
+        isiKeterangan: ext.isiKeterangan || prev.isiKeterangan,
+      }));
+    } else if (targetMenu === 'surat-tugas-guru') {
+      setStGuru((prev) => ({
+        ...prev,
+        nomorSurat: ext.nomorSurat || prev.nomorSurat,
+        dasarSurat: ext.dasarSurat || prev.dasarSurat,
+        unitKerja: ext.unitKerja || prev.unitKerja,
+        tugas: ext.tugas || prev.tugas,
+        hariTanggal: ext.hariTanggal || prev.hariTanggal,
+        jam: ext.jam || prev.jam,
+        tempat: ext.tempat || prev.tempat,
+        teachers:
+          ext.nama && prev.teachers.length > 0
+            ? [
+                {
+                  ...prev.teachers[0],
+                  nama: ext.nama,
+                  nip: ext.nip || prev.teachers[0].nip,
+                  pangkatGolongan: ext.pangkatGolongan || prev.teachers[0].pangkatGolongan,
+                  jabatan: ext.jabatan || prev.teachers[0].jabatan,
+                },
+                ...prev.teachers.slice(1),
+              ]
+            : prev.teachers,
+      }));
+    } else if (targetMenu === 'surat-pengantar') {
+      setPengantar((prev) => ({
+        ...prev,
+        nomorSurat: ext.nomorSurat || prev.nomorSurat,
+        kepadaYth: ext.kepadaYth || prev.kepadaYth,
+        rows:
+          ext.uraian && prev.rows.length > 0
+            ? [{ ...prev.rows[0], uraian: ext.uraian }, ...prev.rows.slice(1)]
+            : prev.rows,
+      }));
+    } else if (targetMenu === 'surat-kuasa') {
+      setKuasa((prev) => ({
+        ...prev,
+        nomorSurat: ext.nomorSurat || prev.nomorSurat,
+        penerimaNama: ext.nama || prev.penerimaNama,
+        penerimaNip: ext.nip || prev.penerimaNip,
+        penerimaJabatan: ext.jabatan || prev.penerimaJabatan,
+        penerimaAlamat: ext.alamat || prev.penerimaAlamat,
+        isiKuasa: ext.isiKuasa || prev.isiKuasa,
+      }));
+    } else if (targetMenu === 'surat-tugas-siswa') {
+      setStSiswa((prev) => ({
+        ...prev,
+        nomorSurat: ext.nomorSurat || prev.nomorSurat,
+        dasarSurat: ext.dasarSurat || prev.dasarSurat,
+        kegiatan: ext.tugas || prev.kegiatan,
+        hariTanggal: ext.hariTanggal || prev.hariTanggal,
+        waktu: ext.jam || prev.waktu,
+        tempat: ext.tempat || prev.tempat,
+      }));
+    } else if (targetMenu === 'surat-keterangan-siswa') {
+      setSkSiswa((prev) => ({
+        ...prev,
+        nomorSurat: ext.nomorSurat || prev.nomorSurat,
+        nama: ext.nama || prev.nama,
+        nisn: ext.nisn || prev.nisn,
+        tempatTanggalLahir: ext.ttl || prev.tempatTanggalLahir,
+        alamat: ext.alamat || prev.alamat,
+        kelas: ext.kelas || prev.kelas,
+        isiTidakAdaSkhu:
+          prev.template === 'tidak-ada-skl' && ext.isiKeterangan
+            ? ext.isiKeterangan
+            : prev.isiTidakAdaSkhu,
+      }));
+    } else if (targetMenu === 'surat-keterangan-pip') {
+      setPipKet((prev) => ({
+        ...prev,
+        nomorSurat: ext.nomorSurat || prev.nomorSurat,
+        nama: ext.nama || prev.nama,
+        nisn: ext.nisn || prev.nisn,
+        ttl: ext.ttl || prev.ttl,
+        alamat: ext.alamat || prev.alamat,
+        kelas: ext.kelas || prev.kelas,
+      }));
+    } else if (targetMenu === 'surat-kuasa-pip') {
+      setPipKuasa((prev) => ({
+        ...prev,
+        penerimaNama: ext.nama || prev.penerimaNama,
+        penerimaAlamat: ext.alamat || prev.penerimaAlamat,
+        siswaNama: ext.nama || prev.siswaNama,
+        siswaKelas: ext.kelas || prev.siswaKelas,
+      }));
+    }
+  };
+
+  const activeSample = letterSamples?.[menu];
+
+  useEffect(() => {
+    if (!activeSample) return;
+    if (appliedSampleIdRef.current[menu] === activeSample.id) return;
+    appliedSampleIdRef.current[menu] = activeSample.id;
+    applyExtractedSampleToMenu(menu, activeSample.extracted || {});
+  }, [menu, activeSample]);
+
+  const handleUploadSampleLetter = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    setUploadingSample(true);
+    setSampleNotice(null);
+    try {
+      const parsed = await parseLetterSampleFile(file, menu);
+      const dataUrl = await new Promise<string>((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => resolve(typeof reader.result === 'string' ? reader.result : '');
+        reader.onerror = () => reject(new Error('Gagal membaca file contoh surat.'));
+        reader.readAsDataURL(file);
+      });
+      const sample: LetterSampleRecord = {
+        id: `sample-${menu}-${Date.now()}`,
+        menu,
+        fileName: file.name,
+        fileType: file.type || 'application/octet-stream',
+        uploadedAt: new Date().toLocaleString('id-ID'),
+        rawText: parsed.rawText.slice(0, 8000),
+        extracted: parsed.extracted,
+        dataUrl,
+      };
+      appliedSampleIdRef.current[menu] = sample.id;
+      applyExtractedSampleToMenu(menu, parsed.extracted);
+      await uploadRemoteFile(sample.id, sample.fileName, sample.fileType, dataUrl);
+      onSaveLetterSample?.(menu, sample);
+      setSampleNotice(
+        `Contoh surat "${file.name}" berhasil dibaca & disesuaikan otomatis untuk semua device!`,
+      );
+    } catch (err) {
+      setSampleNotice(err instanceof Error ? err.message : 'Gagal memproses contoh surat.');
+    } finally {
+      setUploadingSample(false);
+      e.target.value = '';
+    }
+  };
+
   const [printConfig, setPrintConfig] = useState<PrintPageConfig>({
     paperSize: 'a4',
     orientation: 'portrait',
@@ -574,6 +737,66 @@ export const LettersModule: React.FC<LettersModuleProps> = ({
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start print:block">
         {editMode && (
           <div className="lg:col-span-5 bg-white rounded-2xl border border-slate-200 p-5 shadow-xs space-y-4 no-print">
+            {menu !== 'sppd' && (
+              <div className="p-3 bg-sky-50 border border-sky-200 rounded-xl space-y-2">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <div>
+                    <p className="text-xs font-bold text-sky-900">
+                      Upload Contoh Surat (.docx / .doc / .txt)
+                    </p>
+                    <p className="text-[11px] text-sky-700">
+                      Otomatis membaca isi contoh surat &amp; sinkron ke semua komputer/device.
+                    </p>
+                  </div>
+                  <label className="px-3 py-1.5 bg-sky-700 hover:bg-sky-800 text-white text-xs font-semibold rounded-lg flex items-center gap-1.5 cursor-pointer shadow-xs shrink-0">
+                    <Upload className="w-3.5 h-3.5" />
+                    <span>{uploadingSample ? 'Membaca...' : 'Upload Contoh'}</span>
+                    <input
+                      type="file"
+                      accept=".docx,.doc,.txt"
+                      onChange={handleUploadSampleLetter}
+                      className="hidden"
+                    />
+                  </label>
+                </div>
+                {sampleNotice && (
+                  <p className="text-[11px] font-medium text-emerald-800 bg-emerald-50 border border-emerald-200 rounded-lg px-2.5 py-1.5">
+                    {sampleNotice}
+                  </p>
+                )}
+                {activeSample && (
+                  <div className="flex flex-wrap items-center justify-between gap-2 text-[11px] bg-white border border-sky-200 rounded-lg px-2.5 py-1.5">
+                    <span className="text-slate-700 truncate max-w-[220px]">
+                      Contoh aktif: <strong>{activeSample.fileName}</strong>
+                    </span>
+                    <div className="flex items-center gap-1.5">
+                      <button
+                        type="button"
+                        onClick={() =>
+                          void downloadFileItem(
+                            activeSample.id,
+                            activeSample.dataUrl,
+                            activeSample.fileName,
+                          )
+                        }
+                        className="px-2 py-0.5 bg-sky-50 hover:bg-sky-100 text-sky-700 font-semibold rounded flex items-center gap-1 cursor-pointer"
+                      >
+                        <Download className="w-3 h-3" />
+                        Unduh
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => onSaveLetterSample?.(menu, undefined)}
+                        className="px-2 py-0.5 bg-rose-50 hover:bg-rose-100 text-rose-700 font-semibold rounded cursor-pointer"
+                      >
+                        Hapus
+                      </button>
+                    </div>
+                  </div>
+                )}
+              </div>
+            )}
+
             {menu === 'surat-keterangan-guru' && (
               <>
                 <QuickEmployeeSelect
@@ -1627,8 +1850,8 @@ export const LettersModule: React.FC<LettersModuleProps> = ({
                   </p>
                 </div>
               </div>
-              <div className="border-t-[3px] border-slate-900" />
-              <div className="border-t border-slate-900 mt-[2px]" />
+              <div className="border-t border-slate-900" />
+              <div className="border-t-[3px] border-slate-900 mt-[2px]" />
             </div>
 
             {menu === 'surat-keterangan-guru' && (

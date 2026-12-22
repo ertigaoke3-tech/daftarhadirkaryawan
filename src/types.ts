@@ -155,6 +155,17 @@ export interface ArchiveFolder {
   files: ArchiveFileItem[];
 }
 
+export interface LetterSampleRecord {
+  id: string;
+  menu: MenuKey;
+  fileName: string;
+  fileType: string;
+  uploadedAt: string;
+  rawText: string;
+  extracted: Record<string, string>;
+  dataUrl?: string;
+}
+
 export interface AppState {
   schemaVersion?: number;
   updatedAt?: number;
@@ -168,6 +179,7 @@ export interface AppState {
   studentDatabase?: StudentDatabaseState;
   yearlyStudents?: StudentYearGroup[];
   archiveFolders?: ArchiveFolder[];
+  letterSamples?: Partial<Record<MenuKey, LetterSampleRecord>>;
 }
 
 export type PeriodKey = '1-11' | '12-22' | '23-end';
