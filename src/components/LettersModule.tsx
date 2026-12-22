@@ -3143,26 +3143,52 @@ export const LettersModule: React.FC<LettersModuleProps> = ({
                   </div>
                 ) : skKepsek.activeDoc === 'rincian-tugas-ptt' ? (
                   <div className="text-[11pt]">
-                    <div className="mb-3 space-y-0.5">
-                      <p>Lampiran : SK Kepala {settings.schoolName}</p>
-                      <p>Nomor : {skKepsek.lampiranNomor}</p>
-                      <p>Tanggal : {skKepsek.lampiranTanggal}</p>
-                      <p className="font-bold mt-1">{skKepsek.lampiranTentang}</p>
+                    <div className="flex justify-end mb-4">
+                      <div className="w-full sm:w-[54%] text-[11pt] leading-snug">
+                        <table>
+                          <tbody>
+                            <tr>
+                              <td className="w-20 align-top py-0.5">Lampiran</td>
+                              <td className="w-4 align-top py-0.5">:</td>
+                              <td className="align-top py-0.5">
+                                SK Kepala {settings.schoolName}
+                              </td>
+                            </tr>
+                            <tr>
+                              <td className="align-top py-0.5">Nomor</td>
+                              <td className="align-top py-0.5">:</td>
+                              <td className="align-top py-0.5">{skKepsek.lampiranNomor}</td>
+                            </tr>
+                            <tr>
+                              <td className="align-top py-0.5">Tanggal</td>
+                              <td className="align-top py-0.5">:</td>
+                              <td className="align-top py-0.5">{skKepsek.lampiranTanggal}</td>
+                            </tr>
+                          </tbody>
+                        </table>
+                        <p className="mt-1">{skKepsek.lampiranTentang}</p>
+                      </div>
                     </div>
                     <table className="w-full border-collapse border border-slate-900 text-[10pt]">
                       <thead>
                         <tr className="bg-slate-50">
-                          <th className="border border-slate-900 px-1.5 py-1.5 text-center w-8">
+                          <th className="border border-slate-900 px-1.5 py-2 text-center w-8">
                             NO
                           </th>
-                          <th className="border border-slate-900 px-2 py-1.5 text-left">NAMA</th>
-                          <th className="border border-slate-900 px-2 py-1.5 text-center">NIP</th>
-                          <th className="border border-slate-900 px-1.5 py-1.5 text-center">
+                          <th className="border border-slate-900 px-2 py-2 text-center">
+                            N A M A
+                          </th>
+                          <th className="border border-slate-900 px-2 py-2 text-center">
+                            N I P
+                          </th>
+                          <th className="border border-slate-900 px-1.5 py-2 text-center">
                             PENDIDIKAN
                           </th>
-                          <th className="border border-slate-900 px-1.5 py-1.5 text-center">JAB</th>
-                          <th className="border border-slate-900 px-1.5 py-1.5 text-center">TMT</th>
-                          <th className="border border-slate-900 px-2 py-1.5 text-left">
+                          <th className="border border-slate-900 px-1.5 py-2 text-center">JBT</th>
+                          <th className="border border-slate-900 px-1.5 py-2 text-center">
+                            T M T
+                          </th>
+                          <th className="border border-slate-900 px-2 py-2 text-center">
                             TUGAS YANG DIBERIKAN
                           </th>
                         </tr>
@@ -3170,25 +3196,25 @@ export const LettersModule: React.FC<LettersModuleProps> = ({
                       <tbody>
                         {skKepsek.rincianRows.map((row, idx) => (
                           <tr key={row.id}>
-                            <td className="border border-slate-900 px-1.5 py-1 text-center align-top">
+                            <td className="border border-slate-900 px-1.5 py-1.5 text-center align-middle">
                               {idx + 1}.
                             </td>
-                            <td className="border border-slate-900 px-2 py-1 font-semibold align-top">
+                            <td className="border border-slate-900 px-2 py-1.5 font-semibold align-middle">
                               {row.nama || '-'}
                             </td>
-                            <td className="border border-slate-900 px-2 py-1 text-center align-top whitespace-nowrap">
+                            <td className="border border-slate-900 px-2 py-1.5 text-center align-middle whitespace-nowrap">
                               {row.nip || '-'}
                             </td>
-                            <td className="border border-slate-900 px-1.5 py-1 text-center align-top">
+                            <td className="border border-slate-900 px-1.5 py-1.5 text-center align-middle">
                               {row.pendidikan || '-'}
                             </td>
-                            <td className="border border-slate-900 px-1.5 py-1 text-center align-top">
+                            <td className="border border-slate-900 px-1.5 py-1.5 text-center align-middle">
                               {row.jabatan || '-'}
                             </td>
-                            <td className="border border-slate-900 px-1.5 py-1 text-center align-top whitespace-nowrap">
+                            <td className="border border-slate-900 px-1.5 py-1.5 text-center align-middle whitespace-nowrap">
                               {row.tmt || '-'}
                             </td>
-                            <td className="border border-slate-900 px-2 py-1 align-top">
+                            <td className="border border-slate-900 px-2 py-1.5 align-top whitespace-pre-line">
                               {row.tugas || '-'}
                             </td>
                           </tr>

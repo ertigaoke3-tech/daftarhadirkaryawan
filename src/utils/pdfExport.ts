@@ -2081,7 +2081,6 @@ export async function exportSkKepalaSekolahPdf(
   const doc = createConfiguredPdf();
   let y = await drawLetterHeader(doc, settings);
   const pageWidth = doc.internal.pageSize.getWidth();
-  const maxW = pageWidth - 40;
 
   if (data.activeDoc === 'sk-pengangkatan') {
     doc.setFont('helvetica', 'bold');
@@ -2225,24 +2224,32 @@ export async function exportSkKepalaSekolahPdf(
   }
 
   // Lampiran Rincian Tugas Pegawai Tetap dan Tidak Tetap
+  const lampiranX = pageWidth / 2 - 4;
+  const lampiranColonX = lampiranX + 20;
+  const lampiranValX = lampiranColonX + 3;
   doc.setFont('helvetica', 'normal');
   doc.setFontSize(11);
-  doc.text(`Lampiran : SK Kepala ${settings.schoolName}`, 20, y);
+  doc.text('Lampiran', lampiranX, y);
+  doc.text(':', lampiranColonX, y);
+  doc.text(`SK Kepala ${settings.schoolName}`, lampiranValX, y);
   y += 5.2;
-  doc.text(`Nomor : ${data.lampiranNomor}`, 20, y);
+  doc.text('Nomor', lampiranX, y);
+  doc.text(':', lampiranColonX, y);
+  doc.text(data.lampiranNomor || '-', lampiranValX, y);
   y += 5.2;
-  doc.text(`Tanggal : ${data.lampiranTanggal}`, 20, y);
+  doc.text('Tanggal', lampiranX, y);
+  doc.text(':', lampiranColonX, y);
+  doc.text(data.lampiranTanggal || '-', lampiranValX, y);
   y += 5.5;
-  doc.setFont('helvetica', 'bold');
-  const tLines = doc.splitTextToSize(data.lampiranTentang, maxW);
-  doc.text(tLines, 20, y);
+  const tLines = doc.splitTextToSize(data.lampiranTentang, pageWidth - lampiranX - 15);
+  doc.text(tLines, lampiranX, y);
   y += tLines.length * 5.2 + 4;
 
   autoTable(doc, {
     startY: y,
-    head: [['NO', 'NAMA', 'NIP', 'PENDIDIKAN', 'JAB', 'TMT', 'TUGAS YANG DIBERIKAN']],
+    head: [['NO', 'N A M A', 'N I P', 'PENDIDIKAN', 'JBT', 'T M T', 'TUGAS YANG DIBERIKAN']],
     body: data.rincianRows.map((r, idx) => [
-      String(idx + 1),
+      `${idx + 1}.`,
       r.nama,
       r.nip || '-',
       r.pendidikan || '-',
@@ -2259,6 +2266,7 @@ export async function exportSkKepalaSekolahPdf(
       lineColor: [30, 41, 59],
       lineWidth: 0.25,
       textColor: [15, 23, 42],
+      valign: 'middle',
     },
     headStyles: {
       fillColor: [241, 245, 249],
@@ -2269,10 +2277,11 @@ export async function exportSkKepalaSekolahPdf(
     columnStyles: {
       0: { cellWidth: 9, halign: 'center' },
       1: { cellWidth: 32 },
-      2: { cellWidth: 26 },
+      2: { cellWidth: 26, halign: 'center' },
       3: { cellWidth: 20, halign: 'center' },
       4: { cellWidth: 16, halign: 'center' },
       5: { cellWidth: 20, halign: 'center' },
+      6: { valign: 'top' },
     },
   });
 
