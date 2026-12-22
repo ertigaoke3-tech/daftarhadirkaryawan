@@ -242,6 +242,8 @@ export const LettersModule: React.FC<LettersModuleProps> = ({
     ttlIjazah: 'Kediri, 10 Maret 1994',
     ttlBenar: 'Kediri, 10 Maret 1992',
     keperluanLomba: 'Mengikuti Perlombaan Micros IPS di SMADA.',
+    isiTidakAdaSkhu:
+      'Bahwa pada tahun Ajaran 2021/2022 Pemerintah meniadakan Ujian Nasional bagi seluruh pelajar baik SD,SMP,SMA dikarenakan Pandemi COVID-19. Karena hal tersebut Pemerintah tidak menerbitkan Surat Keterangan Hasil Ujian Nasional (SKHUN), Pemerintah hanya menerbitkan Ijazah dan Pihak Sekolah hanya menerbitkan Surat Keterangan Lulus (SKL).',
     tandaTanganAn: false,
     tandaTanganWakaJabatan: 'Waka Kesiswaan SMPN 4 PARE',
     tandaTanganWakaNama: 'PUJI SRIANI, S.Pd.',
@@ -1393,6 +1395,13 @@ export const LettersModule: React.FC<LettersModuleProps> = ({
                       value={skSiswa.alamat}
                       onChange={(v) => setSkSiswa({ ...skSiswa, alamat: v })}
                     />
+                    {skSiswa.template === 'tidak-ada-skl' && (
+                      <TextAreaField
+                        label="Isi Keterangan Tidak Ada SKHU / SKL"
+                        value={skSiswa.isiTidakAdaSkhu || ''}
+                        onChange={(v) => setSkSiswa({ ...skSiswa, isiTidakAdaSkhu: v })}
+                      />
+                    )}
                   </>
                 )}
 
@@ -1592,7 +1601,7 @@ export const LettersModule: React.FC<LettersModuleProps> = ({
             editMode ? 'lg:col-span-7' : 'lg:col-span-12 max-w-4xl mx-auto w-full'
           } bg-white rounded-2xl border border-slate-200 p-6 sm:p-10 shadow-xs text-slate-900 print-clean-sheet`}
         >
-          <div style={{ fontFamily: 'Arial, Helvetica, sans-serif' }} className="text-[13.5px] leading-relaxed">
+          <div style={{ fontFamily: 'Arial, Helvetica, sans-serif' }} className="text-[12pt] leading-relaxed">
             <div className="mb-5">
               <div className="relative flex items-center justify-center pb-2.5 min-h-[96px]">
                 <img
@@ -1601,23 +1610,23 @@ export const LettersModule: React.FC<LettersModuleProps> = ({
                   className="w-20 h-22 object-contain sm:absolute sm:left-0"
                 />
                 <div className="text-center leading-snug">
-                  <p className="font-bold text-sm uppercase">{settings.schoolHeaderLine1}</p>
-                  <p className="font-bold text-base uppercase">{settings.schoolHeaderLine2}</p>
-                  <p className="font-bold text-lg uppercase">{settings.schoolName}</p>
-                  <p className="text-xs">{settings.schoolAddress}</p>
-                  <p className="text-xs">{settings.schoolNssNpsn}</p>
-                  <p className="text-xs">{settings.schoolContact}</p>
+                  <p className="font-normal text-[14pt] uppercase">{settings.schoolHeaderLine1}</p>
+                  <p className="font-bold text-[16pt] uppercase">{settings.schoolHeaderLine2}</p>
+                  <p className="font-bold text-[16pt] uppercase">{settings.schoolName}</p>
+                  <p className="font-normal text-[10pt]">{settings.schoolAddress}</p>
+                  <p className="font-normal text-[10pt]">{settings.schoolNssNpsn}</p>
+                  <p className="font-normal text-[10pt]">{settings.schoolContact}</p>
                 </div>
               </div>
-              <div className="border-t border-slate-900" />
-              <div className="border-t-[3px] border-slate-900 mt-[2px]" />
+              <div className="border-t-[3px] border-slate-900" />
+              <div className="border-t border-slate-900 mt-[2px]" />
             </div>
 
             {menu === 'surat-keterangan-guru' && (
               <>
                 <div className="text-center mb-5">
-                  <h3 className="font-bold text-base underline uppercase">SURAT KETERANGAN</h3>
-                  <p className="text-sm">
+                  <h3 className="font-bold text-[14pt] underline uppercase">SURAT KETERANGAN</h3>
+                  <p className="text-[12pt]">
                     Nomor : <FormattedNomorSurat text={skGuru.nomorSurat} />
                   </p>
                 </div>
@@ -1656,8 +1665,8 @@ export const LettersModule: React.FC<LettersModuleProps> = ({
             {menu === 'surat-tugas-guru' && (
               <>
                 <div className="text-center mb-5">
-                  <h3 className="font-bold text-base underline uppercase">SURAT PERINTAH TUGAS</h3>
-                  <p className="text-sm">
+                  <h3 className="font-bold text-[14pt] underline uppercase">SURAT PERINTAH TUGAS</h3>
+                  <p className="text-[12pt]">
                     No. : <FormattedNomorSurat text={stGuru.nomorSurat} />
                   </p>
                 </div>
@@ -1729,7 +1738,7 @@ export const LettersModule: React.FC<LettersModuleProps> = ({
             {menu === 'surat-pengantar' && (
               <>
                 <div className="flex justify-end mb-4">
-                  <div className="w-64 text-sm leading-snug">
+                  <div className="w-64 text-[12pt] leading-snug">
                     <p className="text-right mb-3">
                       {settings.city}, {formatIndoDatePreview(pengantar.tanggalSurat)}
                     </p>
@@ -1741,10 +1750,10 @@ export const LettersModule: React.FC<LettersModuleProps> = ({
                   </div>
                 </div>
                 <div className="text-center mb-4">
-                  <h3 className="font-bold text-base underline uppercase">
+                  <h3 className="font-bold text-[14pt] underline uppercase">
                     S U R A T - P E N G A N T A R
                   </h3>
-                  <p className="text-sm">
+                  <p className="text-[12pt]">
                     Nomor : <FormattedNomorSurat text={pengantar.nomorSurat} />
                   </p>
                 </div>
@@ -1782,7 +1791,7 @@ export const LettersModule: React.FC<LettersModuleProps> = ({
                     ))}
                   </tbody>
                 </table>
-                <div className="grid grid-cols-2 gap-8 text-sm">
+                <div className="grid grid-cols-2 gap-8 text-[12pt]">
                   <div>
                     <p>Diterima Tgl __________________</p>
                     <p>Yang Menerima,</p>
@@ -1803,7 +1812,7 @@ export const LettersModule: React.FC<LettersModuleProps> = ({
 
             {menu === 'sppd' && (
               <>
-                <h3 className="text-center font-bold text-base uppercase mb-4">
+                <h3 className="text-center font-bold text-[14pt] uppercase mb-4">
                   SURAT PERINTAH PERJALANAN DINAS
                 </h3>
                 <table className="w-full border-collapse border border-slate-900 text-xs mb-2">
@@ -1919,8 +1928,8 @@ export const LettersModule: React.FC<LettersModuleProps> = ({
             {menu === 'surat-tugas-siswa' && (
               <>
                 <div className="text-center mb-5">
-                  <h3 className="font-bold text-base underline uppercase">SURAT TUGAS SISWA</h3>
-                  <p className="text-sm">
+                  <h3 className="font-bold text-[14pt] underline uppercase">SURAT TUGAS SISWA</h3>
+                  <p className="text-[12pt]">
                     Nomor : <FormattedNomorSurat text={stSiswa.nomorSurat} />
                   </p>
                 </div>
@@ -1981,14 +1990,14 @@ export const LettersModule: React.FC<LettersModuleProps> = ({
             {menu === 'surat-keterangan-siswa' && (
               <>
                 <div className="text-center mb-5">
-                  <h3 className="font-bold text-base underline uppercase">
+                  <h3 className="font-bold text-[14pt] underline uppercase">
                     {skSiswa.template === 'penerimaan'
                       ? 'SURAT KETERANGAN PENERIMAAN SISWA'
                       : skSiswa.template === 'kehilangan'
                         ? 'SURAT KETERANGAN KEHILANGAN'
                         : 'SURAT KETERANGAN'}
                   </h3>
-                  <p className="text-sm">
+                  <p className="text-[12pt]">
                     Nomor : <FormattedNomorSurat text={skSiswa.nomorSurat} />
                   </p>
                 </div>
@@ -2098,11 +2107,8 @@ export const LettersModule: React.FC<LettersModuleProps> = ({
                       ]}
                     />
                     <p className="mt-3">
-                      Bahwa pada tahun Ajaran 2021/2022 Pemerintah meniadakan Ujian Nasional bagi
-                      seluruh pelajar baik SD,SMP,SMA dikarenakan Pandemi COVID-19. Karena hal
-                      tersebut Pemerintah tidak menerbitkan Surat Keterangan Hasil Ujian Nasional
-                      (SKHUN), Pemerintah hanya menerbitkan Ijazah dan Pihak Sekolah hanya
-                      menerbitkan Surat Keterangan Lulus (SKL).
+                      {skSiswa.isiTidakAdaSkhu ||
+                        'Bahwa pada tahun Ajaran 2021/2022 Pemerintah meniadakan Ujian Nasional bagi seluruh pelajar baik SD,SMP,SMA dikarenakan Pandemi COVID-19. Karena hal tersebut Pemerintah tidak menerbitkan Surat Keterangan Hasil Ujian Nasional (SKHUN), Pemerintah hanya menerbitkan Ijazah dan Pihak Sekolah hanya menerbitkan Surat Keterangan Lulus (SKL).'}
                     </p>
                     <p className="mt-3">
                       Demikian surat keterangan ini dibuat dengan sebenarnya untuk dipergunakan
@@ -2204,7 +2210,7 @@ export const LettersModule: React.FC<LettersModuleProps> = ({
 
                 {skSiswa.tandaTanganAn ? (
                   <div className="mt-8 flex justify-end pr-6">
-                    <div className="w-68 text-sm">
+                    <div className="w-68 text-[12pt]">
                       <p>
                         {settings.city}, {formatIndoDatePreview(skSiswa.tanggalSurat)}
                       </p>
@@ -2224,8 +2230,8 @@ export const LettersModule: React.FC<LettersModuleProps> = ({
             {menu === 'surat-kuasa' && (
               <>
                 <div className="text-center mb-5">
-                  <h3 className="font-bold text-base underline uppercase">SURAT KUASA</h3>
-                  <p className="text-sm">
+                  <h3 className="font-bold text-[14pt] underline uppercase">SURAT KUASA</h3>
+                  <p className="text-[12pt]">
                     Nomor : <FormattedNomorSurat text={kuasa.nomorSurat} />
                   </p>
                 </div>
@@ -2258,7 +2264,7 @@ export const LettersModule: React.FC<LettersModuleProps> = ({
                   Demikian surat kuasa ini dibuat dengan sadar tanpa paksaan dari pihak manapun
                   untuk dapat dipergunakan sebagaimana mestinya.
                 </p>
-                <div className="mt-8 grid grid-cols-2 gap-8 text-sm">
+                <div className="mt-8 grid grid-cols-2 gap-8 text-[12pt]">
                   <div>
                     <p className="mt-5">Penerima Kuasa,</p>
                     <div className="h-16" />
@@ -2457,7 +2463,7 @@ const PreviewRows: React.FC<{
   rows: Array<[string, string]>;
   labelWidthClass?: string;
 }> = ({ rows, labelWidthClass = 'w-60 min-w-[235px]' }) => (
-  <table className="w-full text-[13.5px]">
+  <table className="w-full text-[12pt]">
     <tbody>
       {rows.map(([label, val]) => (
         <tr key={label}>
@@ -2477,7 +2483,7 @@ const PreviewSignature: React.FC<{ settings: AppSettings; tanggal: string }> = (
   tanggal,
 }) => (
   <div className="mt-8 flex justify-end pr-6">
-    <div className="w-64 text-sm">
+    <div className="w-64 text-[12pt]">
       <p>
         {settings.city}, {formatIndoDatePreview(tanggal)}
       </p>

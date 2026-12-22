@@ -678,7 +678,7 @@ export const PipKuasaForm: React.FC<{
 );
 
 const Rows: React.FC<{ rows: Array<[string, string]> }> = ({ rows }) => (
-  <table className="w-full text-[13px]">
+  <table className="w-full text-[12pt]">
     <tbody>
       {rows.map(([label, val]) => (
         <tr key={label}>
@@ -699,8 +699,8 @@ export const PipKeteranganPreview: React.FC<{
 }> = ({ data, settings }) => (
   <>
     <div className="text-center mb-5">
-      <h3 className="font-bold text-base underline uppercase">SURAT KETERANGAN</h3>
-      <p className="text-sm">
+      <h3 className="font-bold text-[14pt] underline uppercase">SURAT KETERANGAN</h3>
+      <p className="text-[12pt]">
         Nomor : <FormattedNomorSurat text={data.nomorSurat} />
       </p>
     </div>
@@ -894,7 +894,7 @@ export const PipKeteranganPreview: React.FC<{
     )}
 
     <div className="mt-8 flex justify-end pr-6">
-      <div className="w-64 text-sm">
+      <div className="w-64 text-[12pt]">
         <p>
           {settings.city}, {formatIndoDatePreview(data.tanggalSurat)}
         </p>
@@ -957,7 +957,7 @@ export const PipKuasaPreview: React.FC<{
         <p className="mt-3">
           Demikian Surat Kuasa ini dibuat dengan sesungguhnya untuk dapat dipergunakan seperlunya.
         </p>
-        <div className="mt-8 grid grid-cols-2 gap-8 text-sm">
+        <div className="mt-8 grid grid-cols-2 gap-8 text-[12pt]">
           <div>
             <p className="mt-10">Penerima Kuasa</p>
             <div className="h-16" />
@@ -980,7 +980,7 @@ export const PipKuasaPreview: React.FC<{
 
     {data.template === 'orangtua' && (
       <>
-        <h3 className="text-center font-bold text-base underline uppercase mb-5">
+        <h3 className="text-center font-bold text-[14pt] underline uppercase mb-5">
           SURAT KUASA ORANGTUA/WALI
         </h3>
         <p className="mb-2">Yang bertandatangan di bawah ini :</p>
@@ -1006,7 +1006,7 @@ export const PipKuasaPreview: React.FC<{
         </p>
         <p className="mt-3">Demikian surat kuasa ini dibuat untuk digunakan sebagaimana mestinya.</p>
         <div className="mt-8 flex justify-end pr-6">
-          <div className="w-60 text-sm">
+          <div className="w-60 text-[12pt]">
             <p>
               {settings.city}, {formatIndoDatePreview(data.tanggalSurat)}
             </p>
@@ -1020,7 +1020,7 @@ export const PipKuasaPreview: React.FC<{
 
     {data.template === 'kolektif' && (
       <>
-        <h3 className="text-center font-bold text-base underline uppercase mb-5">SURAT KUASA</h3>
+        <h3 className="text-center font-bold text-[14pt] underline uppercase mb-5">SURAT KUASA</h3>
         <p className="mb-2">Yang bertanda tangan dibawah ini:</p>
         <table className="w-full border-collapse border border-slate-900 text-xs mb-3">
           <thead>
@@ -1069,7 +1069,7 @@ export const PipKuasaPreview: React.FC<{
           manapun dan semoga dapat digunakan sebagaimana mestinya.
         </p>
         <div className="mt-8 flex justify-end pr-6">
-          <div className="w-60 text-sm">
+          <div className="w-60 text-[12pt]">
             <p>
               {settings.city}, {formatIndoDatePreview(data.tanggalSurat)}
             </p>
@@ -1083,7 +1083,7 @@ export const PipKuasaPreview: React.FC<{
 
     {data.template === 'perorangan' && (
       <>
-        <h3 className="text-center font-bold text-base underline uppercase mb-5">SURAT KUASA</h3>
+        <h3 className="text-center font-bold text-[14pt] underline uppercase mb-5">SURAT KUASA</h3>
         <p className="mb-2">Yang bertanda tangan dibawah ini :</p>
         <Rows
           rows={[
@@ -1123,7 +1123,7 @@ export const PipKuasaPreview: React.FC<{
           Pemberi Kuasa. Demikian Surat Kuasa ini saya buat dengan kesadaran penuh dan tanpa ada
           paksaan dari pihak manapun dan semoga dapat digunakan sebagaimana mestinya.
         </p>
-        <div className="mt-8 grid grid-cols-2 gap-8 text-sm">
+        <div className="mt-8 grid grid-cols-2 gap-8 text-[12pt]">
           <div>
             <p className="mt-5">Penerima Kuasa</p>
             <div className="h-16" />

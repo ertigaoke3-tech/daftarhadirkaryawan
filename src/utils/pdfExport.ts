@@ -341,27 +341,28 @@ async function drawLetterHeader(
 
   // Center Kop text on full page width so it aligns precisely with the letter title below
   const centerX = pageWidth / 2;
-  doc.setFont('helvetica', 'bold');
-  doc.setFontSize(12);
+  doc.setFont('helvetica', 'normal');
+  doc.setFontSize(14);
   doc.text(settings.schoolHeaderLine1, centerX, 23, { align: 'center' });
-  doc.setFontSize(13);
-  doc.text(settings.schoolHeaderLine2, centerX, 28.5, { align: 'center' });
-  doc.setFontSize(15);
-  doc.text(settings.schoolName, centerX, 34.5, { align: 'center' });
+  doc.setFont('helvetica', 'bold');
+  doc.setFontSize(16);
+  doc.text(settings.schoolHeaderLine2, centerX, 29, { align: 'center' });
+  doc.setFontSize(16);
+  doc.text(settings.schoolName, centerX, 35.5, { align: 'center' });
 
   doc.setFont('helvetica', 'normal');
-  doc.setFontSize(9.5);
-  doc.text(settings.schoolAddress, centerX, 39.5, { align: 'center' });
-  doc.text(settings.schoolNssNpsn, centerX, 43.5, { align: 'center' });
-  doc.text(settings.schoolContact, centerX, 47.5, { align: 'center' });
+  doc.setFontSize(10);
+  doc.text(settings.schoolAddress, centerX, 40.5, { align: 'center' });
+  doc.text(settings.schoolNssNpsn, centerX, 44.8, { align: 'center' });
+  doc.text(settings.schoolContact, centerX, 49.1, { align: 'center' });
 
-  // Garis atas tipis, garis bawah tebal
-  doc.setLineWidth(0.3);
-  doc.line(20, 49.8, pageWidth - 20, 49.8);
+  // Garis atas tebal, garis bawah tipis (sesuai gambar kop surat)
   doc.setLineWidth(0.95);
-  doc.line(20, 51.1, pageWidth - 20, 51.1);
+  doc.line(20, 51.5, pageWidth - 20, 51.5);
+  doc.setLineWidth(0.3);
+  doc.line(20, 52.8, pageWidth - 20, 52.8);
 
-  return 58;
+  return 60;
 }
 
 function drawLetterTitle(
@@ -373,13 +374,13 @@ function drawLetterTitle(
 ): number {
   const pageWidth = doc.internal.pageSize.getWidth();
   doc.setFont('helvetica', 'bold');
-  doc.setFontSize(13);
+  doc.setFontSize(14);
   doc.text(title, pageWidth / 2, y, { align: 'center' });
   const textWidth = doc.getTextWidth(title);
   doc.setLineWidth(0.4);
   doc.line(pageWidth / 2 - textWidth / 2, y + 1, pageWidth / 2 + textWidth / 2, y + 1);
 
-  doc.setFontSize(11);
+  doc.setFontSize(12);
   const nomorSegments = parseNomorSuratSegments(nomorSurat || '-');
   const segments = [{ text: `${nomorPrefix} `, bold: false }, ...nomorSegments];
   let totalW = 0;
@@ -407,7 +408,7 @@ function drawKeyValueRows(
 ): number {
   let y = startY;
   doc.setFont('helvetica', 'normal');
-  doc.setFontSize(11);
+  doc.setFontSize(12);
   const maxLabelW = rows.reduce((max, [label]) => Math.max(max, doc.getTextWidth(label)), 0);
   const dynamicColonX = Math.max(colonX, labelX + maxLabelW + 4);
   const dynamicValueX = Math.max(valueX, dynamicColonX + 4);
@@ -431,7 +432,7 @@ function drawPrincipalSignature(
   const pageWidth = doc.internal.pageSize.getWidth();
   const sigX = pageWidth - 78;
   doc.setFont('helvetica', 'normal');
-  doc.setFontSize(11);
+  doc.setFontSize(12);
   doc.text(`${settings.city}, ${formatIndoDate(tanggalSurat)}`, sigX, y);
   doc.text(settings.principalTitle, sigX, y + 5.5);
 
@@ -458,7 +459,7 @@ export async function exportSuratKeteranganGuruPdf(
   const pageWidth = doc.internal.pageSize.getWidth();
   const maxW = pageWidth - 40;
   doc.setFont('helvetica', 'normal');
-  doc.setFontSize(11);
+  doc.setFontSize(12);
   doc.text('Yang bertanda tangan dibawah ini :', 20, y);
   y += 6;
 
@@ -516,7 +517,7 @@ export async function exportSuratTugasGuruPdf(
   const pageWidth = doc.internal.pageSize.getWidth();
   const maxW = pageWidth - 40;
   doc.setFont('helvetica', 'normal');
-  doc.setFontSize(11);
+  doc.setFontSize(12);
 
   if (data.dasarSurat.trim()) {
     doc.text('Dasar', 20, y);
@@ -621,7 +622,7 @@ export async function exportSuratPengantarPdf(
   const pageWidth = doc.internal.pageSize.getWidth();
 
   doc.setFont('helvetica', 'normal');
-  doc.setFontSize(11);
+  doc.setFontSize(12);
   doc.text(`${settings.city}, ${formatIndoDate(data.tanggalSurat)}`, pageWidth - 18, y, {
     align: 'right',
   });
@@ -692,7 +693,7 @@ export async function exportSuratPengantarPdf(
 
   y = ((doc as any).lastAutoTable?.finalY || y + 30) + 14;
   doc.setFont('helvetica', 'normal');
-  doc.setFontSize(11);
+  doc.setFontSize(12);
 
   doc.text('Diterima Tgl __________________', 20, y);
   doc.text('Mengetahui,', pageWidth - 78, y);
@@ -727,7 +728,7 @@ export async function exportSppdPdf(
   const pageWidth = doc.internal.pageSize.getWidth();
 
   doc.setFont('helvetica', 'bold');
-  doc.setFontSize(13);
+  doc.setFontSize(14);
   doc.text('SURAT PERINTAH PERJALANAN DINAS', pageWidth / 2, y, { align: 'center' });
   y += 6;
 
@@ -851,7 +852,7 @@ export async function exportSuratTugasSiswaPdf(
 
   const maxW = doc.internal.pageSize.getWidth() - 40;
   doc.setFont('helvetica', 'normal');
-  doc.setFontSize(11);
+  doc.setFontSize(12);
 
   if (data.dasarSurat.trim()) {
     const dasar = doc.splitTextToSize(`Dasar : ${data.dasarSurat}`, maxW);
@@ -937,7 +938,7 @@ export async function exportSuratKeteranganSiswaPdf(
   y = drawLetterTitle(doc, y, titleMap[data.template], data.nomorSurat);
 
   doc.setFont('helvetica', 'normal');
-  doc.setFontSize(10.5);
+  doc.setFontSize(12);
 
   if (data.template === 'lomba') {
     doc.text('Yang bertanda tangan dibawah ini :', 20, y);
@@ -1024,7 +1025,8 @@ export async function exportSuratKeteranganSiswaPdf(
       ['Asal Sekolah', settings.schoolName],
     ]);
     const body = doc.splitTextToSize(
-      'Bahwa pada tahun Ajaran 2021/2022 Pemerintah meniadakan Ujian Nasional bagi seluruh pelajar baik SD,SMP,SMA dikarenakan Pandemi COVID-19. Karena hal tersebut Pemerintah tidak menerbitkan Surat Keterangan Hasil Ujian Nasional (SKHUN), Pemerintah hanya menerbitkan Ijazah dan Pihak Sekolah hanya menerbitkan Surat Keterangan Lulus (SKL).',
+      data.isiTidakAdaSkhu ||
+        'Bahwa pada tahun Ajaran 2021/2022 Pemerintah meniadakan Ujian Nasional bagi seluruh pelajar baik SD,SMP,SMA dikarenakan Pandemi COVID-19. Karena hal tersebut Pemerintah tidak menerbitkan Surat Keterangan Hasil Ujian Nasional (SKHUN), Pemerintah hanya menerbitkan Ijazah dan Pihak Sekolah hanya menerbitkan Surat Keterangan Lulus (SKL).',
       maxW,
     );
     doc.text(body, 20, y);
@@ -1150,7 +1152,7 @@ export async function exportSuratKuasaPdf(
 
   const maxW = doc.internal.pageSize.getWidth() - 40;
   doc.setFont('helvetica', 'normal');
-  doc.setFontSize(11);
+  doc.setFontSize(12);
   doc.text('Yang bertanda tangan di bawah ini:', 20, y);
   y += 6;
 
@@ -1337,7 +1339,7 @@ export async function exportPipKeteranganPdf(
 
   y = drawLetterTitle(doc, y, 'SURAT KETERANGAN', data.nomorSurat);
   doc.setFont('helvetica', 'normal');
-  doc.setFontSize(10.5);
+  doc.setFontSize(12);
 
   if (data.template === 'aktivasi') {
     doc.text('Yang bertandatangan di bawah ini:', 20, y);
@@ -1595,11 +1597,11 @@ export async function exportPipKuasaPdf(
     doc.text(settings.principalNip, pageWidth - 78, y + 38);
   } else if (data.template === 'orangtua') {
     doc.setFont('helvetica', 'bold');
-    doc.setFontSize(13);
+    doc.setFontSize(14);
     doc.text('SURAT KUASA ORANGTUA/WALI', pageWidth / 2, y, { align: 'center' });
     y += 12;
     doc.setFont('helvetica', 'normal');
-    doc.setFontSize(11);
+    doc.setFontSize(12);
     doc.text('Yang bertandatangan di bawah ini :', 20, y);
     y += 6;
     y = drawKeyValueRows(doc, y, [
@@ -1629,11 +1631,11 @@ export async function exportPipKuasaPdf(
     doc.text(data.pemberiNama || '........................', sigX, y + 26);
   } else if (data.template === 'kolektif') {
     doc.setFont('helvetica', 'bold');
-    doc.setFontSize(13);
+    doc.setFontSize(14);
     doc.text('SURAT KUASA', pageWidth / 2, y, { align: 'center' });
     y += 10;
     doc.setFont('helvetica', 'normal');
-    doc.setFontSize(10.5);
+    doc.setFontSize(12);
     doc.text('Yang bertanda tangan dibawah ini:', 20, y);
     y += 4;
     autoTable(doc, {
@@ -1681,11 +1683,11 @@ export async function exportPipKuasaPdf(
     doc.text(data.penerimaNama || '........................', sigX, y + 26);
   } else {
     doc.setFont('helvetica', 'bold');
-    doc.setFontSize(13);
+    doc.setFontSize(14);
     doc.text('SURAT KUASA', pageWidth / 2, y, { align: 'center' });
     y += 10;
     doc.setFont('helvetica', 'normal');
-    doc.setFontSize(10.5);
+    doc.setFontSize(12);
     doc.text('Yang bertanda tangan dibawah ini :', 20, y);
     y += 5.5;
     y = drawKeyValueRows(doc, y, [

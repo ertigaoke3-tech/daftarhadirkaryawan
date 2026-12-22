@@ -316,6 +316,7 @@ export interface SuratKeteranganSiswaData extends LetterBase {
   ttlIjazah: string;
   ttlBenar: string;
   keperluanLomba: string;
+  isiTidakAdaSkhu?: string;
   tandaTanganAn: boolean;
   tandaTanganWakaJabatan: string;
   tandaTanganWakaNama: string;
