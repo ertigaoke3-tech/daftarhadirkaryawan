@@ -216,4 +216,42 @@ export const INITIAL_STATE: AppState = {
       { id: 'ev-60', nama: 'Niko Marus Dewana Tunggal', nik: '3506171709940004', nip: '2026029 01', jabatan: 'PTT' },
     ],
   },
+  piketTu: {
+    title: 'JADWAL PIKET STAFF TU',
+    subtitle: 'SMP NEGERI 4 PARE',
+    dateRangeLabel: 'Tanggal 25 - 27 Maret 2026',
+    tanggalTtd: 'Pare, 17 Maret 2026',
+    groups: [
+      {
+        id: 'pt-g1',
+        hariTanggal: 'Rabu/ 25 Maret 2026',
+        members: [
+          { id: 'pt-1', nama: 'Fitri Rahmania F., S.I.Pust' },
+          { id: 'pt-2', nama: 'Yoyok Supriyanto' },
+          { id: 'pt-3', nama: 'Kevin Novanda' },
+          { id: 'pt-4', nama: 'W o n o' },
+        ],
+      },
+      {
+        id: 'pt-g2',
+        hariTanggal: 'Kamis/ 26 Maret 2026',
+        members: [
+          { id: 'pt-5', nama: 'Ucik Cahyaningtiyas' },
+          { id: 'pt-6', nama: 'Yoyok Supriyanto' },
+          { id: 'pt-7', nama: 'Yafi Reyhan' },
+          { id: 'pt-8', nama: 'Nanang Joko Nugroho' },
+        ],
+      },
+      {
+        id: 'pt-g3',
+        hariTanggal: "Jum'at/ 27 Maret 2026",
+        members: [
+          { id: 'pt-9', nama: 'Sri Mulyaningsih' },
+          { id: 'pt-10', nama: 'Yoyok Supriyanto' },
+          { id: 'pt-11', nama: 'Latifatul Kusnia Dewi' },
+          { id: 'pt-12', nama: 'Ali Mustofa' },
+        ],
+      },
+    ],
+  },
 };

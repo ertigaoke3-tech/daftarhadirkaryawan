@@ -8,12 +8,14 @@ import {
   CategoryGroup,
   EventAttendanceConfig,
   PeriodKey,
+  PiketTuConfig,
   PipKeteranganData,
   PipKuasaData,
   SppdData,
   StudentRecord,
   SuratKeteranganGuruData,
   SuratKeteranganSiswaData,
+  SuratRekomendasiSiswaData,
   SuratKuasaData,
   SuratPengantarData,
   SuratTugasGuruData,
@@ -1929,6 +1931,143 @@ export function exportStudentDatabaseToPdf(
   return finalizePdf(
     doc,
     `Data_Siswa_Lengkap_${settings.schoolName.replace(/\s+/g, '_')}.pdf`,
+    skipDownload,
+  );
+}
+
+export async function exportPiketTuToPdf(
+  config: PiketTuConfig,
+  settings: AppSettings,
+  skipDownload = false,
+): Promise<PdfOutputResult> {
+  const doc = createConfiguredPdf();
+  let y = await drawLetterHeader(doc, settings);
+  const pageWidth = doc.internal.pageSize.getWidth();
+
+  doc.setFont('helvetica', 'bold');
+  doc.setFontSize(13);
+  doc.text(config.title || 'JADWAL PIKET STAFF TU', pageWidth / 2, y, { align: 'center' });
+  y += 5.5;
+  doc.setFontSize(12);
+  doc.text(config.subtitle || settings.schoolName, pageWidth / 2, y, { align: 'center' });
+  y += 5.5;
+  doc.setFont('helvetica', 'normal');
+  doc.setFontSize(11);
+  doc.text(config.dateRangeLabel || '', pageWidth / 2, y, { align: 'center' });
+  y += 6;
+
+  for (const group of config.groups) {
+    const body = group.members.map((m, idx) => [
+      String(idx + 1),
+      m.nama || '-',
+      group.hariTanggal || '-',
+      {
+        content: String(idx + 1),
+        styles: { halign: ((idx + 1) % 2 === 0 ? 'center' : 'left') as 'center' | 'left' },
+      },
+    ]);
+
+    autoTable(doc, {
+      startY: y,
+      head: [['NO', 'NAMA', 'HARI/TANGGAL', 'TTD']],
+      body,
+      theme: 'grid',
+      margin: { left: 20, right: 20 },
+      styles: {
+        font: 'helvetica',
+        fontSize: 10,
+        cellPadding: 2.2,
+        lineColor: [30, 41, 59],
+        lineWidth: 0.25,
+        textColor: [15, 23, 42],
+      },
+      headStyles: {
+        fillColor: [241, 245, 249],
+        textColor: [15, 23, 42],
+        fontStyle: 'bold',
+        halign: 'center',
+      },
+      columnStyles: {
+        0: { cellWidth: 12, halign: 'center' },
+        2: { cellWidth: 52, halign: 'center' },
+        3: { cellWidth: 38 },
+      },
+    });
+    y = ((doc as any).lastAutoTable?.finalY || y + 25) + 6;
+  }
+
+  const pageHeight = doc.internal.pageSize.getHeight();
+  if (y + 34 > pageHeight - 15) {
+    addConfiguredPage(doc);
+    y = 24;
+  }
+  const sigX = pageWidth - 78;
+  doc.setFont('helvetica', 'normal');
+  doc.setFontSize(11);
+  doc.text(config.tanggalTtd || `${settings.city}, ..................`, sigX, y);
+  doc.text(settings.principalTitle, sigX, y + 5.5);
+  doc.setFont('helvetica', 'bold');
+  doc.text(settings.principalName, sigX, y + 24);
+  doc.setFont('helvetica', 'normal');
+  doc.text(settings.principalNip, sigX, y + 29.5);
+
+  return finalizePdf(doc, 'Jadwal_Piket_Staff_TU.pdf', skipDownload);
+}
+
+export async function exportSuratRekomendasiSiswaPdf(
+  data: SuratRekomendasiSiswaData,
+  settings: AppSettings,
+  skipDownload = false,
+): Promise<PdfOutputResult> {
+  const doc = createConfiguredPdf();
+  let y = await drawLetterHeader(doc, settings);
+  const pageWidth = doc.internal.pageSize.getWidth();
+  const maxW = pageWidth - 40;
+
+  y = drawLetterTitle(doc, y, 'SURAT REKOMENDASI', data.nomorSurat);
+  doc.setFont('helvetica', 'normal');
+  doc.setFontSize(12);
+
+  doc.text('Yang bertanda tangan di bawah ini :', 20, y);
+  y += 6;
+  y = drawKeyValueRows(doc, y, [
+    ['Nama', data.pejabatNama],
+    ['N I P', data.pejabatNip],
+    ['Pangkat Gol. Ruang', data.pejabatPangkat],
+    ['Jabatan', data.pejabatJabatan],
+    ['Unit Kerja', data.unitKerja || settings.schoolName],
+    ['Alamat Sekolah', data.alamatSekolah],
+    ['Akreditasi Tapel 2025/2026', data.akreditasi],
+    ['Jumlah Rombel Kelas 9 Th. 2025/2026', data.jumlahRombel],
+  ]);
+
+  doc.text('Menerangkan dengan sesungguhnya kepada :', 20, y);
+  y += 6;
+  y = drawKeyValueRows(doc, y, [
+    ['Nama', data.nama.toUpperCase()],
+    ['Tempat/Tanggal lahir', data.tempatTanggalLahir],
+    ['Nomor Induk Sekolah Nasional', data.nisn],
+    ['Kelas', data.kelas],
+    ['Nama Orangtua', data.namaOrangTua.toUpperCase()],
+    ['Alamat', data.alamat],
+  ]);
+
+  const bodyLines = doc.splitTextToSize(data.isiRekomendasi || '-', maxW);
+  doc.text(bodyLines, 20, y);
+  y += bodyLines.length * 5.8 + 4;
+
+  const closeLines = doc.splitTextToSize(
+    'Demikian Surat Keterangan ini dibuat untuk dipergunakan dengan semestinya.',
+    maxW,
+  );
+  doc.text(closeLines, 20, y);
+  y += closeLines.length * 5.8 + 10;
+
+  drawPrincipalSignature(doc, y, settings, data.tanggalSurat);
+
+  return finalizePdf(
+    doc,
+    `Surat_Rekomendasi_${(data.nama || 'Siswa').replace(/\s+/g, '_')}.pdf`,
     skipDownload,
   );
 }

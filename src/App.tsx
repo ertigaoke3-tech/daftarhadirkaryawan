@@ -44,6 +44,7 @@ import { DataSiswaLengkapModule } from './components/DataSiswaLengkapModule';
 import { DataSiswaPertahunModule } from './components/DataSiswaPertahunModule';
 import { EventAttendanceModule } from './components/EventAttendanceModule';
 import { FileGuruModule } from './components/FileGuruModule';
+import { PiketTuModule } from './components/PiketTuModule';
 import { LettersModule } from './components/LettersModule';
 import { EmployeeModal } from './components/EmployeeModal';
 import { SettingsModal } from './components/SettingsModal';
@@ -75,6 +76,7 @@ const GURU_MENU_ITEMS: Array<{
   { key: 'surat-tugas-guru', label: 'Surat Tugas Guru & Karyawan', icon: Briefcase },
   { key: 'surat-kuasa', label: 'Surat Kuasa Guru & Karyawan', icon: FileSignature },
   { key: 'file-guru', label: 'FILE Guru & Karyawan', icon: FolderOpen },
+  { key: 'jadwal-piket-tu', label: 'Jadwal Piket TU', icon: CalendarCheck },
 ];
 
 const SISWA_MENU_ITEMS: Array<{
@@ -86,6 +88,7 @@ const SISWA_MENU_ITEMS: Array<{
   { key: 'data-siswa-pertahun', label: 'DATA SISWA PERTAHUN', icon: CalendarCheck },
   { key: 'surat-tugas-siswa', label: 'Surat Tugas Siswa', icon: Users },
   { key: 'surat-keterangan-siswa', label: 'Surat Keterangan Siswa', icon: GraduationCap },
+  { key: 'surat-rekomendasi-siswa', label: 'Surat Rekomendasi Sekolah', icon: FileBadge },
   { key: 'surat-keterangan-pip', label: 'Surat Keterangan PIP', icon: FileBadge },
   { key: 'surat-kuasa-pip', label: 'Surat Kuasa PIP', icon: FileSignature },
 ];
@@ -237,6 +240,7 @@ export function App() {
                   sharedDb || json.data.studentDatabase || INITIAL_STATE.studentDatabase,
                 yearlyStudents:
                   sharedYearly || json.data.yearlyStudents || INITIAL_STATE.yearlyStudents,
+                piketTu: json.data.piketTu || INITIAL_STATE.piketTu,
                 settings: { ...INITIAL_STATE.settings, ...(json.data.settings || {}) },
               });
             }
@@ -652,7 +656,7 @@ export function App() {
   const visibleGuruMenuItems =
     userRole === 'client'
       ? GURU_MENU_ITEMS.filter((i) =>
-          ['daftar-hadir', 'daftar-hari-guru', 'file-guru'].includes(i.key),
+          ['daftar-hadir', 'daftar-hari-guru', 'file-guru', 'jadwal-piket-tu'].includes(i.key),
         )
       : GURU_MENU_ITEMS;
   const visibleSiswaMenuItems =
@@ -1077,6 +1081,15 @@ export function App() {
           />
         )}
 
+        {activeMenu === 'jadwal-piket-tu' && (
+          <PiketTuModule
+            config={state.piketTu || INITIAL_STATE.piketTu!}
+            settings={state.settings}
+            editMode={editMode}
+            onChange={(next) => setState((prev) => ({ ...prev, piketTu: next }))}
+          />
+        )}
+
         {activeMenu === 'data-siswa-lengkap' && (
           <DataSiswaLengkapModule
             database={state.studentDatabase}
@@ -1139,6 +1152,7 @@ export function App() {
           activeMenu !== 'daftar-hadir' &&
           activeMenu !== 'daftar-hari-guru' &&
           activeMenu !== 'file-guru' &&
+          activeMenu !== 'jadwal-piket-tu' &&
           activeMenu !== 'data-siswa-lengkap' &&
           activeMenu !== 'data-siswa-pertahun' &&
           activeMenu !== 'arsip' && (

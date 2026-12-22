@@ -155,6 +155,25 @@ export interface ArchiveFolder {
   files: ArchiveFileItem[];
 }
 
+export interface PiketTuMember {
+  id: string;
+  nama: string;
+}
+
+export interface PiketTuGroup {
+  id: string;
+  hariTanggal: string;
+  members: PiketTuMember[];
+}
+
+export interface PiketTuConfig {
+  title: string;
+  subtitle: string;
+  dateRangeLabel: string;
+  tanggalTtd: string;
+  groups: PiketTuGroup[];
+}
+
 export interface LetterSampleRecord {
   id: string;
   menu: MenuKey;
@@ -180,6 +199,7 @@ export interface AppState {
   yearlyStudents?: StudentYearGroup[];
   archiveFolders?: ArchiveFolder[];
   letterSamples?: Partial<Record<MenuKey, LetterSampleRecord>>;
+  piketTu?: PiketTuConfig;
 }
 
 export type PeriodKey = '1-11' | '12-22' | '23-end';
@@ -194,10 +214,12 @@ export type MenuKey =
   | 'surat-tugas-guru'
   | 'surat-kuasa'
   | 'file-guru'
+  | 'jadwal-piket-tu'
   | 'data-siswa-lengkap'
   | 'data-siswa-pertahun'
   | 'surat-tugas-siswa'
   | 'surat-keterangan-siswa'
+  | 'surat-rekomendasi-siswa'
   | 'surat-keterangan-pip'
   | 'surat-kuasa-pip'
   | 'arsip';
@@ -333,6 +355,24 @@ export interface SuratKeteranganSiswaData extends LetterBase {
   tandaTanganWakaJabatan: string;
   tandaTanganWakaNama: string;
   tandaTanganWakaNip: string;
+}
+
+export interface SuratRekomendasiSiswaData extends LetterBase {
+  pejabatNama: string;
+  pejabatNip: string;
+  pejabatPangkat: string;
+  pejabatJabatan: string;
+  unitKerja: string;
+  alamatSekolah: string;
+  akreditasi: string;
+  jumlahRombel: string;
+  nama: string;
+  tempatTanggalLahir: string;
+  nisn: string;
+  kelas: string;
+  namaOrangTua: string;
+  alamat: string;
+  isiRekomendasi: string;
 }
 
 export interface PipAktivasiRow {

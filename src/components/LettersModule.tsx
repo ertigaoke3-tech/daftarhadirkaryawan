@@ -26,6 +26,7 @@ import {
   StudentRecord,
   SuratKeteranganGuruData,
   SuratKeteranganSiswaData,
+  SuratRekomendasiSiswaData,
   SuratKuasaData,
   SuratPengantarData,
   SuratTugasGuruData,
@@ -38,6 +39,7 @@ import {
   exportSppdPdf,
   exportSuratKeteranganGuruPdf,
   exportSuratKeteranganSiswaPdf,
+  exportSuratRekomendasiSiswaPdf,
   exportSuratKuasaPdf,
   exportSuratPengantarPdf,
   exportSuratTugasGuruPdf,
@@ -62,6 +64,7 @@ export type LetterMenuKey = Exclude<
   | 'daftar-hadir'
   | 'daftar-hari-guru'
   | 'file-guru'
+  | 'jadwal-piket-tu'
   | 'data-siswa-lengkap'
   | 'data-siswa-pertahun'
   | 'arsip'
@@ -106,6 +109,7 @@ const MENU_TITLES: Record<LetterMenuKey, string> = {
   'surat-kuasa': 'Surat Kuasa Guru & Karyawan',
   'surat-tugas-siswa': 'Surat Tugas Siswa',
   'surat-keterangan-siswa': 'Surat Keterangan Siswa',
+  'surat-rekomendasi-siswa': 'Surat Rekomendasi Sekolah',
   'surat-keterangan-pip': 'Surat Keterangan PIP',
   'surat-kuasa-pip': 'Surat Kuasa PIP',
 };
@@ -264,6 +268,27 @@ export const LettersModule: React.FC<LettersModuleProps> = ({
     tandaTanganWakaNip: 'NIP. 19701124 199703 2 004',
   });
 
+  const [rekomendasiSiswa, setRekomendasiSiswa] = useState<SuratRekomendasiSiswaData>({
+    nomorSurat: '425 / 515 / 418.20.2.76.04 / 2026',
+    tanggalSurat: todayIso(),
+    pejabatNama: settings.principalName,
+    pejabatNip: settings.principalNip.replace(/^NIP\.?\s*/i, ''),
+    pejabatPangkat: settings.principalRank || 'Pembina, IV/a',
+    pejabatJabatan: 'Kepala Sekolah',
+    unitKerja: settings.schoolName,
+    alamatSekolah: 'Jl. Merbabu, Plongko, Pare, Kecamatan Pare, Kabupaten Kediri, Jawa Timur - 64211',
+    akreditasi: 'A',
+    jumlahRombel: '10 (Sepuluh) Rombel',
+    nama: 'NUR’AINI',
+    tempatTanggalLahir: 'Kediri, 7 Mei 2008',
+    nisn: '0083047020',
+    kelas: '9 F',
+    namaOrangTua: 'TANJUDIN NURHASAN',
+    alamat: 'Jl. Eforbia A8 Rt.11 Rw. 17 Dsn. Tegalsari Ds. Tulungrejo',
+    isiRekomendasi:
+      'Berdasarkan Surat edaran Tentang PPDB SMA Dharma Wanita 1 Pare Boarding School bahwa siswa di atas benar-benar siswa SMP Negeri 4 Pare yang masih aktif. Kami merekomendasikan siswa kami yang bernama NUR’AINI untuk Melanjutkan studi akademik tahun 2024/2025 di SMA Dharma Wanita 1 Pare Boarding School.',
+  });
+
   const dbStudents = studentDatabase?.students || [];
   const [studentSearch, setStudentSearch] = useState('');
   const filteredDbStudents = useMemo(() => {
@@ -333,6 +358,15 @@ export const LettersModule: React.FC<LettersModuleProps> = ({
       sekolahAsal: s.sekolahAsal || prev.sekolahAsal,
       noKip: s.noKip || prev.noKip,
       tahunLulus: s.tahunLulus || prev.tahunLulus,
+    }));
+    setRekomendasiSiswa((prev) => ({
+      ...prev,
+      nama: upperNama || prev.nama,
+      tempatTanggalLahir: fullTtl || prev.tempatTanggalLahir,
+      nisn: s.nisn || prev.nisn,
+      kelas: s.kelas || prev.kelas,
+      namaOrangTua: cleanOrtu || prev.namaOrangTua,
+      alamat: s.alamat || prev.alamat,
     }));
     setPipKet((prev) => ({
       ...prev,
@@ -556,6 +590,16 @@ export const LettersModule: React.FC<LettersModuleProps> = ({
             ? ext.isiKeterangan
             : prev.isiTidakAdaSkhu,
       }));
+    } else if (targetMenu === 'surat-rekomendasi-siswa') {
+      setRekomendasiSiswa((prev) => ({
+        ...prev,
+        nomorSurat: ext.nomorSurat || prev.nomorSurat,
+        nama: (ext.nama || prev.nama).toUpperCase(),
+        nisn: ext.nisn || prev.nisn,
+        tempatTanggalLahir: ext.ttl || prev.tempatTanggalLahir,
+        alamat: ext.alamat || prev.alamat,
+        kelas: ext.kelas || prev.kelas,
+      }));
     } else if (targetMenu === 'surat-keterangan-pip') {
       setPipKet((prev) => ({
         ...prev,
@@ -637,6 +681,8 @@ export const LettersModule: React.FC<LettersModuleProps> = ({
     if (menu === 'sppd') return exportSppdPdf(sppd, settings, skipDownload);
     if (menu === 'surat-tugas-siswa') return exportSuratTugasSiswaPdf(stSiswa, settings, skipDownload);
     if (menu === 'surat-keterangan-siswa') return exportSuratKeteranganSiswaPdf(skSiswa, settings, skipDownload);
+    if (menu === 'surat-rekomendasi-siswa')
+      return exportSuratRekomendasiSiswaPdf(rekomendasiSiswa, settings, skipDownload);
     if (menu === 'surat-keterangan-pip') return exportPipKeteranganPdf(pipKet, settings, skipDownload);
     if (menu === 'surat-kuasa-pip') return exportPipKuasaPdf(pipKuasa, settings, skipDownload);
     if (menu === 'surat-kuasa') return exportSuratKuasaPdf(kuasa, settings, skipDownload);
@@ -653,7 +699,7 @@ export const LettersModule: React.FC<LettersModuleProps> = ({
       };
     });
     return () => setArchiveSnapshotGenerator(null);
-  }, [menu, settings, skGuru, stGuru, pengantar, sppd, stSiswa, skSiswa, pipKet, pipKuasa, kuasa]);
+  }, [menu, settings, skGuru, stGuru, pengantar, sppd, stSiswa, skSiswa, rekomendasiSiswa, pipKet, pipKuasa, kuasa]);
 
   const handleDownloadPdf = async () => {
     setExporting(true);
@@ -1374,6 +1420,7 @@ export const LettersModule: React.FC<LettersModuleProps> = ({
 
             {(menu === 'surat-tugas-siswa' ||
               menu === 'surat-keterangan-siswa' ||
+              menu === 'surat-rekomendasi-siswa' ||
               menu === 'surat-keterangan-pip' ||
               menu === 'surat-kuasa-pip') && (
               <div className="p-3.5 bg-emerald-50 border border-emerald-200 rounded-xl space-y-2">
@@ -1511,6 +1558,88 @@ export const LettersModule: React.FC<LettersModuleProps> = ({
                   </p>
                 )}
               </div>
+            )}
+
+            {menu === 'surat-rekomendasi-siswa' && (
+              <>
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  <InputField
+                    label="Nomor Surat"
+                    value={rekomendasiSiswa.nomorSurat}
+                    onChange={(v) => setRekomendasiSiswa({ ...rekomendasiSiswa, nomorSurat: v })}
+                    supportSelectionBold
+                  />
+                  <InputField
+                    label="Tanggal Surat"
+                    type="date"
+                    value={rekomendasiSiswa.tanggalSurat}
+                    onChange={(v) => setRekomendasiSiswa({ ...rekomendasiSiswa, tanggalSurat: v })}
+                  />
+                </div>
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  <InputField
+                    label="Akreditasi Tapel"
+                    value={rekomendasiSiswa.akreditasi}
+                    onChange={(v) => setRekomendasiSiswa({ ...rekomendasiSiswa, akreditasi: v })}
+                  />
+                  <InputField
+                    label="Jumlah Rombel Kelas 9"
+                    value={rekomendasiSiswa.jumlahRombel}
+                    onChange={(v) => setRekomendasiSiswa({ ...rekomendasiSiswa, jumlahRombel: v })}
+                  />
+                </div>
+                <InputField
+                  label="Alamat Sekolah"
+                  value={rekomendasiSiswa.alamatSekolah}
+                  onChange={(v) => setRekomendasiSiswa({ ...rekomendasiSiswa, alamatSekolah: v })}
+                />
+                <InputField
+                  label="Nama Lengkap Siswa"
+                  value={rekomendasiSiswa.nama}
+                  onChange={(v) =>
+                    setRekomendasiSiswa({ ...rekomendasiSiswa, nama: v.toUpperCase() })
+                  }
+                />
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  <InputField
+                    label="Tempat/Tanggal Lahir"
+                    value={rekomendasiSiswa.tempatTanggalLahir}
+                    onChange={(v) =>
+                      setRekomendasiSiswa({ ...rekomendasiSiswa, tempatTanggalLahir: v })
+                    }
+                  />
+                  <InputField
+                    label="NISN"
+                    value={rekomendasiSiswa.nisn}
+                    onChange={(v) => setRekomendasiSiswa({ ...rekomendasiSiswa, nisn: v })}
+                  />
+                </div>
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  <InputField
+                    label="Kelas"
+                    value={rekomendasiSiswa.kelas}
+                    onChange={(v) => setRekomendasiSiswa({ ...rekomendasiSiswa, kelas: v })}
+                  />
+                  <InputField
+                    label="Nama Orang Tua"
+                    value={rekomendasiSiswa.namaOrangTua}
+                    onChange={(v) =>
+                      setRekomendasiSiswa({ ...rekomendasiSiswa, namaOrangTua: v.toUpperCase() })
+                    }
+                  />
+                </div>
+                <InputField
+                  label="Alamat Siswa"
+                  value={rekomendasiSiswa.alamat}
+                  onChange={(v) => setRekomendasiSiswa({ ...rekomendasiSiswa, alamat: v })}
+                />
+                <TextAreaField
+                  label="Isi Surat Rekomendasi"
+                  rows={4}
+                  value={rekomendasiSiswa.isiRekomendasi}
+                  onChange={(v) => setRekomendasiSiswa({ ...rekomendasiSiswa, isiRekomendasi: v })}
+                />
+              </>
             )}
 
             {menu === 'surat-keterangan-siswa' && (
@@ -2218,6 +2347,46 @@ export const LettersModule: React.FC<LettersModuleProps> = ({
                   menjaga nama baik sekolah.
                 </p>
                 <PreviewSignature settings={settings} tanggal={stSiswa.tanggalSurat} />
+              </>
+            )}
+
+            {menu === 'surat-rekomendasi-siswa' && (
+              <>
+                <div className="text-center mb-5">
+                  <h3 className="font-bold text-[14pt] underline uppercase">SURAT REKOMENDASI</h3>
+                  <p className="text-[12pt]">
+                    Nomor : <FormattedNomorSurat text={rekomendasiSiswa.nomorSurat} />
+                  </p>
+                </div>
+                <p className="mb-2">Yang bertanda tangan di bawah ini :</p>
+                <PreviewRows
+                  rows={[
+                    ['Nama', rekomendasiSiswa.pejabatNama],
+                    ['N I P', rekomendasiSiswa.pejabatNip],
+                    ['Pangkat Gol. Ruang', rekomendasiSiswa.pejabatPangkat],
+                    ['Jabatan', rekomendasiSiswa.pejabatJabatan],
+                    ['Unit Kerja', rekomendasiSiswa.unitKerja],
+                    ['Alamat Sekolah', rekomendasiSiswa.alamatSekolah],
+                    ['Akreditasi Tapel 2025/2026', rekomendasiSiswa.akreditasi],
+                    ['Jumlah Rombel Kelas 9 Th. 2025/2026', rekomendasiSiswa.jumlahRombel],
+                  ]}
+                />
+                <p className="mt-3 mb-2">Menerangkan dengan sesungguhnya kepada :</p>
+                <PreviewRows
+                  rows={[
+                    ['Nama', rekomendasiSiswa.nama],
+                    ['Tempat/Tanggal lahir', rekomendasiSiswa.tempatTanggalLahir],
+                    ['Nomor Induk Sekolah Nasional', rekomendasiSiswa.nisn],
+                    ['Kelas', rekomendasiSiswa.kelas],
+                    ['Nama Orangtua', rekomendasiSiswa.namaOrangTua],
+                    ['Alamat', rekomendasiSiswa.alamat],
+                  ]}
+                />
+                <p className="mt-3 text-justify">{rekomendasiSiswa.isiRekomendasi}</p>
+                <p className="mt-3">
+                  Demikian Surat Keterangan ini dibuat untuk dipergunakan dengan semestinya.
+                </p>
+                <PreviewSignature settings={settings} tanggal={rekomendasiSiswa.tanggalSurat} />
               </>
             )}
 
