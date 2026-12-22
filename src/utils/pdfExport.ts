@@ -336,31 +336,32 @@ async function drawLetterHeader(
   const pageWidth = doc.internal.pageSize.getWidth();
   const logo = await getLogoDataUrl('kediri');
   if (logo) {
-    doc.addImage(logo, 'PNG', 18, 11, 22, 24);
+    doc.addImage(logo, 'PNG', 20, 19, 22, 24);
   }
 
   // Center Kop text on full page width so it aligns precisely with the letter title below
   const centerX = pageWidth / 2;
   doc.setFont('helvetica', 'bold');
   doc.setFontSize(12);
-  doc.text(settings.schoolHeaderLine1, centerX, 15.5, { align: 'center' });
+  doc.text(settings.schoolHeaderLine1, centerX, 23, { align: 'center' });
   doc.setFontSize(13);
-  doc.text(settings.schoolHeaderLine2, centerX, 21, { align: 'center' });
+  doc.text(settings.schoolHeaderLine2, centerX, 28.5, { align: 'center' });
   doc.setFontSize(15);
-  doc.text(settings.schoolName, centerX, 27, { align: 'center' });
+  doc.text(settings.schoolName, centerX, 34.5, { align: 'center' });
 
   doc.setFont('helvetica', 'normal');
   doc.setFontSize(9.5);
-  doc.text(settings.schoolAddress, centerX, 32, { align: 'center' });
-  doc.text(settings.schoolNssNpsn, centerX, 36, { align: 'center' });
-  doc.text(settings.schoolContact, centerX, 40, { align: 'center' });
+  doc.text(settings.schoolAddress, centerX, 39.5, { align: 'center' });
+  doc.text(settings.schoolNssNpsn, centerX, 43.5, { align: 'center' });
+  doc.text(settings.schoolContact, centerX, 47.5, { align: 'center' });
 
-  doc.setLineWidth(0.9);
-  doc.line(18, 42.5, pageWidth - 18, 42.5);
+  // Garis atas tipis, garis bawah tebal
   doc.setLineWidth(0.3);
-  doc.line(18, 43.7, pageWidth - 18, 43.7);
+  doc.line(20, 49.8, pageWidth - 20, 49.8);
+  doc.setLineWidth(0.95);
+  doc.line(20, 51.1, pageWidth - 20, 51.1);
 
-  return 51;
+  return 58;
 }
 
 function drawLetterTitle(

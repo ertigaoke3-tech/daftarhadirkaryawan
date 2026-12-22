@@ -284,20 +284,24 @@ export const EventAttendanceModule: React.FC<EventAttendanceModuleProps> = ({
           style={{ fontFamily: "'Times New Roman', Times, serif" }}
         >
           {/* Kop Surat */}
-          <div className="relative flex items-center justify-center pb-3 border-b-4 border-double border-slate-900 mb-4 min-h-[92px]">
-            <img
-              src="/logo-kediri.png"
-              alt="Logo Kabupaten Kediri"
-              className="w-20 h-22 object-contain sm:absolute sm:left-0"
-            />
-            <div className="text-center leading-snug">
-              <p className="font-bold text-sm uppercase">{settings.schoolHeaderLine1}</p>
-              <p className="font-bold text-base uppercase">{settings.schoolHeaderLine2}</p>
-              <p className="font-bold text-lg uppercase">{settings.schoolName}</p>
-              <p className="text-xs">{settings.schoolAddress}</p>
-              <p className="text-xs">{settings.schoolNssNpsn}</p>
-              <p className="text-xs">{settings.schoolContact}</p>
+          <div className="mb-4">
+            <div className="relative flex items-center justify-center pb-2.5 min-h-[92px]">
+              <img
+                src="/logo-kediri.png"
+                alt="Logo Kabupaten Kediri"
+                className="w-20 h-22 object-contain sm:absolute sm:left-0"
+              />
+              <div className="text-center leading-snug">
+                <p className="font-bold text-sm uppercase">{settings.schoolHeaderLine1}</p>
+                <p className="font-bold text-base uppercase">{settings.schoolHeaderLine2}</p>
+                <p className="font-bold text-lg uppercase">{settings.schoolName}</p>
+                <p className="text-xs">{settings.schoolAddress}</p>
+                <p className="text-xs">{settings.schoolNssNpsn}</p>
+                <p className="text-xs">{settings.schoolContact}</p>
+              </div>
             </div>
+            <div className="border-t border-slate-900" />
+            <div className="border-t-[3px] border-slate-900 mt-[2px]" />
           </div>
 
           <h3 className="text-center font-bold text-base uppercase tracking-wide mb-3">

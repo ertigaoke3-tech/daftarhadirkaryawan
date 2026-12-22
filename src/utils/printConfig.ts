@@ -4,6 +4,7 @@ export type OrientationOption = 'portrait' | 'landscape';
 export interface PrintPageConfig {
   paperSize: PaperSizeOption;
   orientation: OrientationOption;
+  marginCss?: string;
 }
 
 let activePrintConfig: PrintPageConfig = {
@@ -40,7 +41,8 @@ export function applyPrintPageStyle(config: PrintPageConfig): void {
         : '215mm 330mm'
       : `A4 ${config.orientation}`;
 
-  const marginCss = config.orientation === 'landscape' ? '8mm 10mm' : '12mm 16mm';
+  const marginCss =
+    config.marginCss || (config.orientation === 'landscape' ? '8mm 10mm' : '12mm 16mm');
   styleEl.textContent = `@media print { @page { size: ${sizeCss}; margin: ${marginCss}; } }`;
 }
 

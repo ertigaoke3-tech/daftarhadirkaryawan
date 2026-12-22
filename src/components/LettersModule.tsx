@@ -458,6 +458,7 @@ export const LettersModule: React.FC<LettersModuleProps> = ({
   const [printConfig, setPrintConfig] = useState<PrintPageConfig>({
     paperSize: 'a4',
     orientation: 'portrait',
+    marginCss: '20mm',
   });
 
   const generatePdf = async (skipDownload: boolean) => {
@@ -542,7 +543,10 @@ export const LettersModule: React.FC<LettersModuleProps> = ({
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
-          <PrintOptionsSelector value={printConfig} onChange={setPrintConfig} />
+          <PrintOptionsSelector
+            value={printConfig}
+            onChange={(next) => setPrintConfig({ ...next, marginCss: '20mm' })}
+          />
           <button
             type="button"
             disabled={exporting}
@@ -554,7 +558,7 @@ export const LettersModule: React.FC<LettersModuleProps> = ({
           </button>
           <button
             type="button"
-            onClick={() => triggerBrowserPrint(printConfig)}
+            onClick={() => triggerBrowserPrint({ ...printConfig, marginCss: '20mm' })}
             className="px-4 py-2.5 bg-slate-800 hover:bg-slate-900 text-white text-sm font-semibold rounded-xl flex items-center gap-2 cursor-pointer"
           >
             <Printer className="w-4 h-4" />
@@ -1589,20 +1593,24 @@ export const LettersModule: React.FC<LettersModuleProps> = ({
           } bg-white rounded-2xl border border-slate-200 p-6 sm:p-10 shadow-xs text-slate-900 print-clean-sheet`}
         >
           <div style={{ fontFamily: 'Arial, Helvetica, sans-serif' }} className="text-[13.5px] leading-relaxed">
-            <div className="relative flex items-center justify-center pb-3 border-b-4 border-double border-slate-900 mb-5 min-h-[96px]">
-              <img
-                src="/logo-kediri.png"
-                alt="Logo Kabupaten Kediri"
-                className="w-20 h-22 object-contain sm:absolute sm:left-0"
-              />
-              <div className="text-center leading-snug">
-                <p className="font-bold text-sm uppercase">{settings.schoolHeaderLine1}</p>
-                <p className="font-bold text-base uppercase">{settings.schoolHeaderLine2}</p>
-                <p className="font-bold text-lg uppercase">{settings.schoolName}</p>
-                <p className="text-xs">{settings.schoolAddress}</p>
-                <p className="text-xs">{settings.schoolNssNpsn}</p>
-                <p className="text-xs">{settings.schoolContact}</p>
+            <div className="mb-5">
+              <div className="relative flex items-center justify-center pb-2.5 min-h-[96px]">
+                <img
+                  src="/logo-kediri.png"
+                  alt="Logo Kabupaten Kediri"
+                  className="w-20 h-22 object-contain sm:absolute sm:left-0"
+                />
+                <div className="text-center leading-snug">
+                  <p className="font-bold text-sm uppercase">{settings.schoolHeaderLine1}</p>
+                  <p className="font-bold text-base uppercase">{settings.schoolHeaderLine2}</p>
+                  <p className="font-bold text-lg uppercase">{settings.schoolName}</p>
+                  <p className="text-xs">{settings.schoolAddress}</p>
+                  <p className="text-xs">{settings.schoolNssNpsn}</p>
+                  <p className="text-xs">{settings.schoolContact}</p>
+                </div>
               </div>
+              <div className="border-t border-slate-900" />
+              <div className="border-t-[3px] border-slate-900 mt-[2px]" />
             </div>
 
             {menu === 'surat-keterangan-guru' && (
