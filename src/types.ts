@@ -386,8 +386,14 @@ export interface SkPegawaiTaskRow {
   tugas: string;
 }
 
+export interface SkDaftarUrutRow {
+  id: string;
+  nama: string;
+  nip: string;
+}
+
 export interface SkKepalaSekolahData extends LetterBase {
-  activeDoc: 'sk-pengangkatan' | 'rincian-tugas-ptt';
+  activeDoc: 'sk-pengangkatan' | 'rincian-tugas-ptt' | 'daftar-urut-nip';
   tentang: string;
   menimbang: string;
   mengingat: string;
@@ -405,6 +411,7 @@ export interface SkKepalaSekolahData extends LetterBase {
   lampiranTanggal: string;
   lampiranTentang: string;
   rincianRows: SkPegawaiTaskRow[];
+  daftarUrutRows?: SkDaftarUrutRow[];
 }
 
 export interface PipAktivasiRow {

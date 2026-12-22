@@ -554,6 +554,23 @@ export const LettersModule: React.FC<LettersModuleProps> = ({
       { id: 'rt-16', nama: 'SUWITO', nip: '991 001 025', pendidikan: 'SMA', jabatan: 'PTT', tmt: '-', tugas: 'Satpam, Menyeberangkan Siswa, Menerima Tamu, Halaman Depan, Teras Lab. Komputer, Taman Depan, Jaga Siang-Sore (Minggu & Tgl Merah)' },
       { id: 'rt-17', nama: 'SAIPI ISWAHYUDI', nip: '-', pendidikan: 'SMA', jabatan: 'PTT', tmt: '-', tugas: 'Kebersihan & Keamanan Kelas 8 A-F, UKS, Kelas 9 A-C, AULA, Green House, KM/WC No. 3-6 & 11-16, Jaga Malam (Minggu 2 & 4), Jaga Siang-Sore (Senin-Rabu)' },
     ],
+    daftarUrutRows: [
+      { id: 'du-1', nama: 'TITIK YUNIARTI', nip: '991 001 007' },
+      { id: 'du-2', nama: "NIKEN PRIHATI NUR'AINI", nip: '991 001 008' },
+      { id: 'du-3', nama: 'HANA SRIWATI', nip: '991 001 009' },
+      { id: 'du-4', nama: 'LUKRIYAH', nip: '991 001 010' },
+      { id: 'du-5', nama: 'SRI HARTINI', nip: '991 001 011' },
+      { id: 'du-6', nama: 'MOHAMMAD BUDIYONO', nip: '991 001 013' },
+      { id: 'du-7', nama: 'SUHARIYONO', nip: '991 001 015' },
+      { id: 'du-8', nama: 'DJAENURI', nip: '991 001 016' },
+      { id: 'du-9', nama: 'SUNOKO', nip: '991 001 018' },
+      { id: 'du-10', nama: 'ENDAH TRIWAHYUNI', nip: '991 001 019' },
+      { id: 'du-11', nama: 'RINA SUSANTI', nip: '991 001 020' },
+      { id: 'du-12', nama: 'RUNI TRI ETIKASARI', nip: '991 001 022' },
+      { id: 'du-13', nama: 'LILIK NURCHOLIDAH', nip: '991 001 023' },
+      { id: 'du-14', nama: 'ARIFIN', nip: '991 001 024' },
+      { id: 'du-15', nama: 'SUWITO', nip: '991 001 025' },
+    ],
   });
 
   const applyExtractedSampleToMenu = (
@@ -1965,26 +1982,31 @@ export const LettersModule: React.FC<LettersModuleProps> = ({
             {menu === 'sk-kepala-sekolah' && (
               <>
                 <div>
-                  <label className="block text-xs font-semibold text-slate-600 mb-1">
-                    Pilih File / Dokumen SK Kepala Sekolah
+                  <label className="block text-xs font-semibold text-slate-600 mb-1.5">
+                    Pilih Dokumen / Lampiran SK Kepala Sekolah
                   </label>
-                  <select
-                    value={skKepsek.activeDoc}
-                    onChange={(e) =>
-                      setSkKepsek({
-                        ...skKepsek,
-                        activeDoc: e.target.value as SkKepalaSekolahData['activeDoc'],
-                      })
-                    }
-                    className="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm font-semibold bg-slate-50 focus:outline-none focus:ring-2 focus:ring-emerald-600"
-                  >
-                    <option value="sk-pengangkatan">
-                      1. Surat Keputusan Kepala Sekolah (Pengangkatan PTT)
-                    </option>
-                    <option value="rincian-tugas-ptt">
-                      2. Lampiran Rincian Tugas PTT
-                    </option>
-                  </select>
+                  <div className="grid grid-cols-1 sm:grid-cols-3 gap-1.5">
+                    {(
+                      [
+                        ['sk-pengangkatan', 'SK Pengangkatan PTT'],
+                        ['rincian-tugas-ptt', 'Lampiran Rincian Tugas'],
+                        ['daftar-urut-nip', 'Daftar Urut NIP Dinas'],
+                      ] as Array<[SkKepalaSekolahData['activeDoc'], string]>
+                    ).map(([key, label]) => (
+                      <button
+                        key={key}
+                        type="button"
+                        onClick={() => setSkKepsek({ ...skKepsek, activeDoc: key })}
+                        className={`px-2.5 py-2 rounded-lg text-xs font-semibold border text-center transition cursor-pointer ${
+                          skKepsek.activeDoc === key
+                            ? 'bg-emerald-700 text-white border-emerald-700 shadow-xs'
+                            : 'bg-slate-50 text-slate-700 border-slate-200 hover:bg-slate-100'
+                        }`}
+                      >
+                        {label}
+                      </button>
+                    ))}
+                  </div>
                 </div>
 
                 {skKepsek.activeDoc === 'sk-pengangkatan' ? (
@@ -2056,7 +2078,7 @@ export const LettersModule: React.FC<LettersModuleProps> = ({
                       onChange={(v) => setSkKepsek({ ...skKepsek, kesatu: v })}
                     />
                   </>
-                ) : (
+                ) : skKepsek.activeDoc === 'rincian-tugas-ptt' ? (
                   <>
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                       <InputField
@@ -2203,6 +2225,75 @@ export const LettersModule: React.FC<LettersModuleProps> = ({
                       </div>
                     </div>
                   </>
+                ) : (
+                  <div className="space-y-2 border-t border-slate-200 pt-2">
+                    <div className="flex items-center justify-between">
+                      <span className="text-xs font-bold text-slate-700">
+                        Daftar Urut NIP Dari Dinas ({(skKepsek.daftarUrutRows || []).length})
+                      </span>
+                      <button
+                        type="button"
+                        onClick={() =>
+                          setSkKepsek({
+                            ...skKepsek,
+                            daftarUrutRows: [
+                              ...(skKepsek.daftarUrutRows || []),
+                              { id: `du-${Date.now()}`, nama: '', nip: '' },
+                            ],
+                          })
+                        }
+                        className="px-2.5 py-1 bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-semibold rounded-lg flex items-center gap-1 cursor-pointer"
+                      >
+                        <Plus className="w-3.5 h-3.5" />
+                        Tambah Baris
+                      </button>
+                    </div>
+                    <div className="space-y-1.5 max-h-72 overflow-y-auto pr-1">
+                      {(skKepsek.daftarUrutRows || []).map((row, idx) => (
+                        <div key={row.id} className="grid grid-cols-12 gap-1.5 items-center">
+                          <span className="col-span-1 text-xs text-slate-500 text-center">
+                            {idx + 1}.
+                          </span>
+                          <input
+                            type="text"
+                            placeholder="Nama"
+                            value={row.nama}
+                            onChange={(e) => {
+                              const next = [...(skKepsek.daftarUrutRows || [])];
+                              next[idx] = { ...row, nama: e.target.value };
+                              setSkKepsek({ ...skKepsek, daftarUrutRows: next });
+                            }}
+                            className="col-span-6 px-2 py-1 text-xs border border-slate-300 rounded bg-white"
+                          />
+                          <input
+                            type="text"
+                            placeholder="NIP"
+                            value={row.nip}
+                            onChange={(e) => {
+                              const next = [...(skKepsek.daftarUrutRows || [])];
+                              next[idx] = { ...row, nip: e.target.value };
+                              setSkKepsek({ ...skKepsek, daftarUrutRows: next });
+                            }}
+                            className="col-span-4 px-2 py-1 text-xs border border-slate-300 rounded bg-white"
+                          />
+                          <button
+                            type="button"
+                            onClick={() =>
+                              setSkKepsek({
+                                ...skKepsek,
+                                daftarUrutRows: (skKepsek.daftarUrutRows || []).filter(
+                                  (_, i) => i !== idx,
+                                ),
+                              })
+                            }
+                            className="col-span-1 p-1 text-rose-600 hover:bg-rose-50 rounded cursor-pointer"
+                          >
+                            <Trash2 className="w-3.5 h-3.5" />
+                          </button>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
                 )}
               </>
             )}
@@ -3050,7 +3141,7 @@ export const LettersModule: React.FC<LettersModuleProps> = ({
                       </div>
                     </div>
                   </div>
-                ) : (
+                ) : skKepsek.activeDoc === 'rincian-tugas-ptt' ? (
                   <div className="text-[11pt]">
                     <div className="mb-3 space-y-0.5">
                       <p>Lampiran : SK Kepala {settings.schoolName}</p>
@@ -3099,6 +3190,51 @@ export const LettersModule: React.FC<LettersModuleProps> = ({
                             </td>
                             <td className="border border-slate-900 px-2 py-1 align-top">
                               {row.tugas || '-'}
+                            </td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                    <div className="mt-8 flex justify-end pr-6">
+                      <div className="w-64 text-[12pt]">
+                        <p>{settings.principalTitle},</p>
+                        <div className="h-16" />
+                        <p className="font-bold">{settings.principalName}</p>
+                        {settings.principalRank && <p>{settings.principalRank}</p>}
+                        <p>{settings.principalNip}</p>
+                      </div>
+                    </div>
+                  </div>
+                ) : (
+                  <div className="text-[11pt]">
+                    <h3 className="text-center font-bold text-[14pt] uppercase mb-4">
+                      DAFTAR URUT NIP DARI DINAS
+                    </h3>
+                    <table className="w-full border-collapse border border-slate-900 text-[11pt]">
+                      <thead>
+                        <tr className="bg-slate-50">
+                          <th className="border border-slate-900 px-2 py-1.5 text-center w-12">
+                            NO.
+                          </th>
+                          <th className="border border-slate-900 px-3 py-1.5 text-center">
+                            N A M A
+                          </th>
+                          <th className="border border-slate-900 px-3 py-1.5 text-center w-48">
+                            N I P
+                          </th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        {(skKepsek.daftarUrutRows || []).map((row, idx) => (
+                          <tr key={row.id}>
+                            <td className="border border-slate-900 px-2 py-1 text-center">
+                              {idx + 1}.
+                            </td>
+                            <td className="border border-slate-900 px-3 py-1 font-medium">
+                              {row.nama || '-'}
+                            </td>
+                            <td className="border border-slate-900 px-3 py-1 text-center font-mono">
+                              {row.nip || '-'}
                             </td>
                           </tr>
                         ))}

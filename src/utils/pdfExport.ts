@@ -2169,6 +2169,61 @@ export async function exportSkKepalaSekolahPdf(
     );
   }
 
+  if (data.activeDoc === 'daftar-urut-nip') {
+    doc.setFont('helvetica', 'bold');
+    doc.setFontSize(13);
+    doc.text('DAFTAR URUT NIP DARI DINAS', pageWidth / 2, y, { align: 'center' });
+    y += 7;
+
+    autoTable(doc, {
+      startY: y,
+      head: [['NO.', 'N A M A', 'N I P']],
+      body: (data.daftarUrutRows || []).map((r, idx) => [
+        `${idx + 1}.`,
+        r.nama || '-',
+        r.nip || '-',
+      ]),
+      theme: 'grid',
+      margin: { left: 20, right: 20 },
+      styles: {
+        font: 'helvetica',
+        fontSize: 10.5,
+        cellPadding: 2.2,
+        lineColor: [30, 41, 59],
+        lineWidth: 0.25,
+        textColor: [15, 23, 42],
+      },
+      headStyles: {
+        fillColor: [241, 245, 249],
+        textColor: [15, 23, 42],
+        fontStyle: 'bold',
+        halign: 'center',
+      },
+      columnStyles: {
+        0: { cellWidth: 14, halign: 'center' },
+        2: { cellWidth: 48, halign: 'center' },
+      },
+    });
+
+    const finalY = ((doc as any).lastAutoTable?.finalY || y + 30) + 10;
+    let sigY = finalY;
+    if (sigY + 32 > doc.internal.pageSize.getHeight() - 15) {
+      addConfiguredPage(doc);
+      sigY = 24;
+    }
+    const sigX = pageWidth - 78;
+    doc.setFont('helvetica', 'normal');
+    doc.setFontSize(11);
+    doc.text(`${settings.principalTitle},`, sigX, sigY);
+    doc.setFont('helvetica', 'bold');
+    doc.text(settings.principalName, sigX, sigY + 19);
+    doc.setFont('helvetica', 'normal');
+    if (settings.principalRank) doc.text(settings.principalRank, sigX, sigY + 24);
+    doc.text(settings.principalNip, sigX, sigY + 29);
+
+    return finalizePdf(doc, 'Daftar_Urut_NIP_PTT_SMPN4_Pare.pdf', skipDownload);
+  }
+
   // Lampiran Rincian Tugas Pegawai Tetap dan Tidak Tetap
   doc.setFont('helvetica', 'normal');
   doc.setFontSize(11);
