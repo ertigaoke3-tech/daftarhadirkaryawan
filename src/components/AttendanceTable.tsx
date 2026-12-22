@@ -55,7 +55,7 @@ export const AttendanceTable: React.FC<AttendanceTableProps> = ({
   const endDay = getPeriodEndDate(year, month, period);
 
   return (
-    <div className="bg-white rounded-xl border border-slate-200 shadow-xs p-4 sm:p-6 overflow-x-auto print:border-0 print:shadow-none print:p-0">
+    <div className="bg-white rounded-xl border border-slate-200 shadow-xs p-4 sm:p-6 overflow-x-auto print-clean-sheet print:overflow-visible">
       <div className="min-w-[980px]">
         <div className="text-center mb-3" style={{ fontFamily: "'Times New Roman', Times, serif" }}>
           <h2 className="text-base sm:text-lg font-bold tracking-wide uppercase text-slate-950">

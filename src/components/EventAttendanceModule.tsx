@@ -278,7 +278,7 @@ export const EventAttendanceModule: React.FC<EventAttendanceModuleProps> = ({
       </div>
 
       {/* Document Preview */}
-      <div className="bg-white rounded-2xl border border-slate-200 p-6 sm:p-10 shadow-xs text-slate-900 overflow-x-auto print:border-0 print:shadow-none print:p-0">
+      <div className="bg-white rounded-2xl border border-slate-200 p-6 sm:p-10 shadow-xs text-slate-900 overflow-x-auto print-clean-sheet print:overflow-visible">
         <div
           className="max-w-4xl mx-auto"
           style={{ fontFamily: "'Times New Roman', Times, serif" }}

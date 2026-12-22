@@ -258,23 +258,59 @@ export const LettersModule: React.FC<LettersModuleProps> = ({
         s.nama.toLowerCase().includes(q) ||
         s.nisn.toLowerCase().includes(q) ||
         s.nomorInduk.toLowerCase().includes(q) ||
-        s.kelas.toLowerCase().includes(q),
+        s.kelas.toLowerCase().includes(q) ||
+        (s.namaAyah || '').toLowerCase().includes(q) ||
+        (s.namaIbu || '').toLowerCase().includes(q) ||
+        s.namaOrangTua.toLowerCase().includes(q),
     );
   }, [dbStudents, studentSearch]);
 
   const applyDetectedStudent = (s: StudentRecord) => {
+    const fullTtl =
+      s.ttl ||
+      [s.tempatLahir, s.tanggalLahir].filter(Boolean).join(', ') ||
+      '';
+    const cleanOrtu =
+      s.namaAyah ||
+      s.namaIbu ||
+      s.namaOrangTua
+        .replace(/^Ayah:\s*/i, '')
+        .replace(/\s*\/\s*Ibu:.*$/i, '')
+        .trim();
+
+    if (menu === 'surat-tugas-siswa') {
+      setStSiswa((prev) => {
+        const entry = {
+          id: s.id,
+          nama: s.nama,
+          nisn: s.nisn || s.nomorInduk,
+          kelas: s.kelas,
+        };
+        const exists = prev.students.some(
+          (st) => st.nama.toLowerCase() === s.nama.toLowerCase(),
+        );
+        if (exists) return prev;
+        const firstEmpty =
+          prev.students.length === 1 && !prev.students[0].nama.trim();
+        return {
+          ...prev,
+          students: firstEmpty ? [entry] : [...prev.students, entry],
+        };
+      });
+    }
+
     setSkSiswa((prev) => ({
       ...prev,
       nama: s.nama || prev.nama,
       nisn: s.nisn || prev.nisn,
       nomorInduk: s.nomorInduk || prev.nomorInduk,
       nomorPeserta: s.nomorPeserta || prev.nomorPeserta,
-      tempatTanggalLahir: s.ttl || prev.tempatTanggalLahir,
+      tempatTanggalLahir: fullTtl || prev.tempatTanggalLahir,
       jenisKelamin: s.jenisKelamin || prev.jenisKelamin,
       agama: s.agama || prev.agama,
       kelas: s.kelas || prev.kelas,
       diterimaDiKelas: s.kelas || prev.diterimaDiKelas,
-      namaOrangTua: s.namaOrangTua || prev.namaOrangTua,
+      namaOrangTua: cleanOrtu || prev.namaOrangTua,
       alamat: s.alamat || prev.alamat,
       sekolahAsal: s.sekolahAsal || prev.sekolahAsal,
       noKip: s.noKip || prev.noKip,
@@ -283,26 +319,59 @@ export const LettersModule: React.FC<LettersModuleProps> = ({
     setPipKet((prev) => ({
       ...prev,
       nama: s.nama || prev.nama,
-      ttl: s.ttl || prev.ttl,
+      ttl: fullTtl || prev.ttl,
       nisn: s.nisn || prev.nisn,
-      namaOrangTua: s.namaOrangTua || prev.namaOrangTua,
+      namaOrangTua: cleanOrtu || prev.namaOrangTua,
       alamat: s.alamat || prev.alamat,
       kelas: s.kelas || prev.kelas,
       noKip: s.noKip || s.virtualAccount || prev.noKip,
       noRekening: s.noRekening || prev.noRekening,
       namaPemilikRekening: s.nama || prev.namaPemilikRekening,
+      aktivasiRows:
+        menu === 'surat-keterangan-pip' && prev.template === 'aktivasi'
+          ? (() => {
+              const row = {
+                id: s.id,
+                nama: s.nama,
+                kelas: s.kelas,
+                nisn: s.nisn,
+                nominal: s.nominal || '750000',
+                noRekening: s.noRekening,
+                virtualAccount: s.virtualAccount || s.noKip,
+              };
+              const exists = prev.aktivasiRows.some(
+                (r) => r.nama.toLowerCase() === s.nama.toLowerCase(),
+              );
+              return exists ? prev.aktivasiRows : [...prev.aktivasiRows, row];
+            })()
+          : prev.aktivasiRows,
     }));
     setPipKuasa((prev) => ({
       ...prev,
       siswaNama: s.nama || prev.siswaNama,
-      siswaTtl: s.ttl || prev.siswaTtl,
+      siswaTtl: fullTtl || prev.siswaTtl,
       siswaNisn: s.nisn || prev.siswaNisn,
       siswaKelas: s.kelas || prev.siswaKelas,
       siswaAlamat: s.alamat || prev.siswaAlamat,
-      pemberiNama: s.namaOrangTua || prev.pemberiNama,
+      pemberiNama: cleanOrtu || prev.pemberiNama,
       pemberiAlamat: s.alamat || prev.pemberiAlamat,
       noRekening: s.noRekening || prev.noRekening,
       atasNamaRekening: s.nama || prev.atasNamaRekening,
+      kolektifRows:
+        menu === 'surat-kuasa-pip' && prev.template === 'kolektif'
+          ? (() => {
+              const row = {
+                id: s.id,
+                nama: s.nama,
+                sekolah: settings.schoolName,
+                kelas: s.kelas,
+              };
+              const exists = prev.kolektifRows.some(
+                (r) => r.nama.toLowerCase() === s.nama.toLowerCase(),
+              );
+              return exists ? prev.kolektifRows : [...prev.kolektifRows, row];
+            })()
+          : prev.kolektifRows,
     }));
   };
 
@@ -463,7 +532,7 @@ export const LettersModule: React.FC<LettersModuleProps> = ({
   };
 
   return (
-    <div className="max-w-7xl mx-auto px-4 py-5 space-y-4">
+    <div className="max-w-7xl mx-auto px-4 py-5 space-y-4 print:max-w-none print:p-0 print:m-0 print:space-y-0">
       <div className="bg-white rounded-2xl border border-slate-200 p-4 shadow-xs flex flex-wrap items-center justify-between gap-3 no-print">
         <div>
           <h2 className="text-lg font-bold text-slate-900">{MENU_TITLES[menu]}</h2>
@@ -494,7 +563,7 @@ export const LettersModule: React.FC<LettersModuleProps> = ({
         </div>
       </div>
 
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start print:block">
         {editMode && (
           <div className="lg:col-span-5 bg-white rounded-2xl border border-slate-200 p-5 shadow-xs space-y-4 no-print">
             {menu === 'surat-keterangan-guru' && (
@@ -1517,7 +1586,7 @@ export const LettersModule: React.FC<LettersModuleProps> = ({
         <div
           className={`${
             editMode ? 'lg:col-span-7' : 'lg:col-span-12 max-w-4xl mx-auto w-full'
-          } bg-white rounded-2xl border border-slate-200 p-6 sm:p-10 shadow-xs text-slate-900 print:border-0 print:shadow-none`}
+          } bg-white rounded-2xl border border-slate-200 p-6 sm:p-10 shadow-xs text-slate-900 print-clean-sheet`}
         >
           <div style={{ fontFamily: 'Arial, Helvetica, sans-serif' }} className="text-[13.5px] leading-relaxed">
             <div className="relative flex items-center justify-center pb-3 border-b-4 border-double border-slate-900 mb-5 min-h-[96px]">

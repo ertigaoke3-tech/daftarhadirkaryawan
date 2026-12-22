@@ -364,37 +364,60 @@ export const DataSiswaPertahunModule: React.FC<DataSiswaPertahunModuleProps> = (
           </div>
         </div>
 
-        {/* Year Tabs */}
-        <div className="flex flex-wrap items-center gap-2 pt-2 border-t border-slate-100">
-          {years.map((y) => {
-            const active = y.id === activeYear?.id;
-            return (
-              <button
-                key={y.id}
-                type="button"
-                onClick={() => {
-                  setSelectedYearId(y.id);
-                  setTingkatFilter('Semua');
-                  setKelasFilter('Semua');
-                }}
-                className={`px-3.5 py-1.5 rounded-xl text-xs font-bold flex items-center gap-1.5 transition cursor-pointer ${
-                  active
-                    ? 'bg-emerald-700 text-white shadow-xs'
-                    : 'bg-slate-100 text-slate-700 hover:bg-slate-200'
-                }`}
-              >
-                <Calendar className="w-3.5 h-3.5" />
-                <span>TA {y.tahunAjaran}</span>
-                <span
-                  className={`px-1.5 py-0.2 rounded-full text-[11px] ${
-                    active ? 'bg-white/20 text-white' : 'bg-slate-200 text-slate-600'
+        {/* Year Tabs + Search */}
+        <div className="flex flex-wrap items-center justify-between gap-2.5 pt-2 border-t border-slate-100">
+          <div className="flex flex-wrap items-center gap-2">
+            {years.map((y) => {
+              const active = y.id === activeYear?.id;
+              return (
+                <button
+                  key={y.id}
+                  type="button"
+                  onClick={() => {
+                    setSelectedYearId(y.id);
+                    setTingkatFilter('Semua');
+                    setKelasFilter('Semua');
+                  }}
+                  className={`px-3.5 py-1.5 rounded-xl text-xs font-bold flex items-center gap-1.5 transition cursor-pointer ${
+                    active
+                      ? 'bg-emerald-700 text-white shadow-xs'
+                      : 'bg-slate-100 text-slate-700 hover:bg-slate-200'
                   }`}
                 >
-                  {y.students.length}
-                </span>
+                  <Calendar className="w-3.5 h-3.5" />
+                  <span>TA {y.tahunAjaran}</span>
+                  <span
+                    className={`px-1.5 py-0.2 rounded-full text-[11px] ${
+                      active ? 'bg-white/20 text-white' : 'bg-slate-200 text-slate-600'
+                    }`}
+                  >
+                    {y.students.length}
+                  </span>
+                </button>
+              );
+            })}
+          </div>
+
+          <div className="relative w-full sm:w-64 md:w-72">
+            <Search className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+            <input
+              type="search"
+              value={search}
+              onChange={(e) => setSearch(e.target.value)}
+              placeholder="Cari nama, NIS, kelas, wali kelas..."
+              className="w-full pl-9 pr-8 py-1.5 text-xs border border-slate-300 rounded-xl bg-white focus:outline-none focus:ring-2 focus:ring-emerald-600"
+            />
+            {search && (
+              <button
+                type="button"
+                onClick={() => setSearch('')}
+                className="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-700 cursor-pointer"
+                title="Hapus pencarian"
+              >
+                <X className="w-3.5 h-3.5" />
               </button>
-            );
-          })}
+            )}
+          </div>
         </div>
 
         {/* Filters */}
@@ -462,16 +485,6 @@ export const DataSiswaPertahunModule: React.FC<DataSiswaPertahunModuleProps> = (
               </div>
               <div className="text-xs text-slate-600 bg-slate-100 px-3 py-1.5 rounded-lg font-medium shrink-0">
                 Total: <strong>{stats.total}</strong> (L: {stats.l} / P: {stats.p})
-              </div>
-              <div className="relative flex-1 sm:w-56">
-                <Search className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
-                <input
-                  type="text"
-                  value={search}
-                  onChange={(e) => setSearch(e.target.value)}
-                  placeholder="Cari nama, NIS, wali kelas..."
-                  className="w-full pl-9 pr-3 py-1.5 text-xs border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-600"
-                />
               </div>
             </div>
           </div>

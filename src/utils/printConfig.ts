@@ -40,7 +40,8 @@ export function applyPrintPageStyle(config: PrintPageConfig): void {
         : '215mm 330mm'
       : `A4 ${config.orientation}`;
 
-  styleEl.textContent = `@media print { @page { size: ${sizeCss}; margin: 8mm; } }`;
+  const marginCss = config.orientation === 'landscape' ? '8mm 10mm' : '12mm 16mm';
+  styleEl.textContent = `@media print { @page { size: ${sizeCss}; margin: ${marginCss}; } }`;
 }
 
 export function triggerBrowserPrint(config: PrintPageConfig): void {
