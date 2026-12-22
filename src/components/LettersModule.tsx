@@ -88,6 +88,9 @@ function formatIndoDatePreview(isoDate: string): string {
   return `${Number(parts[2])} ${cap} ${parts[0]}`;
 }
 
+const DEFAULT_TIDAK_ADA_SKHU =
+  'Bahwa pada tahun Ajaran 2021/2022 Pemerintah meniadakan Ujian Nasional bagi seluruh pelajar baik SD,SMP,SMA dikarenakan Pandemi COVID-19. Karena hal tersebut Pemerintah tidak menerbitkan Surat Keterangan Hasil Ujian Nasional (SKHUN), Pemerintah hanya menerbitkan Ijazah dan Pihak Sekolah hanya menerbitkan Surat Keterangan Lulus (SKL).';
+
 const MENU_TITLES: Record<LetterMenuKey, string> = {
   'surat-keterangan-guru': 'Surat Keterangan Guru & Karyawan',
   'surat-tugas-guru': 'Surat Tugas Guru & Karyawan',
@@ -242,8 +245,7 @@ export const LettersModule: React.FC<LettersModuleProps> = ({
     ttlIjazah: 'Kediri, 10 Maret 1994',
     ttlBenar: 'Kediri, 10 Maret 1992',
     keperluanLomba: 'Mengikuti Perlombaan Micros IPS di SMADA.',
-    isiTidakAdaSkhu:
-      'Bahwa pada tahun Ajaran 2021/2022 Pemerintah meniadakan Ujian Nasional bagi seluruh pelajar baik SD,SMP,SMA dikarenakan Pandemi COVID-19. Karena hal tersebut Pemerintah tidak menerbitkan Surat Keterangan Hasil Ujian Nasional (SKHUN), Pemerintah hanya menerbitkan Ijazah dan Pihak Sekolah hanya menerbitkan Surat Keterangan Lulus (SKL).',
+    isiTidakAdaSkhu: DEFAULT_TIDAK_ADA_SKHU,
     tandaTanganAn: false,
     tandaTanganWakaJabatan: 'Waka Kesiswaan SMPN 4 PARE',
     tandaTanganWakaNama: 'PUJI SRIANI, S.Pd.',
@@ -1398,7 +1400,8 @@ export const LettersModule: React.FC<LettersModuleProps> = ({
                     {skSiswa.template === 'tidak-ada-skl' && (
                       <TextAreaField
                         label="Isi Keterangan Tidak Ada SKHU / SKL"
-                        value={skSiswa.isiTidakAdaSkhu || ''}
+                        rows={5}
+                        value={skSiswa.isiTidakAdaSkhu ?? DEFAULT_TIDAK_ADA_SKHU}
                         onChange={(v) => setSkSiswa({ ...skSiswa, isiTidakAdaSkhu: v })}
                       />
                     )}
@@ -1603,19 +1606,25 @@ export const LettersModule: React.FC<LettersModuleProps> = ({
         >
           <div style={{ fontFamily: 'Arial, Helvetica, sans-serif' }} className="text-[12pt] leading-relaxed">
             <div className="mb-5">
-              <div className="relative flex items-center justify-center pb-2.5 min-h-[96px]">
+              <div className="relative flex items-center justify-center pb-1.5 min-h-[112px]">
                 <img
                   src="/logo-kediri.png"
                   alt="Logo Kabupaten Kediri"
-                  className="w-20 h-22 object-contain sm:absolute sm:left-0"
+                  className="w-24 h-26 object-contain sm:absolute sm:left-3"
                 />
-                <div className="text-center leading-snug">
-                  <p className="font-normal text-[14pt] uppercase">{settings.schoolHeaderLine1}</p>
+                <div className="text-center leading-[1.22] sm:pl-20">
+                  <p className="font-normal text-[14pt] uppercase tracking-[0.06em]">
+                    {settings.schoolHeaderLine1}
+                  </p>
                   <p className="font-bold text-[16pt] uppercase">{settings.schoolHeaderLine2}</p>
                   <p className="font-bold text-[16pt] uppercase">{settings.schoolName}</p>
                   <p className="font-normal text-[10pt]">{settings.schoolAddress}</p>
                   <p className="font-normal text-[10pt]">{settings.schoolNssNpsn}</p>
-                  <p className="font-normal text-[10pt]">{settings.schoolContact}</p>
+                  <p className="font-normal text-[10pt]">
+                    {/^website\s*:/i.test(settings.schoolContact)
+                      ? settings.schoolContact
+                      : `Website : ${settings.schoolContact}`}
+                  </p>
                 </div>
               </div>
               <div className="border-t-[3px] border-slate-900" />
@@ -2107,8 +2116,7 @@ export const LettersModule: React.FC<LettersModuleProps> = ({
                       ]}
                     />
                     <p className="mt-3">
-                      {skSiswa.isiTidakAdaSkhu ||
-                        'Bahwa pada tahun Ajaran 2021/2022 Pemerintah meniadakan Ujian Nasional bagi seluruh pelajar baik SD,SMP,SMA dikarenakan Pandemi COVID-19. Karena hal tersebut Pemerintah tidak menerbitkan Surat Keterangan Hasil Ujian Nasional (SKHUN), Pemerintah hanya menerbitkan Ijazah dan Pihak Sekolah hanya menerbitkan Surat Keterangan Lulus (SKL).'}
+                      {skSiswa.isiTidakAdaSkhu ?? DEFAULT_TIDAK_ADA_SKHU}
                     </p>
                     <p className="mt-3">
                       Demikian surat keterangan ini dibuat dengan sebenarnya untuk dipergunakan
@@ -2447,11 +2455,12 @@ const TextAreaField: React.FC<{
   label: string;
   value: string;
   onChange: (val: string) => void;
-}> = ({ label, value, onChange }) => (
+  rows?: number;
+}> = ({ label, value, onChange, rows = 2 }) => (
   <div>
     <label className="block text-xs font-semibold text-slate-600 mb-1">{label}</label>
     <textarea
-      rows={2}
+      rows={rows}
       value={value}
       onChange={(e) => onChange(e.target.value)}
       className="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-emerald-600"

@@ -336,11 +336,11 @@ async function drawLetterHeader(
   const pageWidth = doc.internal.pageSize.getWidth();
   const logo = await getLogoDataUrl('kediri');
   if (logo) {
-    doc.addImage(logo, 'PNG', 20, 19, 22, 24);
+    doc.addImage(logo, 'PNG', 22, 19.5, 24, 27.5);
   }
 
-  // Center Kop text on full page width so it aligns precisely with the letter title below
-  const centerX = pageWidth / 2;
+  // Center Kop text cleanly beside logo, matching Word kop layout
+  const centerX = pageWidth / 2 + 11;
   doc.setFont('helvetica', 'normal');
   doc.setFontSize(14);
   doc.text(settings.schoolHeaderLine1, centerX, 23, { align: 'center' });
@@ -354,10 +354,13 @@ async function drawLetterHeader(
   doc.setFontSize(10);
   doc.text(settings.schoolAddress, centerX, 40.5, { align: 'center' });
   doc.text(settings.schoolNssNpsn, centerX, 44.8, { align: 'center' });
-  doc.text(settings.schoolContact, centerX, 49.1, { align: 'center' });
+  const contactText = /^website\s*:/i.test(settings.schoolContact)
+    ? settings.schoolContact
+    : `Website : ${settings.schoolContact}`;
+  doc.text(contactText, centerX, 49.1, { align: 'center' });
 
   // Garis atas tebal, garis bawah tipis (sesuai gambar kop surat)
-  doc.setLineWidth(0.95);
+  doc.setLineWidth(1.0);
   doc.line(20, 51.5, pageWidth - 20, 51.5);
   doc.setLineWidth(0.3);
   doc.line(20, 52.8, pageWidth - 20, 52.8);

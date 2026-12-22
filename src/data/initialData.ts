@@ -10,7 +10,7 @@ export const INITIAL_STATE: AppState = {
     schoolHeaderLine2: 'DINAS PENDIDIKAN',
     schoolAddress: 'Jalan : Merbabu   Telp. (0354) 391089 Pare',
     schoolNssNpsn: 'NSS: 20 105 1 30 80 41   NPSN: 205 11 931   NIS. 20 075 0',
-    schoolContact: 'www.smpn4.pare.sch.id - email : smpn4.pare@yahoo.com',
+    schoolContact: 'Website : www.smpn4.pare.sch.id – Email : smpn4.pare@yahoo.com',
     city: 'Pare',
     principalTitle: 'Kepala SMP Negeri 4 Pare',
     principalName: 'SUYATI, S.Pd',

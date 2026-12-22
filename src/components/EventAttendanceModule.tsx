@@ -285,19 +285,25 @@ export const EventAttendanceModule: React.FC<EventAttendanceModuleProps> = ({
         >
           {/* Kop Surat */}
           <div className="mb-4">
-            <div className="relative flex items-center justify-center pb-2.5 min-h-[92px]">
+            <div className="relative flex items-center justify-center pb-1.5 min-h-[108px]">
               <img
                 src="/logo-kediri.png"
                 alt="Logo Kabupaten Kediri"
-                className="w-20 h-22 object-contain sm:absolute sm:left-0"
+                className="w-24 h-26 object-contain sm:absolute sm:left-3"
               />
-              <div className="text-center leading-snug">
-                <p className="font-bold text-sm uppercase">{settings.schoolHeaderLine1}</p>
-                <p className="font-bold text-base uppercase">{settings.schoolHeaderLine2}</p>
-                <p className="font-bold text-lg uppercase">{settings.schoolName}</p>
-                <p className="text-xs">{settings.schoolAddress}</p>
-                <p className="text-xs">{settings.schoolNssNpsn}</p>
-                <p className="text-xs">{settings.schoolContact}</p>
+              <div className="text-center leading-[1.22] sm:pl-20">
+                <p className="font-normal text-[14pt] uppercase tracking-[0.06em]">
+                  {settings.schoolHeaderLine1}
+                </p>
+                <p className="font-bold text-[16pt] uppercase">{settings.schoolHeaderLine2}</p>
+                <p className="font-bold text-[16pt] uppercase">{settings.schoolName}</p>
+                <p className="font-normal text-[10pt]">{settings.schoolAddress}</p>
+                <p className="font-normal text-[10pt]">{settings.schoolNssNpsn}</p>
+                <p className="font-normal text-[10pt]">
+                  {/^website\s*:/i.test(settings.schoolContact)
+                    ? settings.schoolContact
+                    : `Website : ${settings.schoolContact}`}
+                </p>
               </div>
             </div>
             <div className="border-t-[3px] border-slate-900" />
