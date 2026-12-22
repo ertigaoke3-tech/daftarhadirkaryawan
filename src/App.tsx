@@ -75,6 +75,7 @@ const GURU_MENU_ITEMS: Array<{
   { key: 'sppd', label: 'SPPD', icon: Plane },
   { key: 'surat-tugas-guru', label: 'Surat Tugas Guru & Karyawan', icon: Briefcase },
   { key: 'surat-kuasa', label: 'Surat Kuasa Guru & Karyawan', icon: FileSignature },
+  { key: 'sk-kepala-sekolah', label: 'Surat Keputusan Kepala Sekolah', icon: FileBadge },
   { key: 'file-guru', label: 'FILE Guru & Karyawan', icon: FolderOpen },
   { key: 'jadwal-piket-tu', label: 'Jadwal Piket TU', icon: CalendarCheck },
 ];

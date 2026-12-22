@@ -21,6 +21,7 @@ import {
   PipKeteranganData,
   PipKuasaData,
   SppdData,
+  SkKepalaSekolahData,
   StudentDatabaseState,
   StudentLetterTemplate,
   StudentRecord,
@@ -37,6 +38,7 @@ import {
   exportPipKeteranganPdf,
   exportPipKuasaPdf,
   exportSppdPdf,
+  exportSkKepalaSekolahPdf,
   exportSuratKeteranganGuruPdf,
   exportSuratKeteranganSiswaPdf,
   exportSuratRekomendasiSiswaPdf,
@@ -107,6 +109,7 @@ const MENU_TITLES: Record<LetterMenuKey, string> = {
   'surat-pengantar': 'Surat Pengantar',
   sppd: 'SPPD (Surat Perintah Perjalanan Dinas)',
   'surat-kuasa': 'Surat Kuasa Guru & Karyawan',
+  'sk-kepala-sekolah': 'Surat Keputusan Kepala Sekolah',
   'surat-tugas-siswa': 'Surat Tugas Siswa',
   'surat-keterangan-siswa': 'Surat Keterangan Siswa',
   'surat-rekomendasi-siswa': 'Surat Rekomendasi Sekolah',
@@ -507,6 +510,52 @@ export const LettersModule: React.FC<LettersModuleProps> = ({
       'Pengambilan / pengurusan berkas administrasi sekolah di Dinas Pendidikan Kabupaten Kediri.',
   });
 
+  const [skKepsek, setSkKepsek] = useState<SkKepalaSekolahData>({
+    activeDoc: 'sk-pengangkatan',
+    nomorSurat: '800 /     / 418.20.2.76.04 / 2026',
+    tanggalSurat: '2026-01-02',
+    tentang: 'PENGANGKATAN PEGAWAI TIDAK TETAP',
+    menimbang:
+      'a. bahwa dalam rangka peningkatan mutu pendidikan diperlukan tenaga kependidikan yang kompeten.\nb. bahwa untuk menjamin kelancaran proses pembelajaran perlu mengangkat tenaga kependidikan.\nc. sesuai dengan diktum a dan b di atas, dipandang perlu menetapkan pengangkatan tenaga kependidikan (PTT).',
+    mengingat:
+      '1. Undang-Undang Republik Indonesia Nomor 20 Tahun 2003 tentang Sistem Pendidikan Nasional;\n2. Peraturan Pemerintah Republik Indonesia No. 19 Tahun 2005 tentang Standar Nasional Pendidikan sebagaimana telah diubah terakhir dengan PP Nomor 13 Tahun 2015;\n3. Permendikbud RI No. 24 Tahun 2008 tentang Standar Tenaga Administrasi Sekolah/Madrasah;\n4. Permendikbud RI No. 25 Tahun 2008 tentang Standar Tenaga Perpustakaan Sekolah/Madrasah.',
+    nama: 'DJAENURI',
+    ttl: 'Kediri, 18 Agustus 1973',
+    pendidikan: 'SMA / IPS, Th 1996',
+    alamat: 'Dsn. Purwokerto Ds. Purwokerto RT. 002 RW. 003 Kec. Ngadiluwih Kab. Kediri',
+    menetapkan: `KEPUTUSAN KEPALA ${settings.schoolName} TENTANG PENGANGKATAN PEGAWAI TIDAK TETAP.`,
+    kesatu:
+      'Mengangkat dan menetapkan personalia yang namanya tercantum dalam Surat Keputusan ini, sebagai Pegawai Tidak Tetap, terhitung mulai tanggal 01 Januari 2026 sampai dengan 31 Desember 2026.',
+    kedua:
+      'Segala biaya yang timbul akibat diterbitkannya Surat Keputusan ini dibebankan pada anggaran yang sesuai.',
+    ketiga:
+      'Bila terdapat kekeliruan dalam penetapan keputusan ini akan diadakan peninjauan kembali sebagaimana mestinya.',
+    keempat: 'Keputusan ini berlaku selama satu Tahun (Tahun 2026).',
+    ditetapkanDi: 'Kediri',
+    lampiranNomor: '800 / 09 / 418.20.2.76.04 / 2026',
+    lampiranTanggal: '02 Januari 2026',
+    lampiranTentang: 'Tentang Pembagian Tugas Pegawai Tetap dan Tidak Tetap',
+    rincianRows: [
+      { id: 'rt-1', nama: 'SRI HARTINI', nip: '19730202 201408 2 002', pendidikan: 'SMA', jabatan: 'PNS II/a', tmt: '01-08-2014', tugas: 'Koordinator Tata Usaha: Admin. Persuratan kantor, Pengonsep Surat Menyurat, Bagian Kepegawaian Umum, Pembuat Daftar Gaji, Laporan Gaji' },
+      { id: 'rt-2', nama: 'SUHARIYONO', nip: '19810824 201408 1 005', pendidikan: 'SMP', jabatan: 'PNS I/c', tmt: '01-08-2014', tugas: 'Membersihkan R. KS, TU, CBT, R. Staff, Teras R. Guru; Menyiapkan Minum KS & R. Guru; KM/WC R. KS; Kurir; Menyiapkan Upacara & R. Lab. Fisika' },
+      { id: 'rt-3', nama: 'NIKEN PRIHATI. N.', nip: '991 001 008', pendidikan: 'SMEA', jabatan: 'PTT', tmt: '01-07-1990', tugas: 'Membantu Bag. Inventaris / Aset, Membuat Laporan Data Aset, Perpustakaan' },
+      { id: 'rt-4', nama: 'TITIK YUNIARTI', nip: '991 001 007', pendidikan: 'SMEA', jabatan: 'PTT', tmt: '01-07-1991', tugas: 'Membunyikan Bel, Adm. Perlengkapan Kelas 7, Mengisi Buku Induk Kelas 7' },
+      { id: 'rt-5', nama: 'LUKRIYAH', nip: '991 001 010', pendidikan: 'SMA', jabatan: 'PTT', tmt: '01-07-1997', tugas: 'Menyimpan & perawatan barang, Membantu adm. Keuangan, Belanja Barang, Membersihkan KM/WC Guru & Karyawan, Depan Musholla, R. Bendahara, R. Fotocopy' },
+      { id: 'rt-6', nama: 'HANA SRIWATI', nip: '991 001 009', pendidikan: 'SMEA', jabatan: 'PTT', tmt: '01-07-1998', tugas: 'Admin. Kesiswaan, Mengisi buku Klapper, Mutasi Siswa, Buku Induk Kelas 8 A-J, Membantu Perpustakaan' },
+      { id: 'rt-7', nama: 'ENDAH TRIWAHYUNI', nip: '991 001 019', pendidikan: 'SMA', jabatan: 'PTT', tmt: '01-07-2007', tugas: 'Membantu Admin. Persuratan kantor, Agenda surat masuk-keluar, Pembuatan Proposal, Mengisi Buku Induk Kelas 9 A-E' },
+      { id: 'rt-8', nama: 'RINA SUSANTI, S.Pd', nip: '991 001 020', pendidikan: 'S1', jabatan: 'PTT', tmt: '01-11-2007', tugas: 'Bagian Operator Sekolah (DAPODIK, Data kepegawaian Online, Admin. Personalia, Usulan BSM & PIP), Operator Fingerprint, Lap. E-Kinerja' },
+      { id: 'rt-9', nama: 'RUNI TRI. E, S.Pd', nip: '991 001 022', pendidikan: 'S1', jabatan: 'PTT', tmt: '01-11-2007', tugas: 'Membantu Adm. BOS, Membantu pengetikan Gaji' },
+      { id: 'rt-10', nama: 'LILIK NURCHOLIDAH', nip: '991 001 023', pendidikan: 'MA', jabatan: 'PTT', tmt: '01-11-2007', tugas: 'Foto copy dan penjilidan, Mengisi buku induk kelas 9 F-I' },
+      { id: 'rt-11', nama: 'SUHARTATIK', nip: '-', pendidikan: 'SMEA', jabatan: 'PTT', tmt: '01-06-2018', tugas: 'Membantu Administrasi Umum' },
+      { id: 'rt-12', nama: 'RIRIS AYU FATMA N, S.E', nip: '-', pendidikan: 'S1', jabatan: 'PTT', tmt: '01-01-2019', tugas: 'Membantu Bendahara, Pembuatan Laporan Pajak' },
+      { id: 'rt-13', nama: 'MOHAMMAD BUDIYONO', nip: '991 001 013', pendidikan: 'Paket B', jabatan: 'PTT', tmt: '01-07-1987', tugas: 'Kebersihan halaman belakang & teras kelas 9 D-J, Perpustakaan, Taman kelas 8 I-J & 9 D-J, KM/WC siswa 7-10, Jaga Malam (Minggu 1 & 3), Jaga Siang-Sore (Kamis-Sabtu)' },
+      { id: 'rt-14', nama: 'DJAENURI', nip: '991 001 016', pendidikan: 'SMA', jabatan: 'PTT', tmt: '01-07-2004', tugas: 'Penjaga Malam, Membersihkan R. Guru, R. Piket' },
+      { id: 'rt-15', nama: 'SUNOKO', nip: '991 001 018', pendidikan: 'SMA', jabatan: 'PTT', tmt: '01-07-2007', tugas: 'Kebersihan & Keamanan R. TU dan R. Kelas Sekolah Barat, KM/WC Guru & Siswa Sekolah Barat, Menyeberangkan Siswa, Kurir siswa sakit' },
+      { id: 'rt-16', nama: 'SUWITO', nip: '991 001 025', pendidikan: 'SMA', jabatan: 'PTT', tmt: '-', tugas: 'Satpam, Menyeberangkan Siswa, Menerima Tamu, Halaman Depan, Teras Lab. Komputer, Taman Depan, Jaga Siang-Sore (Minggu & Tgl Merah)' },
+      { id: 'rt-17', nama: 'SAIPI ISWAHYUDI', nip: '-', pendidikan: 'SMA', jabatan: 'PTT', tmt: '-', tugas: 'Kebersihan & Keamanan Kelas 8 A-F, UKS, Kelas 9 A-C, AULA, Green House, KM/WC No. 3-6 & 11-16, Jaga Malam (Minggu 2 & 4), Jaga Siang-Sore (Senin-Rabu)' },
+    ],
+  });
+
   const applyExtractedSampleToMenu = (
     targetMenu: LetterMenuKey,
     ext: Record<string, string>,
@@ -686,6 +735,7 @@ export const LettersModule: React.FC<LettersModuleProps> = ({
     if (menu === 'surat-keterangan-pip') return exportPipKeteranganPdf(pipKet, settings, skipDownload);
     if (menu === 'surat-kuasa-pip') return exportPipKuasaPdf(pipKuasa, settings, skipDownload);
     if (menu === 'surat-kuasa') return exportSuratKuasaPdf(kuasa, settings, skipDownload);
+    if (menu === 'sk-kepala-sekolah') return exportSkKepalaSekolahPdf(skKepsek, settings, skipDownload);
     return null;
   };
 
@@ -699,7 +749,7 @@ export const LettersModule: React.FC<LettersModuleProps> = ({
       };
     });
     return () => setArchiveSnapshotGenerator(null);
-  }, [menu, settings, skGuru, stGuru, pengantar, sppd, stSiswa, skSiswa, rekomendasiSiswa, pipKet, pipKuasa, kuasa]);
+  }, [menu, settings, skGuru, stGuru, pengantar, sppd, stSiswa, skSiswa, rekomendasiSiswa, pipKet, pipKuasa, kuasa, skKepsek]);
 
   const handleDownloadPdf = async () => {
     setExporting(true);
@@ -1912,6 +1962,251 @@ export const LettersModule: React.FC<LettersModuleProps> = ({
               <PipKeteranganForm data={pipKet} onChange={setPipKet} />
             )}
 
+            {menu === 'sk-kepala-sekolah' && (
+              <>
+                <div>
+                  <label className="block text-xs font-semibold text-slate-600 mb-1">
+                    Pilih File / Dokumen SK Kepala Sekolah
+                  </label>
+                  <select
+                    value={skKepsek.activeDoc}
+                    onChange={(e) =>
+                      setSkKepsek({
+                        ...skKepsek,
+                        activeDoc: e.target.value as SkKepalaSekolahData['activeDoc'],
+                      })
+                    }
+                    className="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm font-semibold bg-slate-50 focus:outline-none focus:ring-2 focus:ring-emerald-600"
+                  >
+                    <option value="sk-pengangkatan">
+                      1. Surat Keputusan Kepala Sekolah (Pengangkatan PTT)
+                    </option>
+                    <option value="rincian-tugas-ptt">
+                      2. Lampiran Rincian Tugas PTT
+                    </option>
+                  </select>
+                </div>
+
+                {skKepsek.activeDoc === 'sk-pengangkatan' ? (
+                  <>
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                      <InputField
+                        label="Nomor SK"
+                        value={skKepsek.nomorSurat}
+                        onChange={(v) => setSkKepsek({ ...skKepsek, nomorSurat: v })}
+                        supportSelectionBold
+                      />
+                      <InputField
+                        label="Tanggal Ditetapkan"
+                        type="date"
+                        value={skKepsek.tanggalSurat}
+                        onChange={(v) => setSkKepsek({ ...skKepsek, tanggalSurat: v })}
+                      />
+                    </div>
+                    <InputField
+                      label="Tentang"
+                      value={skKepsek.tentang}
+                      onChange={(v) => setSkKepsek({ ...skKepsek, tentang: v })}
+                    />
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                      <InputField
+                        label="Nama Pegawai"
+                        value={skKepsek.nama}
+                        onChange={(v) => setSkKepsek({ ...skKepsek, nama: v })}
+                      />
+                      <InputField
+                        label="Tempat, Tanggal Lahir"
+                        value={skKepsek.ttl}
+                        onChange={(v) => setSkKepsek({ ...skKepsek, ttl: v })}
+                      />
+                    </div>
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                      <InputField
+                        label="Pendidikan / Jurusan"
+                        value={skKepsek.pendidikan}
+                        onChange={(v) => setSkKepsek({ ...skKepsek, pendidikan: v })}
+                      />
+                      <InputField
+                        label="Ditetapkan di"
+                        value={skKepsek.ditetapkanDi}
+                        onChange={(v) => setSkKepsek({ ...skKepsek, ditetapkanDi: v })}
+                      />
+                    </div>
+                    <InputField
+                      label="Alamat"
+                      value={skKepsek.alamat}
+                      onChange={(v) => setSkKepsek({ ...skKepsek, alamat: v })}
+                    />
+                    <TextAreaField
+                      label="Menimbang"
+                      rows={3}
+                      value={skKepsek.menimbang}
+                      onChange={(v) => setSkKepsek({ ...skKepsek, menimbang: v })}
+                    />
+                    <TextAreaField
+                      label="Mengingat"
+                      rows={3}
+                      value={skKepsek.mengingat}
+                      onChange={(v) => setSkKepsek({ ...skKepsek, mengingat: v })}
+                    />
+                    <TextAreaField
+                      label="KESATU"
+                      rows={2}
+                      value={skKepsek.kesatu}
+                      onChange={(v) => setSkKepsek({ ...skKepsek, kesatu: v })}
+                    />
+                  </>
+                ) : (
+                  <>
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                      <InputField
+                        label="Nomor Lampiran"
+                        value={skKepsek.lampiranNomor}
+                        onChange={(v) => setSkKepsek({ ...skKepsek, lampiranNomor: v })}
+                      />
+                      <InputField
+                        label="Tanggal Lampiran"
+                        value={skKepsek.lampiranTanggal}
+                        onChange={(v) => setSkKepsek({ ...skKepsek, lampiranTanggal: v })}
+                      />
+                    </div>
+                    <InputField
+                      label="Tentang"
+                      value={skKepsek.lampiranTentang}
+                      onChange={(v) => setSkKepsek({ ...skKepsek, lampiranTentang: v })}
+                    />
+                    <div className="space-y-2 border-t border-slate-200 pt-2">
+                      <div className="flex items-center justify-between">
+                        <span className="text-xs font-bold text-slate-700">
+                          Daftar Rincian Tugas ({skKepsek.rincianRows.length} Pegawai)
+                        </span>
+                        <button
+                          type="button"
+                          onClick={() =>
+                            setSkKepsek({
+                              ...skKepsek,
+                              rincianRows: [
+                                ...skKepsek.rincianRows,
+                                {
+                                  id: `rt-${Date.now()}`,
+                                  nama: '',
+                                  nip: '-',
+                                  pendidikan: 'SMA',
+                                  jabatan: 'PTT',
+                                  tmt: '-',
+                                  tugas: '',
+                                },
+                              ],
+                            })
+                          }
+                          className="px-2.5 py-1 bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-semibold rounded-lg flex items-center gap-1 cursor-pointer"
+                        >
+                          <Plus className="w-3.5 h-3.5" />
+                          Tambah Baris
+                        </button>
+                      </div>
+                      <div className="space-y-2 max-h-72 overflow-y-auto pr-1">
+                        {skKepsek.rincianRows.map((row, idx) => (
+                          <div
+                            key={row.id}
+                            className="p-2 bg-slate-50 border border-slate-200 rounded-lg space-y-1.5"
+                          >
+                            <div className="flex items-center justify-between gap-2">
+                              <span className="text-[11px] font-bold text-slate-500">
+                                #{idx + 1}
+                              </span>
+                              <button
+                                type="button"
+                                onClick={() =>
+                                  setSkKepsek({
+                                    ...skKepsek,
+                                    rincianRows: skKepsek.rincianRows.filter((_, i) => i !== idx),
+                                  })
+                                }
+                                className="p-1 text-rose-600 hover:bg-rose-50 rounded cursor-pointer"
+                              >
+                                <Trash2 className="w-3.5 h-3.5" />
+                              </button>
+                            </div>
+                            <div className="grid grid-cols-2 gap-1.5">
+                              <input
+                                type="text"
+                                placeholder="Nama"
+                                value={row.nama}
+                                onChange={(e) => {
+                                  const next = [...skKepsek.rincianRows];
+                                  next[idx] = { ...row, nama: e.target.value };
+                                  setSkKepsek({ ...skKepsek, rincianRows: next });
+                                }}
+                                className="px-2 py-1 text-xs border border-slate-300 rounded bg-white"
+                              />
+                              <input
+                                type="text"
+                                placeholder="NIP"
+                                value={row.nip}
+                                onChange={(e) => {
+                                  const next = [...skKepsek.rincianRows];
+                                  next[idx] = { ...row, nip: e.target.value };
+                                  setSkKepsek({ ...skKepsek, rincianRows: next });
+                                }}
+                                className="px-2 py-1 text-xs border border-slate-300 rounded bg-white"
+                              />
+                            </div>
+                            <div className="grid grid-cols-3 gap-1.5">
+                              <input
+                                type="text"
+                                placeholder="Pendidikan"
+                                value={row.pendidikan}
+                                onChange={(e) => {
+                                  const next = [...skKepsek.rincianRows];
+                                  next[idx] = { ...row, pendidikan: e.target.value };
+                                  setSkKepsek({ ...skKepsek, rincianRows: next });
+                                }}
+                                className="px-2 py-1 text-xs border border-slate-300 rounded bg-white"
+                              />
+                              <input
+                                type="text"
+                                placeholder="Jabatan"
+                                value={row.jabatan}
+                                onChange={(e) => {
+                                  const next = [...skKepsek.rincianRows];
+                                  next[idx] = { ...row, jabatan: e.target.value };
+                                  setSkKepsek({ ...skKepsek, rincianRows: next });
+                                }}
+                                className="px-2 py-1 text-xs border border-slate-300 rounded bg-white"
+                              />
+                              <input
+                                type="text"
+                                placeholder="TMT"
+                                value={row.tmt}
+                                onChange={(e) => {
+                                  const next = [...skKepsek.rincianRows];
+                                  next[idx] = { ...row, tmt: e.target.value };
+                                  setSkKepsek({ ...skKepsek, rincianRows: next });
+                                }}
+                                className="px-2 py-1 text-xs border border-slate-300 rounded bg-white"
+                              />
+                            </div>
+                            <textarea
+                              rows={2}
+                              placeholder="Tugas yang diberikan"
+                              value={row.tugas}
+                              onChange={(e) => {
+                                const next = [...skKepsek.rincianRows];
+                                next[idx] = { ...row, tugas: e.target.value };
+                                setSkKepsek({ ...skKepsek, rincianRows: next });
+                              }}
+                              className="w-full px-2 py-1 text-xs border border-slate-300 rounded bg-white"
+                            />
+                          </div>
+                        ))}
+                      </div>
+                    </div>
+                  </>
+                )}
+              </>
+            )}
+
             {menu === 'surat-kuasa-pip' && <PipKuasaForm data={pipKuasa} onChange={setPipKuasa} />}
 
             {/* Bagian Kepala Sekolah yang bisa diedit untuk semua surat */}
@@ -2688,6 +2983,139 @@ export const LettersModule: React.FC<LettersModuleProps> = ({
 
             {menu === 'surat-keterangan-pip' && (
               <PipKeteranganPreview data={pipKet} settings={settings} />
+            )}
+
+            {menu === 'sk-kepala-sekolah' && (
+              <>
+                {skKepsek.activeDoc === 'sk-pengangkatan' ? (
+                  <div className="text-[12pt] leading-relaxed">
+                    <div className="text-center mb-4">
+                      <h3 className="font-bold text-[14pt] uppercase">KEPUTUSAN</h3>
+                      <p className="font-bold text-[14pt] uppercase">
+                        KEPALA {settings.schoolName} KABUPATEN KEDIRI
+                      </p>
+                      <p className="text-[12pt] mt-1">
+                        NOMOR : <FormattedNomorSurat text={skKepsek.nomorSurat} />
+                      </p>
+                      <p className="font-bold uppercase mt-2">TENTANG</p>
+                      <p className="font-bold uppercase">{skKepsek.tentang}</p>
+                      <p className="font-bold uppercase">
+                        {settings.schoolName} KABUPATEN KEDIRI
+                      </p>
+                    </div>
+                    <div className="space-y-2">
+                      <div className="flex gap-3">
+                        <span className="w-24 shrink-0 font-semibold">Menimbang :</span>
+                        <span className="whitespace-pre-line">{skKepsek.menimbang}</span>
+                      </div>
+                      <div className="flex gap-3">
+                        <span className="w-24 shrink-0 font-semibold">Mengingat :</span>
+                        <span className="whitespace-pre-line">{skKepsek.mengingat}</span>
+                      </div>
+                    </div>
+                    <p className="text-center font-bold uppercase my-4">MEMUTUSKAN</p>
+                    <PreviewRows
+                      rows={[
+                        ['Nama', skKepsek.nama],
+                        ['Tempat, tanggal lahir', skKepsek.ttl],
+                        ['Pendidikan / Jurusan', skKepsek.pendidikan],
+                        ['Alamat', skKepsek.alamat],
+                      ]}
+                    />
+                    <div className="space-y-2 mt-3">
+                      {[
+                        ['Menetapkan', skKepsek.menetapkan],
+                        ['KESATU', skKepsek.kesatu],
+                        ['KEDUA', skKepsek.kedua],
+                        ['KETIGA', skKepsek.ketiga],
+                        ['KEEMPAT', skKepsek.keempat],
+                      ].map(([label, val]) => (
+                        <div key={label} className="flex gap-3">
+                          <span className="w-28 shrink-0 font-bold">{label} :</span>
+                          <span className="text-justify">{val}</span>
+                        </div>
+                      ))}
+                    </div>
+                    <div className="mt-8 flex justify-end pr-6">
+                      <div className="w-68 text-[12pt]">
+                        <p>Ditetapkan di : {skKepsek.ditetapkanDi || settings.city}</p>
+                        <p>pada tanggal : {formatIndoDatePreview(skKepsek.tanggalSurat)}</p>
+                        <p className="font-bold uppercase mt-1">
+                          KEPALA {settings.schoolName}
+                        </p>
+                        <div className="h-16" />
+                        <p className="font-bold">{settings.principalName}</p>
+                        {settings.principalRank && <p>{settings.principalRank}</p>}
+                        <p>{settings.principalNip}</p>
+                      </div>
+                    </div>
+                  </div>
+                ) : (
+                  <div className="text-[11pt]">
+                    <div className="mb-3 space-y-0.5">
+                      <p>Lampiran : SK Kepala {settings.schoolName}</p>
+                      <p>Nomor : {skKepsek.lampiranNomor}</p>
+                      <p>Tanggal : {skKepsek.lampiranTanggal}</p>
+                      <p className="font-bold mt-1">{skKepsek.lampiranTentang}</p>
+                    </div>
+                    <table className="w-full border-collapse border border-slate-900 text-[10pt]">
+                      <thead>
+                        <tr className="bg-slate-50">
+                          <th className="border border-slate-900 px-1.5 py-1.5 text-center w-8">
+                            NO
+                          </th>
+                          <th className="border border-slate-900 px-2 py-1.5 text-left">NAMA</th>
+                          <th className="border border-slate-900 px-2 py-1.5 text-center">NIP</th>
+                          <th className="border border-slate-900 px-1.5 py-1.5 text-center">
+                            PENDIDIKAN
+                          </th>
+                          <th className="border border-slate-900 px-1.5 py-1.5 text-center">JAB</th>
+                          <th className="border border-slate-900 px-1.5 py-1.5 text-center">TMT</th>
+                          <th className="border border-slate-900 px-2 py-1.5 text-left">
+                            TUGAS YANG DIBERIKAN
+                          </th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        {skKepsek.rincianRows.map((row, idx) => (
+                          <tr key={row.id}>
+                            <td className="border border-slate-900 px-1.5 py-1 text-center align-top">
+                              {idx + 1}.
+                            </td>
+                            <td className="border border-slate-900 px-2 py-1 font-semibold align-top">
+                              {row.nama || '-'}
+                            </td>
+                            <td className="border border-slate-900 px-2 py-1 text-center align-top whitespace-nowrap">
+                              {row.nip || '-'}
+                            </td>
+                            <td className="border border-slate-900 px-1.5 py-1 text-center align-top">
+                              {row.pendidikan || '-'}
+                            </td>
+                            <td className="border border-slate-900 px-1.5 py-1 text-center align-top">
+                              {row.jabatan || '-'}
+                            </td>
+                            <td className="border border-slate-900 px-1.5 py-1 text-center align-top whitespace-nowrap">
+                              {row.tmt || '-'}
+                            </td>
+                            <td className="border border-slate-900 px-2 py-1 align-top">
+                              {row.tugas || '-'}
+                            </td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                    <div className="mt-8 flex justify-end pr-6">
+                      <div className="w-64 text-[12pt]">
+                        <p>{settings.principalTitle},</p>
+                        <div className="h-16" />
+                        <p className="font-bold">{settings.principalName}</p>
+                        {settings.principalRank && <p>{settings.principalRank}</p>}
+                        <p>{settings.principalNip}</p>
+                      </div>
+                    </div>
+                  </div>
+                )}
+              </>
             )}
 
             {menu === 'surat-kuasa-pip' && (

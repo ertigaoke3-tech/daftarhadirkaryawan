@@ -213,6 +213,7 @@ export type MenuKey =
   | 'sppd'
   | 'surat-tugas-guru'
   | 'surat-kuasa'
+  | 'sk-kepala-sekolah'
   | 'file-guru'
   | 'jadwal-piket-tu'
   | 'data-siswa-lengkap'
@@ -373,6 +374,37 @@ export interface SuratRekomendasiSiswaData extends LetterBase {
   namaOrangTua: string;
   alamat: string;
   isiRekomendasi: string;
+}
+
+export interface SkPegawaiTaskRow {
+  id: string;
+  nama: string;
+  nip: string;
+  pendidikan: string;
+  jabatan: string;
+  tmt: string;
+  tugas: string;
+}
+
+export interface SkKepalaSekolahData extends LetterBase {
+  activeDoc: 'sk-pengangkatan' | 'rincian-tugas-ptt';
+  tentang: string;
+  menimbang: string;
+  mengingat: string;
+  nama: string;
+  ttl: string;
+  pendidikan: string;
+  alamat: string;
+  menetapkan: string;
+  kesatu: string;
+  kedua: string;
+  ketiga: string;
+  keempat: string;
+  ditetapkanDi: string;
+  lampiranNomor: string;
+  lampiranTanggal: string;
+  lampiranTentang: string;
+  rincianRows: SkPegawaiTaskRow[];
 }
 
 export interface PipAktivasiRow {

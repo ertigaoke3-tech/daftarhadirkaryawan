@@ -12,6 +12,7 @@ import {
   PipKeteranganData,
   PipKuasaData,
   SppdData,
+  SkKepalaSekolahData,
   StudentRecord,
   SuratKeteranganGuruData,
   SuratKeteranganSiswaData,
@@ -2070,4 +2071,172 @@ export async function exportSuratRekomendasiSiswaPdf(
     `Surat_Rekomendasi_${(data.nama || 'Siswa').replace(/\s+/g, '_')}.pdf`,
     skipDownload,
   );
+}
+
+export async function exportSkKepalaSekolahPdf(
+  data: SkKepalaSekolahData,
+  settings: AppSettings,
+  skipDownload = false,
+): Promise<PdfOutputResult> {
+  const doc = createConfiguredPdf();
+  let y = await drawLetterHeader(doc, settings);
+  const pageWidth = doc.internal.pageSize.getWidth();
+  const maxW = pageWidth - 40;
+
+  if (data.activeDoc === 'sk-pengangkatan') {
+    doc.setFont('helvetica', 'bold');
+    doc.setFontSize(14);
+    doc.text('KEPUTUSAN', pageWidth / 2, y, { align: 'center' });
+    y += 5.5;
+    doc.text(`KEPALA ${settings.schoolName} KABUPATEN KEDIRI`, pageWidth / 2, y, {
+      align: 'center',
+    });
+    y += 6;
+    doc.setFont('helvetica', 'normal');
+    doc.setFontSize(12);
+    doc.text(`NOMOR : ${data.nomorSurat || '-'}`, pageWidth / 2, y, { align: 'center' });
+    y += 6;
+    doc.setFont('helvetica', 'bold');
+    doc.text('TENTANG', pageWidth / 2, y, { align: 'center' });
+    y += 5.5;
+    doc.text(data.tentang, pageWidth / 2, y, { align: 'center' });
+    y += 5.5;
+    doc.text(`${settings.schoolName} KABUPATEN KEDIRI`, pageWidth / 2, y, { align: 'center' });
+    y += 8;
+
+    doc.setFont('helvetica', 'normal');
+    doc.text('Menimbang :', 20, y);
+    const menLines = doc.splitTextToSize(data.menimbang || '-', pageWidth - 65);
+    doc.text(menLines, 48, y);
+    y += menLines.length * 5.2 + 3;
+
+    doc.text('Mengingat :', 20, y);
+    const mengLines = doc.splitTextToSize(data.mengingat || '-', pageWidth - 65);
+    doc.text(mengLines, 48, y);
+    y += mengLines.length * 5.2 + 5;
+
+    doc.setFont('helvetica', 'bold');
+    doc.text('MEMUTUSKAN', pageWidth / 2, y, { align: 'center' });
+    y += 6;
+    doc.setFont('helvetica', 'normal');
+
+    y = drawKeyValueRows(doc, y, [
+      ['Nama', data.nama],
+      ['Tempat, tanggal lahir', data.ttl],
+      ['Pendidikan / Jurusan', data.pendidikan],
+      ['Alamat', data.alamat],
+    ]);
+
+    const diktumRows: Array<[string, string]> = [
+      ['Menetapkan', data.menetapkan],
+      ['KESATU', data.kesatu],
+      ['KEDUA', data.kedua],
+      ['KETIGA', data.ketiga],
+      ['KEEMPAT', data.keempat],
+    ];
+    for (const [label, val] of diktumRows) {
+      if (y > doc.internal.pageSize.getHeight() - 35) {
+        addConfiguredPage(doc);
+        y = 22;
+      }
+      doc.setFont('helvetica', 'bold');
+      doc.text(`${label} :`, 20, y);
+      doc.setFont('helvetica', 'normal');
+      const lines = doc.splitTextToSize(val || '-', pageWidth - 65);
+      doc.text(lines, 48, y);
+      y += lines.length * 5.2 + 2;
+    }
+
+    y += 4;
+    if (y + 38 > doc.internal.pageSize.getHeight() - 15) {
+      addConfiguredPage(doc);
+      y = 24;
+    }
+    const sigX = pageWidth - 82;
+    doc.text(`Ditetapkan di : ${data.ditetapkanDi || settings.city}`, sigX, y);
+    doc.text(`pada tanggal : ${formatIndoDate(data.tanggalSurat)}`, sigX, y + 5.2);
+    doc.setFont('helvetica', 'bold');
+    doc.text(`KEPALA ${settings.schoolName}`, sigX, y + 11);
+    doc.text(settings.principalName, sigX, y + 29);
+    doc.setFont('helvetica', 'normal');
+    if (settings.principalRank) doc.text(settings.principalRank, sigX, y + 34);
+    doc.text(settings.principalNip, sigX, y + 39);
+
+    return finalizePdf(
+      doc,
+      `SK_Kepala_Sekolah_${(data.nama || 'PTT').replace(/\s+/g, '_')}.pdf`,
+      skipDownload,
+    );
+  }
+
+  // Lampiran Rincian Tugas Pegawai Tetap dan Tidak Tetap
+  doc.setFont('helvetica', 'normal');
+  doc.setFontSize(11);
+  doc.text(`Lampiran : SK Kepala ${settings.schoolName}`, 20, y);
+  y += 5.2;
+  doc.text(`Nomor : ${data.lampiranNomor}`, 20, y);
+  y += 5.2;
+  doc.text(`Tanggal : ${data.lampiranTanggal}`, 20, y);
+  y += 5.5;
+  doc.setFont('helvetica', 'bold');
+  const tLines = doc.splitTextToSize(data.lampiranTentang, maxW);
+  doc.text(tLines, 20, y);
+  y += tLines.length * 5.2 + 4;
+
+  autoTable(doc, {
+    startY: y,
+    head: [['NO', 'NAMA', 'NIP', 'PENDIDIKAN', 'JAB', 'TMT', 'TUGAS YANG DIBERIKAN']],
+    body: data.rincianRows.map((r, idx) => [
+      String(idx + 1),
+      r.nama,
+      r.nip || '-',
+      r.pendidikan || '-',
+      r.jabatan || '-',
+      r.tmt || '-',
+      r.tugas || '-',
+    ]),
+    theme: 'grid',
+    margin: { left: 15, right: 15 },
+    styles: {
+      font: 'helvetica',
+      fontSize: 8.5,
+      cellPadding: 1.6,
+      lineColor: [30, 41, 59],
+      lineWidth: 0.25,
+      textColor: [15, 23, 42],
+    },
+    headStyles: {
+      fillColor: [241, 245, 249],
+      textColor: [15, 23, 42],
+      fontStyle: 'bold',
+      halign: 'center',
+    },
+    columnStyles: {
+      0: { cellWidth: 9, halign: 'center' },
+      1: { cellWidth: 32 },
+      2: { cellWidth: 26 },
+      3: { cellWidth: 20, halign: 'center' },
+      4: { cellWidth: 16, halign: 'center' },
+      5: { cellWidth: 20, halign: 'center' },
+    },
+  });
+
+  const finalY = ((doc as any).lastAutoTable?.finalY || y + 30) + 8;
+  const pageHeight = doc.internal.pageSize.getHeight();
+  let sigY = finalY;
+  if (sigY + 32 > pageHeight - 15) {
+    addConfiguredPage(doc);
+    sigY = 24;
+  }
+  const sigX = pageWidth - 78;
+  doc.setFont('helvetica', 'normal');
+  doc.setFontSize(11);
+  doc.text(`${settings.principalTitle},`, sigX, sigY);
+  doc.setFont('helvetica', 'bold');
+  doc.text(settings.principalName, sigX, sigY + 19);
+  doc.setFont('helvetica', 'normal');
+  if (settings.principalRank) doc.text(settings.principalRank, sigX, sigY + 24);
+  doc.text(settings.principalNip, sigX, sigY + 29);
+
+  return finalizePdf(doc, 'Lampiran_Rincian_Tugas_PTT_SMPN4_Pare.pdf', skipDownload);
 }
