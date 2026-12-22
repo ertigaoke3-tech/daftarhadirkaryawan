@@ -198,8 +198,12 @@ export const DataSiswaLengkapModule: React.FC<DataSiswaLengkapModuleProps> = ({
                       : '') ||
                     '';
                   const tanggal = formatTanggalLahirIndo(rawTanggal) || '-';
-                  const dataAyah = [s.namaAyah, s.pekerjaanAyah].filter(Boolean).join(' — ') || '-';
-                  const dataIbu = [s.namaIbu, s.pekerjaanIbu].filter(Boolean).join(' — ') || '-';
+                  const dataAyah =
+                    [(s.namaAyah || '').toUpperCase(), s.pekerjaanAyah].filter(Boolean).join(' — ') ||
+                    '-';
+                  const dataIbu =
+                    [(s.namaIbu || '').toUpperCase(), s.pekerjaanIbu].filter(Boolean).join(' — ') ||
+                    '-';
                   return (
                     <tr
                       key={s.id}
@@ -208,7 +212,9 @@ export const DataSiswaLengkapModule: React.FC<DataSiswaLengkapModuleProps> = ({
                       title="Klik untuk melihat detail siswa"
                     >
                       <td className="px-3 py-2 text-center text-slate-500">{idx + 1}</td>
-                      <td className="px-3 py-2 font-semibold text-slate-900">{s.nama}</td>
+                      <td className="px-3 py-2 font-semibold text-slate-900">
+                        {s.nama.toUpperCase()}
+                      </td>
                       <td className="px-3 py-2 text-center font-mono">{s.nomorInduk || '-'}</td>
                       <td className="px-3 py-2 text-center font-mono">{s.nisn || '-'}</td>
                       <td className="px-3 py-2">{tempat}</td>
@@ -256,7 +262,7 @@ export const DataSiswaLengkapModule: React.FC<DataSiswaLengkapModuleProps> = ({
               <div className="flex items-center gap-2.5 min-w-0">
                 <User className="w-5 h-5 shrink-0" />
                 <div className="min-w-0">
-                  <h3 className="font-bold text-sm truncate">{selectedStudent.nama}</h3>
+                  <h3 className="font-bold text-sm truncate">{selectedStudent.nama.toUpperCase()}</h3>
                   <p className="text-[11px] text-emerald-100">
                     Kelas {selectedStudent.kelas || '-'} • NISN {selectedStudent.nisn || '-'}
                   </p>
@@ -273,7 +279,9 @@ export const DataSiswaLengkapModule: React.FC<DataSiswaLengkapModuleProps> = ({
             <div className="p-5 space-y-2.5 text-xs">
               <div className="grid grid-cols-3 gap-2 py-1.5 border-b border-slate-100">
                 <span className="text-slate-500">Nama Lengkap</span>
-                <span className="col-span-2 font-semibold text-slate-900">{selectedStudent.nama}</span>
+                <span className="col-span-2 font-semibold text-slate-900">
+                  {selectedStudent.nama.toUpperCase()}
+                </span>
               </div>
               <div className="grid grid-cols-3 gap-2 py-1.5 border-b border-slate-100">
                 <span className="text-slate-500">NIPD / NISN</span>
@@ -309,7 +317,7 @@ export const DataSiswaLengkapModule: React.FC<DataSiswaLengkapModuleProps> = ({
               <div className="grid grid-cols-3 gap-2 py-1.5 border-b border-slate-100">
                 <span className="text-slate-500">Data Ayah</span>
                 <span className="col-span-2 text-slate-800">
-                  {[selectedStudent.namaAyah, selectedStudent.pekerjaanAyah]
+                  {[(selectedStudent.namaAyah || '').toUpperCase(), selectedStudent.pekerjaanAyah]
                     .filter(Boolean)
                     .join(' — ') || '-'}
                 </span>
@@ -317,7 +325,7 @@ export const DataSiswaLengkapModule: React.FC<DataSiswaLengkapModuleProps> = ({
               <div className="grid grid-cols-3 gap-2 py-1.5 border-b border-slate-100">
                 <span className="text-slate-500">Data Ibu</span>
                 <span className="col-span-2 text-slate-800">
-                  {[selectedStudent.namaIbu, selectedStudent.pekerjaanIbu]
+                  {[(selectedStudent.namaIbu || '').toUpperCase(), selectedStudent.pekerjaanIbu]
                     .filter(Boolean)
                     .join(' — ') || '-'}
                 </span>

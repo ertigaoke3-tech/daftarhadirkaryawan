@@ -319,7 +319,7 @@ export const PipKeteranganForm: React.FC<{
             <input
               type="text"
               value={data.namaOrangTua}
-              onChange={(e) => onChange({ ...data, namaOrangTua: e.target.value })}
+              onChange={(e) => onChange({ ...data, namaOrangTua: e.target.value.toUpperCase() })}
               className="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm"
             />
           </div>
@@ -531,7 +531,7 @@ export const PipKuasaForm: React.FC<{
           type="text"
           placeholder="Nama Pemberi Kuasa"
           value={data.pemberiNama}
-          onChange={(e) => onChange({ ...data, pemberiNama: e.target.value })}
+          onChange={(e) => onChange({ ...data, pemberiNama: e.target.value.toUpperCase() })}
           className="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm"
         />
         {data.template === 'perorangan' && (
@@ -570,7 +570,7 @@ export const PipKuasaForm: React.FC<{
             type="text"
             placeholder="Nama Siswa"
             value={data.siswaNama}
-            onChange={(e) => onChange({ ...data, siswaNama: e.target.value })}
+            onChange={(e) => onChange({ ...data, siswaNama: e.target.value.toUpperCase() })}
             className="px-3 py-2 border border-slate-300 rounded-lg text-sm"
           />
           <input

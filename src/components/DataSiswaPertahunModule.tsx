@@ -233,7 +233,7 @@ export const DataSiswaPertahunModule: React.FC<DataSiswaPertahunModuleProps> = (
           kelas: targetKelas,
           waliKelas: formWali.trim(),
           nis: formNis.trim(),
-          nama: formNama.trim(),
+          nama: formNama.trim().toUpperCase(),
           lp: formLp,
         }
       : {
@@ -242,7 +242,7 @@ export const DataSiswaPertahunModule: React.FC<DataSiswaPertahunModuleProps> = (
           kelas: targetKelas,
           waliKelas: formWali.trim(),
           nis: formNis.trim(),
-          nama: formNama.trim(),
+          nama: formNama.trim().toUpperCase(),
           lp: formLp,
         };
 
@@ -557,7 +557,7 @@ export const DataSiswaPertahunModule: React.FC<DataSiswaPertahunModuleProps> = (
                             <td className="py-0.5 text-center font-mono text-[10px]">
                               {s.nis || ''}
                             </td>
-                            <td className="py-0.5 px-1.5">{s.nama}</td>
+                            <td className="py-0.5 px-1.5">{s.nama.toUpperCase()}</td>
                             <td className="py-0.5 text-center">{s.lp}</td>
                             {Array.from({ length: 10 }).map((_, i) => (
                               <td key={i} className="py-0.5">
@@ -633,7 +633,7 @@ export const DataSiswaPertahunModule: React.FC<DataSiswaPertahunModuleProps> = (
                   <td className="px-3 py-2 text-center">{s.tingkat}</td>
                   <td className="px-3 py-2 text-center font-semibold">{s.kelas}</td>
                   <td className="px-3 py-2 text-center font-mono">{s.nis || '-'}</td>
-                  <td className="px-3 py-2 font-semibold text-slate-900">{s.nama}</td>
+                  <td className="px-3 py-2 font-semibold text-slate-900">{s.nama.toUpperCase()}</td>
                   <td className="px-3 py-2 text-center">{s.lp}</td>
                   <td className="px-3 py-2 text-slate-600">{s.waliKelas || '-'}</td>
                   {editMode && (

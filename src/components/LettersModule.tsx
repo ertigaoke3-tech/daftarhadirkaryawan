@@ -282,28 +282,30 @@ export const LettersModule: React.FC<LettersModuleProps> = ({
   }, [dbStudents, studentSearch]);
 
   const applyDetectedStudent = (s: StudentRecord) => {
+    const upperNama = (s.nama || '').toUpperCase();
     const fullTtl =
       s.ttl ||
       [s.tempatLahir, s.tanggalLahir].filter(Boolean).join(', ') ||
       '';
-    const cleanOrtu =
+    const cleanOrtu = (
       s.namaAyah ||
       s.namaIbu ||
       s.namaOrangTua
         .replace(/^Ayah:\s*/i, '')
         .replace(/\s*\/\s*Ibu:.*$/i, '')
-        .trim();
+        .trim()
+    ).toUpperCase();
 
     if (menu === 'surat-tugas-siswa') {
       setStSiswa((prev) => {
         const entry = {
           id: s.id,
-          nama: s.nama,
+          nama: upperNama,
           nisn: s.nisn || s.nomorInduk,
           kelas: s.kelas,
         };
         const exists = prev.students.some(
-          (st) => st.nama.toLowerCase() === s.nama.toLowerCase(),
+          (st) => st.nama.toLowerCase() === upperNama.toLowerCase(),
         );
         if (exists) return prev;
         const firstEmpty =
@@ -317,7 +319,7 @@ export const LettersModule: React.FC<LettersModuleProps> = ({
 
     setSkSiswa((prev) => ({
       ...prev,
-      nama: s.nama || prev.nama,
+      nama: upperNama || prev.nama,
       nisn: s.nisn || prev.nisn,
       nomorInduk: s.nomorInduk || prev.nomorInduk,
       nomorPeserta: s.nomorPeserta || prev.nomorPeserta,
@@ -334,7 +336,7 @@ export const LettersModule: React.FC<LettersModuleProps> = ({
     }));
     setPipKet((prev) => ({
       ...prev,
-      nama: s.nama || prev.nama,
+      nama: upperNama || prev.nama,
       ttl: fullTtl || prev.ttl,
       nisn: s.nisn || prev.nisn,
       namaOrangTua: cleanOrtu || prev.namaOrangTua,
@@ -342,13 +344,13 @@ export const LettersModule: React.FC<LettersModuleProps> = ({
       kelas: s.kelas || prev.kelas,
       noKip: s.noKip || s.virtualAccount || prev.noKip,
       noRekening: s.noRekening || prev.noRekening,
-      namaPemilikRekening: s.nama || prev.namaPemilikRekening,
+      namaPemilikRekening: upperNama || prev.namaPemilikRekening,
       aktivasiRows:
         menu === 'surat-keterangan-pip' && prev.template === 'aktivasi'
           ? (() => {
               const row = {
                 id: s.id,
-                nama: s.nama,
+                nama: upperNama,
                 kelas: s.kelas,
                 nisn: s.nisn,
                 nominal: s.nominal || '750000',
@@ -356,7 +358,7 @@ export const LettersModule: React.FC<LettersModuleProps> = ({
                 virtualAccount: s.virtualAccount || s.noKip,
               };
               const exists = prev.aktivasiRows.some(
-                (r) => r.nama.toLowerCase() === s.nama.toLowerCase(),
+                (r) => r.nama.toLowerCase() === upperNama.toLowerCase(),
               );
               return exists ? prev.aktivasiRows : [...prev.aktivasiRows, row];
             })()
@@ -364,7 +366,7 @@ export const LettersModule: React.FC<LettersModuleProps> = ({
     }));
     setPipKuasa((prev) => ({
       ...prev,
-      siswaNama: s.nama || prev.siswaNama,
+      siswaNama: upperNama || prev.siswaNama,
       siswaTtl: fullTtl || prev.siswaTtl,
       siswaNisn: s.nisn || prev.siswaNisn,
       siswaKelas: s.kelas || prev.siswaKelas,
@@ -372,18 +374,18 @@ export const LettersModule: React.FC<LettersModuleProps> = ({
       pemberiNama: cleanOrtu || prev.pemberiNama,
       pemberiAlamat: s.alamat || prev.pemberiAlamat,
       noRekening: s.noRekening || prev.noRekening,
-      atasNamaRekening: s.nama || prev.atasNamaRekening,
+      atasNamaRekening: upperNama || prev.atasNamaRekening,
       kolektifRows:
         menu === 'surat-kuasa-pip' && prev.template === 'kolektif'
           ? (() => {
               const row = {
                 id: s.id,
-                nama: s.nama,
+                nama: upperNama,
                 sekolah: settings.schoolName,
                 kelas: s.kelas,
               };
               const exists = prev.kolektifRows.some(
-                (r) => r.nama.toLowerCase() === s.nama.toLowerCase(),
+                (r) => r.nama.toLowerCase() === upperNama.toLowerCase(),
               );
               return exists ? prev.kolektifRows : [...prev.kolektifRows, row];
             })()
@@ -1556,7 +1558,7 @@ export const LettersModule: React.FC<LettersModuleProps> = ({
                 <InputField
                   label="Nama Lengkap Siswa"
                   value={skSiswa.nama}
-                  onChange={(v) => setSkSiswa({ ...skSiswa, nama: v })}
+                  onChange={(v) => setSkSiswa({ ...skSiswa, nama: v.toUpperCase() })}
                 />
 
                 {skSiswa.template === 'penulisan-ijazah' ? (
@@ -1613,7 +1615,7 @@ export const LettersModule: React.FC<LettersModuleProps> = ({
                     <InputField
                       label="Nama Orang Tua"
                       value={skSiswa.namaOrangTua}
-                      onChange={(v) => setSkSiswa({ ...skSiswa, namaOrangTua: v })}
+                      onChange={(v) => setSkSiswa({ ...skSiswa, namaOrangTua: v.toUpperCase() })}
                     />
                     <InputField
                       label="Alamat"

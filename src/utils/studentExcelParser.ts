@@ -183,7 +183,8 @@ export async function parseStudentExcelFile(file: File): Promise<DetectedExcelRe
     });
     if (nonEmptyCount === 0) continue;
 
-    const nama = getVal(colNama) || cellToString(row.getCell(2).value) || cellToString(row.getCell(1).value);
+    const namaRaw = getVal(colNama) || cellToString(row.getCell(2).value) || cellToString(row.getCell(1).value);
+    const nama = namaRaw.toUpperCase();
     if (!nama || /^\d+$/.test(nama)) continue;
 
     let tempatLahir = getVal(colTempat);
@@ -218,14 +219,14 @@ export async function parseStudentExcelFile(file: File): Promise<DetectedExcelRe
     }
     const alamatLengkap = alamatParts.filter(Boolean).join(', ');
 
-    const ayah = getVal(colAyah);
+    const ayah = getVal(colAyah).toUpperCase();
     const pekerjaanAyah = getVal(colPekerjaanAyah);
-    const ibu = getVal(colIbu);
+    const ibu = getVal(colIbu).toUpperCase();
     const pekerjaanIbu = getVal(colPekerjaanIbu);
     const namaOrangTua =
       ayah || ibu
-        ? [ayah ? `Ayah: ${ayah}` : '', ibu ? `Ibu: ${ibu}` : ''].filter(Boolean).join(' / ')
-        : getVal(colOrtu);
+        ? [ayah ? `AYAH: ${ayah}` : '', ibu ? `IBU: ${ibu}` : ''].filter(Boolean).join(' / ')
+        : getVal(colOrtu).toUpperCase();
 
     students.push({
       id: `xl-${r}-${Date.now()}`,
@@ -287,7 +288,7 @@ export async function parseYearlyClassRosterExcel(file: File): Promise<YearlyStu
       for (let r = 8; r <= ws.rowCount; r++) {
         const noVal = cellToString(ws.getRow(r).getCell(c).value);
         const nis = cellToString(ws.getRow(r).getCell(c + 1).value);
-        const nama = cellToString(ws.getRow(r).getCell(c + 2).value);
+        const nama = cellToString(ws.getRow(r).getCell(c + 2).value).toUpperCase();
         const lp = cellToString(ws.getRow(r).getCell(c + 3).value).toUpperCase();
         if (/^\d+$/.test(noVal) && nama && (lp === 'L' || lp === 'P')) {
           results.push({
