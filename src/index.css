@@ -23,10 +23,29 @@
     html,
     body {
       background: #ffffff !important;
+      background-color: #ffffff !important;
       margin: 0 !important;
       padding: 0 !important;
       -webkit-print-color-adjust: exact !important;
       print-color-adjust: exact !important;
+    }
+
+    body * {
+      box-shadow: none !important;
+    }
+
+    body *:not(.holiday-cell):not(img) {
+      background: transparent !important;
+      background-color: transparent !important;
+      background-image: none !important;
+    }
+
+    #root,
+    main {
+      background: transparent !important;
+      margin: 0 !important;
+      padding: 0 !important;
+      min-height: 0 !important;
     }
 
     .no-print {
@@ -41,7 +60,7 @@
       margin: 0 !important;
       max-width: none !important;
       width: 100% !important;
-      background: #ffffff !important;
+      background: transparent !important;
     }
 
     .print-page-break {
