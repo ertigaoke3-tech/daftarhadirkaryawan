@@ -98,10 +98,10 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
           {tab === 'holidays' ? (
             <div className="space-y-4">
               <div className="bg-slate-100 border border-slate-200 rounded-xl p-3 text-xs text-slate-700">
-                <strong>Otomatis:</strong> Hari <strong>Sabtu</strong> dan <strong>Minggu</strong>{' '}
-                sudah otomatis diarsir abu-abu sesuai bulan &amp; tahun yang dipilih. Tambahkan
-                tanggal libur nasional / cuti bersama di bawah ini agar kolom tanggal tersebut juga
-                otomatis terarsir abu-abu.
+                <strong>Otomatis:</strong> Hari <strong>Minggu</strong> sudah otomatis diarsir
+                abu-abu sesuai bulan &amp; tahun yang dipilih (hari Sabtu tetap masuk kerja).
+                Tambahkan tanggal libur nasional / cuti bersama di bawah ini agar kolom tanggal
+                tersebut juga otomatis terarsir abu-abu.
               </div>
 
               <form onSubmit={handleAddHoliday} className="flex flex-col sm:flex-row gap-2">

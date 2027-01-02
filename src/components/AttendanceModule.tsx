@@ -96,8 +96,8 @@ export const AttendanceModule: React.FC<AttendanceModuleProps> = ({
           <div>
             <h2 className="text-lg font-bold text-slate-900">Daftar Hadir Guru &amp; Karyawan</h2>
             <p className="text-xs text-slate-500">
-              Tambah/kurangi nama otomatis menyesuaikan baris tabel • Sabtu, Minggu &amp; tanggal
-              libur otomatis diarsir abu-abu
+              Tambah/kurangi nama otomatis menyesuaikan baris tabel • Hari Minggu &amp; tanggal
+              libur yang diinput otomatis diarsir abu-abu (Sabtu hari kerja)
             </p>
           </div>
 

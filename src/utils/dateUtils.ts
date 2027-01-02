@@ -61,7 +61,6 @@ export function getHolidayReason(
   }
   const dow = getDayOfWeek(year, month, day);
   if (dow === 0) return 'Minggu';
-  if (dow === 6) return 'Sabtu';
   return null;
 }
 
